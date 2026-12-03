@@ -1,0 +1,42 @@
+# Lost in Translation
+
+Research question: does self-correction close the low-resource language gap in Text-to-SQL LLM agents?
+Source of truth: `Lost in Translation - MLTA 2026 Project Proposal.pdf` in this folder.
+
+## Objective
+
+Investigate whether self-correction and Reflexion memory reduce the Text-to-SQL accuracy gap between English and Roman Urdu.
+
+## Environment and Stack
+
+- Windows, PowerShell and VS Code.
+- Existing Conda environment: `ai-agents`.
+- Python, Anthropic SDK, Claude API, SQLite, Pandas, SciPy, pytest and Streamlit.
+- No Mistral, Gemini, Google ADK or Agents CLI unless explicitly requested.
+
+## Development Rules
+
+- Follow spec-driven development and Agentic AI best practices.
+- Use the `text-to-sql-agent` skill when relevant.
+- Write simple, modular, readable Python code.
+- Keep functions few, clean and reusable. Do not add a function for every small step.
+- Keep comments to one line, written the way a careful engineer would write them.
+- Never use em dashes in code, comments, docs or any other text.
+- Explain every implementation in beginner-friendly language.
+- Verify dependencies and technical facts against official documentation.
+- Protect API keys using environment variables.
+- Preserve research methodology and prevent data leakage.
+- Test and validate every implementation.
+- Never fabricate experimental results.
+- Obtain approval before expensive API experiments.
+
+## Research Requirements
+
+Preserve the proposal's 200 Spider questions, two languages, three experimental modes, 1,200 runs and evaluation methodology. Replace Mistral with Claude API.
+
+- Data: 200 Spider dev questions, 50 per difficulty level. An LLM drafts the Roman Urdu version and a native speaker corrects every one.
+- Modes: single attempt, self-correction (maximum three attempts), self-correction with Reflexion memory (one-sentence lesson per failure, reused on the same database).
+- Main metric: execution accuracy. Also language gap per mode, self-correction gain, valid SQL rate, attempts, tokens and latency by difficulty.
+- Statistics: McNemar's test on paired results, p < 0.05.
+- Analysis: 40 failures labelled by cause and 20 questions rewritten with spelling variants.
+- Demo: chat app on a synthetic shop database, validated with 10 to 20 Roman Urdu shop questions.
