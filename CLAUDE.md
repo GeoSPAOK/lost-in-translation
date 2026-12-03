@@ -12,6 +12,8 @@ Investigate whether self-correction and Reflexion memory reduce the Text-to-SQL 
 - Windows, PowerShell and VS Code.
 - Existing Conda environment: `ai-agents`.
 - Python, Anthropic SDK, Claude API, SQLite, Pandas, SciPy, pytest and Streamlit.
+- LLM: Claude Sonnet 5.5, model ID `claude-sonnet-5-5`, effort `high`, for every experimental condition.
+- API key lives in `.env` as `ANTHROPIC_API_KEY`. The file is git ignored and must never be committed or printed.
 - No Mistral, Gemini, Google ADK or Agents CLI unless explicitly requested.
 
 ## Development Rules
@@ -34,9 +36,12 @@ Investigate whether self-correction and Reflexion memory reduce the Text-to-SQL 
 
 Preserve the proposal's 200 Spider questions, two languages, three experimental modes, 1,200 runs and evaluation methodology. Replace Mistral with Claude API.
 
-- Data: 200 Spider dev questions, 50 per difficulty level. An LLM drafts the Roman Urdu version and a native speaker corrects every one.
+- Data: 200 Spider dev questions, 50 per difficulty level. An LLM drafts the Roman Urdu version and a native speaker corrects every one. The project owner corrects all 200 and a second native speaker checks a sample of about 50 for an agreement figure.
 - Modes: single attempt, self-correction (maximum three attempts), self-correction with Reflexion memory (one-sentence lesson per failure, reused on the same database).
+- Memory rule: Reflexion lessons are stored separately per language and database, and questions run in one fixed order.
+- Empty result rule: the model is told the result was empty and may fix the query or confirm the same one.
 - Main metric: execution accuracy. Also language gap per mode, self-correction gain, valid SQL rate, attempts, tokens and latency by difficulty.
+- Settings: `claude-sonnet-5-5` rejects `temperature` (HTTP 400, checked 2026-12-03), so the proposal's temperature 0 cannot be sent. Every run uses effort `high`, a pinned model ID, one fixed prompt and full logs of every raw response. Fixed effort keeps conditions equal but does not make outputs deterministic. Report this as a deviation.
 - Statistics: McNemar's test on paired results, p < 0.05.
-- Analysis: 40 failures labelled by cause and 20 questions rewritten with spelling variants.
+- Analysis: 40 failures labelled by cause. 20 questions rewritten with spelling variants, run in all three modes (60 extra runs outside the 1,200).
 - Demo: chat app on a synthetic shop database, validated with 10 to 20 Roman Urdu shop questions.
