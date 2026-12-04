@@ -18,7 +18,7 @@ Investigate whether self-correction and Reflexion memory reduce the Text-to-SQL 
 
 ## Project Layout
 
-- `specs/`: one spec per step, approved before code. Done so far: 01 data selection, 02 translation, 03 SQL tool.
+- `specs/`: one spec per step, approved before code. Done so far: 01 data selection, 02 translation, 03 SQL tool, 04 agent.
 - `src/text2sql/`: all logic. Tests and notebooks import from here, notebooks hold no core logic.
 - Every SQL statement runs through `text2sql.db.run_query`, never through a raw `sqlite3` connection. Its status `ok` means the SQL ran, not that the answer is right.
 - `tests/`: pytest suite, run with `pytest`.
@@ -26,6 +26,9 @@ Investigate whether self-correction and Reflexion memory reduce the Text-to-SQL 
 - `data/benchmark/`: frozen benchmark files. `test_en.csv` holds the 200 test questions in fixed run order `T001` to `T200`, `pilot_en.csv` the 20 pilot questions. `test_ur.csv` and `pilot_ur.csv` are their Roman Urdu twins: same rows and order, only `question` differs.
 - `data/translation/`: `draft_ur.csv` holds the frozen LLM drafts and is never edited. `review_owner.csv` and `review_second.csv` hold human judgements and must never be overwritten. An LLM may type in corrections a reviewer dictates, but never decides a row itself. Both reviews are complete. After any change to a review sheet, run `python -m text2sql.translation` to rebuild the Roman Urdu files.
 - `data/raw/`: downloaded Spider files, git ignored. Rebuild with `python -m text2sql.selection`.
+- `data/runs/`: run logs of the agent, one folder per run with a `runs.jsonl` inside. Logs are research data: never edit or delete a line. `pilot` is the pilot run of the final prompt (fingerprint `d23d9e11970b`), `pilot_v1` and `pilot_v2` are the pilot runs of the two earlier prompt versions.
+- Every model request goes through `text2sql.agent.ask` with the fixed `REQUEST` settings. A change to the prompt, the tool or a setting changes the prompt fingerprint, and then the pilot must be run again under a new name.
+- `python -m text2sql.agent pilot` and `test` call the paid API. The test run is done: `data/runs/test/runs.jsonl` holds the 1,200 runs of 2026-12-04 (5.20 USD). Never run it again and never change the prompt now, the log is the experiment.
 - Develop and check prompts on the pilot set only, never on the test set.
 
 ## Development Rules

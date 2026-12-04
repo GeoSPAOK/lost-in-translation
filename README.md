@@ -11,7 +11,7 @@ A study of English against Roman Urdu on the Spider benchmark, with an agent tha
 | [01](specs/01_data_selection.md) | Data selection: 200 test and 20 pilot questions | done |
 | [02](specs/02_translation.md) | Roman Urdu translation: 220 drafts, then human review | done |
 | [03](specs/03_sql_tool.md) | Read-only SQL tool with guards and limits | done |
-| 04 | Agent with three modes | planned |
+| [04](specs/04_agent.md) | Agent with three modes, pilot and the 1,200 test runs | done |
 | 05 | Evaluation | planned |
 
 ## Layout
@@ -24,6 +24,7 @@ A study of English against Roman Urdu on the Spider benchmark, with an agent tha
 | `notebooks/` | one analysis notebook per spec |
 | `data/benchmark/` | frozen benchmark files, committed |
 | `data/translation/` | Roman Urdu drafts and the human review sheets, committed |
+| `data/runs/` | run logs of the agent, one folder per run, committed |
 | `data/raw/` | downloaded datasets, ignored by git |
 | `reports/figures/` | figures saved by the notebooks |
 
@@ -34,7 +35,7 @@ conda activate ai-agents
 pip install -r requirements.txt
 ```
 
-Steps that call the Claude API read `ANTHROPIC_API_KEY` from a `.env` file in this folder. The file is ignored by git. Specs 01 to 03 need no key.
+Steps that call the Claude API read `ANTHROPIC_API_KEY` from a `.env` file in this folder. The file is ignored by git. Only `python -m text2sql.agent` needs the key. The tests and the notebooks run without it.
 
 ## Reproduce
 
@@ -47,6 +48,20 @@ pytest
 The first command downloads Spider (about 200 MB) on its first run, then rebuilds the English files in `data/benchmark/`. The second reports how far the Roman Urdu review is and does its next step. It never overwrites a review sheet. The tests confirm that rebuilt files equal the committed ones.
 
 To read the analysis, open a notebook in `notebooks/` in VS Code and pick the kernel **Python (ai-agents)**.
+
+## Run the agent
+
+```powershell
+python -m text2sql.agent pilot
+```
+
+This calls the paid Claude API. It runs the 20 pilot questions in both languages and all three modes, and appends every run to `data/runs/pilot/runs.jsonl`. Three safety rules are built in:
+
+- It stops at 5 USD unless `--budget` gives another limit.
+- It skips every run that is already in the log, so a stopped run continues where it ended.
+- It refuses a log that was made with another prompt. Use `--name` for a new folder.
+
+`python -m text2sql.agent test` made the 1,200 runs of the experiment on 2026-12-04, for 5.20 USD. They are saved in `data/runs/test/runs.jsonl`. The command skips finished runs, so running it again sends nothing.
 
 ## Roman Urdu review
 

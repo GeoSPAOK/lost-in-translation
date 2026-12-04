@@ -6,6 +6,8 @@ from text2sql.config import FIGURE_DIR
 
 ACCENT = "#257de0"
 CONTEXT = "#8c8c8c"
+# One fixed colour per language in every chart that compares the two
+LANGUAGE_COLORS = {"en": ACCENT, "ur": "#f47230"}
 INK = "#191919"
 MUTED = "#666666"
 GRID = "#e7e7e7"

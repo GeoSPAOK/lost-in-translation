@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = ROOT / "data" / "raw" / "spider"
 BENCHMARK_DIR = ROOT / "data" / "benchmark"
 TRANSLATION_DIR = ROOT / "data" / "translation"
+RUNS_DIR = ROOT / "data" / "runs"
 FIGURE_DIR = ROOT / "reports" / "figures"
 
 # Official Spider download, linked from https://yale-lily.github.io/spider
@@ -24,3 +25,16 @@ MAX_ROWS = 100_000
 MAX_VALUE_BYTES = 1_000_000
 SHOWN_ROWS = 5
 SHOWN_CELL_CHARS = 80
+
+# Model settings, the same in every experimental condition
+MODEL = "claude-sonnet-5-5"
+EFFORT = "high"
+MAX_TOKENS = 16_000
+# List price of the model in USD per million tokens
+PRICE_INPUT = 2.00
+PRICE_OUTPUT = 10.00
+
+LANGUAGES = {"en": "English", "ur": "Roman Urdu"}
+# Attempts allowed per question in each mode
+MODES = {"single": 1, "correction": 3, "reflexion": 3}
+MAX_LESSONS = 10
