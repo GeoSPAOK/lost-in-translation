@@ -4,6 +4,9 @@
 !.env.example
 .claude/settings.local.json
 
+# Downloaded datasets, rebuilt by the code
+data/raw/
+
 # Python
 __pycache__/
 *.py[cod]

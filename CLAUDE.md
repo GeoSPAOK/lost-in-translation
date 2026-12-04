@@ -16,6 +16,16 @@ Investigate whether self-correction and Reflexion memory reduce the Text-to-SQL 
 - API key lives in `.env` as `ANTHROPIC_API_KEY`. The file is git ignored and must never be committed or printed.
 - No Mistral, Gemini, Google ADK or Agents CLI unless explicitly requested.
 
+## Project Layout
+
+- `specs/`: one spec per step, approved before code. Done so far: 01 data selection.
+- `src/text2sql/`: all logic. Tests and notebooks import from here, notebooks hold no core logic.
+- `tests/`: pytest suite, run with `pytest`.
+- `notebooks/`: one analysis notebook per spec, kernel `Python (ai-agents)`.
+- `data/benchmark/`: frozen benchmark files. `test_en.csv` holds the 200 test questions in fixed run order `T001` to `T200`, `pilot_en.csv` the 20 pilot questions.
+- `data/raw/`: downloaded Spider files, git ignored. Rebuild with `python -m text2sql.selection`.
+- Develop and check prompts on the pilot set only, never on the test set.
+
 ## Development Rules
 
 - Follow spec-driven development and Agentic AI best practices.

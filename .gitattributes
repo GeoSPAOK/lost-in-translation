@@ -1,0 +1,4 @@
+# Keep data files and notebooks byte-identical on every machine
+*.csv text eol=lf
+*.json text eol=lf
+*.ipynb text eol=lf

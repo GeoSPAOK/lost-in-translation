@@ -1,0 +1,26 @@
+{
+  "spec": "specs/01_data_selection.md",
+  "source": {
+    "dataset": "Spider 1.0 dev set",
+    "url": "https://drive.usercontent.google.com/download?id=1403EGqzIDoHMdQF4c9Bkyl7dZLZ5Wt6J&export=download&confirm=t",
+    "sha256": "00636695dabed6b5f4b8328a16b13e069a2f16591d5efcce57660669c85b121b",
+    "license": "CC BY-SA 4.0"
+  },
+  "seed": 42,
+  "per_level": {
+    "test": 50,
+    "pilot": 5
+  },
+  "difficulty_counts": {
+    "easy": 248,
+    "medium": 446,
+    "hard": 174,
+    "extra": 166
+  },
+  "role_counts": {
+    "duplicate": 483,
+    "pilot": 20,
+    "test": 200,
+    "unused": 331
+  }
+}

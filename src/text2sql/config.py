@@ -1,0 +1,17 @@
+"""Paths and fixed settings shared by every step of the project."""
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+RAW_DIR = ROOT / "data" / "raw" / "spider"
+BENCHMARK_DIR = ROOT / "data" / "benchmark"
+FIGURE_DIR = ROOT / "reports" / "figures"
+
+# Official Spider download, linked from https://yale-lily.github.io/spider
+SPIDER_URL = "https://drive.usercontent.google.com/download?id=1403EGqzIDoHMdQF4c9Bkyl7dZLZ5Wt6J&export=download&confirm=t"
+SPIDER_SHA256 = "00636695dabed6b5f4b8328a16b13e069a2f16591d5efcce57660669c85b121b"
+
+SEED = 42
+LEVELS = ("easy", "medium", "hard", "extra")
+TEST_PER_LEVEL = 50
+PILOT_PER_LEVEL = 5
