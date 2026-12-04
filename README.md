@@ -12,7 +12,7 @@ A study of English against Roman Urdu on the Spider benchmark, with an agent tha
 | [02](specs/02_translation.md) | Roman Urdu translation: 220 drafts, then human review | done |
 | [03](specs/03_sql_tool.md) | Read-only SQL tool with guards and limits | done |
 | [04](specs/04_agent.md) | Agent with three modes, pilot and the 1,200 test runs | done |
-| 05 | Evaluation | planned |
+| [05](specs/05_evaluation.md) | Evaluation: execution accuracy, language gap, McNemar tests | done |
 
 ## Layout
 
@@ -25,6 +25,7 @@ A study of English against Roman Urdu on the Spider benchmark, with an agent tha
 | `data/benchmark/` | frozen benchmark files, committed |
 | `data/translation/` | Roman Urdu drafts and the human review sheets, committed |
 | `data/runs/` | run logs of the agent, one folder per run, committed |
+| `data/results/` | scores of the runs, one row per run, committed |
 | `data/raw/` | downloaded datasets, ignored by git |
 | `reports/figures/` | figures saved by the notebooks |
 
@@ -62,6 +63,22 @@ This calls the paid Claude API. It runs the 20 pilot questions in both languages
 - It refuses a log that was made with another prompt. Use `--name` for a new folder.
 
 `python -m text2sql.agent test` made the 1,200 runs of the experiment on 2026-12-04, for 5.20 USD. They are saved in `data/runs/test/runs.jsonl`. The command skips finished runs, so running it again sends nothing.
+
+## Score the runs
+
+```powershell
+python -m text2sql.evaluation test
+```
+
+This compares the final SQL of every test run with the gold SQL and writes `data/results/test_scores.csv`. It calls no API. The result:
+
+| Mode | English | Roman Urdu | Gap |
+|---|---|---|---|
+| single attempt | 86.5 % | 86.0 % | 0.5 points |
+| self-correction | 85.0 % | 82.5 % | 2.5 points |
+| self-correction with memory | 83.5 % | 82.0 % | 1.5 points |
+
+No gap is statistically significant, and retry and memory did not raise accuracy. The reasons and the limits are in [notebook 05](notebooks/05_evaluation.ipynb).
 
 ## Roman Urdu review
 

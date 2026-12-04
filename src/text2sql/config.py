@@ -7,6 +7,7 @@ RAW_DIR = ROOT / "data" / "raw" / "spider"
 BENCHMARK_DIR = ROOT / "data" / "benchmark"
 TRANSLATION_DIR = ROOT / "data" / "translation"
 RUNS_DIR = ROOT / "data" / "runs"
+RESULTS_DIR = ROOT / "data" / "results"
 FIGURE_DIR = ROOT / "reports" / "figures"
 
 # Official Spider download, linked from https://yale-lily.github.io/spider
@@ -38,3 +39,6 @@ LANGUAGES = {"en": "English", "ur": "Roman Urdu"}
 # Attempts allowed per question in each mode
 MODES = {"single": 1, "correction": 3, "reflexion": 3}
 MAX_LESSONS = 10
+
+# Significance level of every statistical test
+ALPHA = 0.05
