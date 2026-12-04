@@ -93,7 +93,7 @@ def test_review_runs_in_stages_and_never_overwrites_a_sheet(tmp_path):
     pd.testing.assert_frame_equal(urdu.drop(columns="question"), english.drop(columns="question"))
     assert urdu.loc[0, "question"] == sheet.loc[0, "final_ur"]
     manifest = json.loads((benchmark / "translation_manifest.json").read_text(encoding="utf-8"))
-    assert manifest["changed_by_owner"] == 1
+    assert manifest["changed_from_draft"] == 1
     assert manifest["second_check"] == {"questions": 4, "meaning_ok": 4, "natural": 0}
 
 

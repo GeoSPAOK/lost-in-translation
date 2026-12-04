@@ -112,7 +112,7 @@ def main(translation_dir=TRANSLATION_DIR, benchmark_dir=BENCHMARK_DIR, per_level
         "spec": "specs/02_translation.md",
         "draft": {"model": DRAFT_MODEL, "sha256": hashlib.sha256((translation_dir / "draft_ur.csv").read_bytes()).hexdigest()},
         "questions": len(table),
-        "changed_by_owner": int(table["edited"].sum()),
+        "changed_from_draft": int(table["edited"].sum()),
         "second_check": {
             "questions": len(checked),
             "meaning_ok": int((checked["meaning_ok"] == "yes").sum()),

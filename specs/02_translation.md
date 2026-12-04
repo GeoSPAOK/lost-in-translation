@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | drafts done, human review open |
+| Status | implemented |
 | Code | `src/text2sql/translation.py` |
 | Tests | `tests/test_translation.py` |
 | Analysis | `notebooks/02_translation.ipynb` |
@@ -53,7 +53,7 @@ Final files go to `data/benchmark/`.
 |---|---|---|
 | `pilot_ur.csv` | 20 | same rows and columns as `pilot_en.csv`, with `question` in Roman Urdu |
 | `test_ur.csv` | 200 | same rows, columns and run order as `test_en.csv`, with `question` in Roman Urdu |
-| `translation_manifest.json` | | draft model, checksum of the drafts, number of rows the owner changed, second check counts |
+| `translation_manifest.json` | | draft model, checksum of the drafts, number of final texts that differ from the draft, second check counts |
 
 ## Acceptance checks
 
@@ -78,6 +78,15 @@ The proposal says an LLM drafts the Roman Urdu and a native speaker corrects it.
 - Rule 9, the size and design of the second check: 13 per level, test questions only.
 - Rule 10, agreement is the share accepted by the second speaker. It is not corrected for chance, because the two reviewers do not rate the same thing independently.
 - Rule 12, the release gate.
+
+## Review record
+
+Counts are in `translation_manifest.json` and the notebook. This section keeps the decisions behind them.
+
+- The owner reviewed all 220 rows and corrected 21.
+- The second speaker judged all 52 sampled questions correct in meaning, and 50 natural. T115 and T200 were judged not natural.
+- The second speaker proposed a new wording for 5 rows. The owner adopted 4 of them as proposed (T115, T146, T147, T148). The T200 proposal dropped the condition "who have likes", so the final T200 text uses the proposed phrasing with that condition put back. It was written after the second check, so the second speaker did not judge it.
+- Rule 4 was applied to two reviewed texts: `jin ke` is written `jiske` in P06 and `jinke` in T146.
 
 ## Known limits
 

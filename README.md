@@ -9,7 +9,7 @@ A study of English against Roman Urdu on the Spider benchmark, with an agent tha
 | Spec | Step | State |
 |---|---|---|
 | [01](specs/01_data_selection.md) | Data selection: 200 test and 20 pilot questions | done |
-| [02](specs/02_translation.md) | Roman Urdu translation: 220 drafts, then human review | drafts done, review open |
+| [02](specs/02_translation.md) | Roman Urdu translation: 220 drafts, then human review | done |
 | 03 | Read-only SQL tool | planned |
 | 04 | Agent with three modes | planned |
 | 05 | Evaluation | planned |

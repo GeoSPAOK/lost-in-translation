@@ -1,0 +1,14 @@
+{
+  "spec": "specs/02_translation.md",
+  "draft": {
+    "model": "claude-fable-5-2",
+    "sha256": "c8f667a99163da5a783203ce6a4a41567bf14a05192d1ea03f652c56434e394f"
+  },
+  "questions": 220,
+  "changed_from_draft": 26,
+  "second_check": {
+    "questions": 52,
+    "meaning_ok": 52,
+    "natural": 50
+  }
+}
