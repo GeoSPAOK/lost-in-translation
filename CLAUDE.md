@@ -18,8 +18,9 @@ Investigate whether self-correction and Reflexion memory reduce the Text-to-SQL 
 
 ## Project Layout
 
-- `specs/`: one spec per step, approved before code. Done so far: 01 data selection, 02 translation.
+- `specs/`: one spec per step, approved before code. Done so far: 01 data selection, 02 translation, 03 SQL tool.
 - `src/text2sql/`: all logic. Tests and notebooks import from here, notebooks hold no core logic.
+- Every SQL statement runs through `text2sql.db.run_query`, never through a raw `sqlite3` connection. Its status `ok` means the SQL ran, not that the answer is right.
 - `tests/`: pytest suite, run with `pytest`.
 - `notebooks/`: one analysis notebook per spec, kernel `Python (ai-agents)`. Keep each one short: about five sections that end with a final summary, and few stored outputs. The closing notes are titled `Points for Reference`.
 - `data/benchmark/`: frozen benchmark files. `test_en.csv` holds the 200 test questions in fixed run order `T001` to `T200`, `pilot_en.csv` the 20 pilot questions. `test_ur.csv` and `pilot_ur.csv` are their Roman Urdu twins: same rows and order, only `question` differs.

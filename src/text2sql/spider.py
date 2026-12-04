@@ -43,6 +43,11 @@ def download_spider(raw_dir=RAW_DIR, url=SPIDER_URL, sha256=SPIDER_SHA256):
     return raw_dir
 
 
+def database_path(db_id, raw_dir=RAW_DIR):
+    """Path of the SQLite file of one Spider database."""
+    return raw_dir / "database" / db_id / f"{db_id}.sqlite"
+
+
 def hardness(sql):
     """Official Spider difficulty of one parsed query, ported from evaluation.py."""
     clauses = (sql["from"]["conds"], sql["where"], sql["having"])

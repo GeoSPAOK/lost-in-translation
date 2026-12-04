@@ -10,7 +10,7 @@ A study of English against Roman Urdu on the Spider benchmark, with an agent tha
 |---|---|---|
 | [01](specs/01_data_selection.md) | Data selection: 200 test and 20 pilot questions | done |
 | [02](specs/02_translation.md) | Roman Urdu translation: 220 drafts, then human review | done |
-| 03 | Read-only SQL tool | planned |
+| [03](specs/03_sql_tool.md) | Read-only SQL tool with guards and limits | done |
 | 04 | Agent with three modes | planned |
 | 05 | Evaluation | planned |
 
@@ -34,7 +34,7 @@ conda activate ai-agents
 pip install -r requirements.txt
 ```
 
-Steps that call the Claude API read `ANTHROPIC_API_KEY` from a `.env` file in this folder. The file is ignored by git. Specs 01 and 02 need no key.
+Steps that call the Claude API read `ANTHROPIC_API_KEY` from a `.env` file in this folder. The file is ignored by git. Specs 01 to 03 need no key.
 
 ## Reproduce
 

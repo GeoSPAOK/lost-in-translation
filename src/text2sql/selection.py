@@ -7,7 +7,7 @@ import pandas as pd
 
 from text2sql.config import BENCHMARK_DIR, LEVELS, PILOT_PER_LEVEL, RAW_DIR, SEED, SPIDER_SHA256, SPIDER_URL, TEST_PER_LEVEL
 from text2sql.db import run_query
-from text2sql.spider import download_spider, load_dev
+from text2sql.spider import database_path, download_spider, load_dev
 
 QUESTION_COLUMNS = ["qid", "dev_index", "db_id", "difficulty", "question", "gold_sql", "gold_rows"]
 
@@ -15,9 +15,11 @@ QUESTION_COLUMNS = ["qid", "dev_index", "db_id", "difficulty", "question", "gold
 def build_pool(raw_dir=RAW_DIR):
     """Load the dev questions and run each gold query once on its database."""
     pool = load_dev(raw_dir)
-    results = [run_query(raw_dir / "database" / db / f"{db}.sqlite", sql) for db, sql in zip(pool["db_id"], pool["gold_sql"])]
-    pool["gold_rows"] = pd.array([None if error else len(rows) for rows, error in results], dtype="Int64")
-    pool["gold_error"] = [error or "" for _, error in results]
+    # The gold check must not depend on machine speed, so the time limit and row cap are off
+    queries = zip(pool["db_id"], pool["gold_sql"])
+    results = [run_query(database_path(db, raw_dir), sql, timeout=None, max_rows=None) for db, sql in queries]
+    pool["gold_rows"] = pd.array([None if result["error"] else len(result["rows"]) for result in results], dtype="Int64")
+    pool["gold_error"] = [result["error"] for result in results]
     return pool
 
 

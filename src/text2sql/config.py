@@ -17,3 +17,10 @@ LEVELS = ("easy", "medium", "hard", "extra")
 TEST_PER_LEVEL = 50
 PILOT_PER_LEVEL = 5
 SECOND_CHECK_PER_LEVEL = 13
+
+# SQL tool limits. The slowest gold query takes about 1 second, the largest gold result has 20,662 rows
+QUERY_TIMEOUT_S = 10.0
+MAX_ROWS = 100_000
+MAX_VALUE_BYTES = 1_000_000
+SHOWN_ROWS = 5
+SHOWN_CELL_CHARS = 80
