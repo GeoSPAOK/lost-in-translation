@@ -18,11 +18,12 @@ Investigate whether self-correction and Reflexion memory reduce the Text-to-SQL 
 
 ## Project Layout
 
-- `specs/`: one spec per step, approved before code. Done so far: 01 data selection.
+- `specs/`: one spec per step, approved before code. Done so far: 01 data selection. Open: 02 translation, drafts done and human review pending.
 - `src/text2sql/`: all logic. Tests and notebooks import from here, notebooks hold no core logic.
 - `tests/`: pytest suite, run with `pytest`.
-- `notebooks/`: one analysis notebook per spec, kernel `Python (ai-agents)`. Keep each one short: about five sections that end with a final summary, and few stored outputs.
+- `notebooks/`: one analysis notebook per spec, kernel `Python (ai-agents)`. Keep each one short: about five sections that end with a final summary, and few stored outputs. The closing notes are titled `Points for Reference`.
 - `data/benchmark/`: frozen benchmark files. `test_en.csv` holds the 200 test questions in fixed run order `T001` to `T200`, `pilot_en.csv` the 20 pilot questions.
+- `data/translation/`: `draft_ur.csv` holds the frozen LLM drafts and is never edited. `review_owner.csv` and `review_second.csv` hold human work and must never be overwritten or filled in by an LLM. Run `python -m text2sql.translation` for the next review step. `test_ur.csv` appears in `data/benchmark/` only after both reviews.
 - `data/raw/`: downloaded Spider files, git ignored. Rebuild with `python -m text2sql.selection`.
 - Develop and check prompts on the pilot set only, never on the test set.
 

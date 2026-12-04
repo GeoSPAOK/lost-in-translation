@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = ROOT / "data" / "raw" / "spider"
 BENCHMARK_DIR = ROOT / "data" / "benchmark"
+TRANSLATION_DIR = ROOT / "data" / "translation"
 FIGURE_DIR = ROOT / "reports" / "figures"
 
 # Official Spider download, linked from https://yale-lily.github.io/spider
@@ -15,3 +16,4 @@ SEED = 42
 LEVELS = ("easy", "medium", "hard", "extra")
 TEST_PER_LEVEL = 50
 PILOT_PER_LEVEL = 5
+SECOND_CHECK_PER_LEVEL = 13
