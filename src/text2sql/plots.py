@@ -19,7 +19,7 @@ def use_style():
             "figure.facecolor": "white",
             "axes.facecolor": "white",
             "savefig.facecolor": "white",
-            "figure.dpi": 110,
+            "figure.dpi": 90,
             "savefig.dpi": 200,
             "savefig.bbox": "tight",
             "font.family": "sans-serif",
