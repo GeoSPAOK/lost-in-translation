@@ -1,4 +1,4 @@
-"""Spec 04: the Text-to-SQL agent, its three modes and the run log."""
+"""Specs 04 and 06: the Text-to-SQL agent, its modes, the verifier and the run log."""
 
 import argparse
 import hashlib
@@ -12,8 +12,8 @@ import anthropic
 import pandas as pd
 
 from text2sql.config import BENCHMARK_DIR, EFFORT, LANGUAGES, MAX_LESSONS, MAX_TOKENS, MODEL, MODES, PRICE_INPUT, PRICE_OUTPUT
-from text2sql.config import RAW_DIR, ROOT, RUNS_DIR, SHOWN_CELL_CHARS, SHOWN_ROWS
-from text2sql.db import result_text, run_query, schema_text
+from text2sql.config import RAW_DIR, ROOT, RUNS_DIR, SHOWN_CELL_CHARS, SHOWN_ROWS, VERIFIER_MODES
+from text2sql.db import RAN, result_text, run_query, schema_text
 from text2sql.spider import database_path
 
 SYSTEM_PROMPT = """\
@@ -75,6 +75,61 @@ def question_prompt(schema, question, lessons=()):
 SHAPE = [REQUEST, ONE_CALL, MODES, MAX_LESSONS, SHOWN_ROWS, SHOWN_CELL_CHARS, RETRY, FEEDBACK, LESSON_REQUEST, question_prompt("S", "Q", ["L"])]
 PROMPT_ID = hashlib.sha256(json.dumps(SHAPE).encode()).hexdigest()[:12]
 
+# Spec 06: the verifier reads the question, the schema, a statement and the rows it returned, and accepts or rejects it
+VERIFIER_PROMPT = """\
+You review SQL that another program wrote for a question about a SQLite database.
+
+The question is written in English or in Roman Urdu, which is Urdu typed in Latin letters, with no fixed spelling and often mixed with English words. You receive the schema of the database, the question, the SELECT statement written for it and the result it returned: the number of rows, the column names and the first rows. When other statements were tried for this question before, you receive them too, each with what it returned.
+
+Decide whether the statement answers the question, then call the give_verdict tool.
+
+The statement had to follow these rules, so judge it by them:
+- Return exactly the columns the question asks for and nothing extra.
+- When the question asks for things without naming a column, return their name, not an id or a code.
+- Use only tables and columns that exist in the schema.
+- Copy names, numbers and quoted text from the question exactly as written.
+- If the question is unclear, pick the most likely meaning.
+
+Reject only when you can name a concrete mistake: a wrong table or column, a condition that is missing, wrong or not asked for, a wrong join, grouping, count, sort order or limit, or columns that do not fit the question. Say what is wrong and what the statement should do instead. Do not ask for a statement that was already tried.
+
+Accept a statement that is a reasonable reading of the question, even if you would have written it another way. You see only the first rows of the result, so do not reject on a guess about what the tables hold."""
+
+VERDICT_TOOL = {
+    "name": "give_verdict",
+    "description": "Report your verdict on the statement.",
+    "strict": True,
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "verdict": {"type": "string", "enum": ["accept", "reject"], "description": "accept when the statement answers the question, reject when it has a concrete mistake."},
+            "problem": {"type": "string", "description": "For reject: what is wrong and what the statement should do instead, in one or two short sentences. Empty for accept."},
+        },
+        "required": ["verdict", "problem"],
+        "additionalProperties": False,
+    },
+}
+# The verifier request differs from the SQL request in its system prompt and its tool, and in nothing else
+VERIFIER_REQUEST = {**REQUEST, "system": VERIFIER_PROMPT, "tools": [VERDICT_TOOL]}
+OBJECTION ="The statement ran, but a reviewer who compared it and its result with the question did not accept it.\n\n<objection>\n{problem}\n</objection>\n\nIf the objection is right, send a corrected statement with run_sql. If your statement is right as it is, send the same statement again to confirm it. " + ANSWER_ONLY
+VERIFIER_LESSON_REQUEST = "At least one statement for this question failed, returned no rows or was not accepted by the reviewer. Write one short sentence in English, 40 words at most, with a lesson that would help answer other questions on this database. Reply with the sentence only, without a label."
+# The modes with memory, and the lesson request each of them sends
+LESSON_REQUESTS = {"reflexion": LESSON_REQUEST, "verified_reflexion": VERIFIER_LESSON_REQUEST}
+
+
+
+def review_prompt(asked, sql, shown, earlier=()):
+    """Message for the verifier: schema and question, the statements tried before, then the statement and its rows."""
+    parts = [asked]
+    if earlier:
+        tried = "\n\n".join(f"{old_sql}\n{old_shown}" + (f"\nObjection of the reviewer: {problem}" if problem else "") for old_sql, old_shown, problem in earlier)
+        parts.append(f"<earlier>\nStatements tried before this one, each with what it returned:\n\n{tried}\n</earlier>")
+    return "\n\n".join([*parts, f"<statement>\n{sql}\n</statement>", f"<result>\n{shown}\n</result>"])
+
+
+# Fingerprint of everything the verifier adds. A verifier log stores it next to the fingerprint above
+VERIFIER_SHAPE = [VERIFIER_REQUEST, VERIFIER_MODES, OBJECTION, VERIFIER_LESSON_REQUEST, review_prompt("A", "X", "R", [("E", "S", "P")])]
+VERIFIER_ID = hashlib.sha256(json.dumps(VERIFIER_SHAPE).encode()).hexdigest()[:12]
+
 
 def make_client():
     """Claude client. The key comes from the environment or the .env file and is never printed."""
@@ -87,13 +142,18 @@ def make_client():
     return anthropic.Anthropic(max_retries=5)
 
 
-def ask(client, messages, tool_choice=ONE_CALL):
+def ask(client, messages, tool_choice=ONE_CALL, request=REQUEST):
     """Send one request with the fixed settings. Returns the response and its log entry."""
     started = time.perf_counter()
-    response = client.messages.create(**REQUEST, tool_choice=tool_choice, messages=messages)
+    response = client.messages.create(**request, tool_choice=tool_choice, messages=messages)
     usage = response.usage
     entry = {"llm_seconds": round(time.perf_counter() - started, 2), "input_tokens": usage.input_tokens, "output_tokens": usage.output_tokens}
     return response, {**entry, "stop_reason": response.stop_reason, "response": response.to_dict()}
+
+
+def tool_call(response):
+    """The tool call a response ended on. A cut or refused response has none, so it is never used."""
+    return next((block for block in response.content if block.type == "tool_use"), None) if response.stop_reason == "tool_use" else None
 
 
 def reply(call, result, note):
@@ -110,37 +170,68 @@ def tidy(sql):
     return " ".join((sql or "").split()).rstrip("; ")
 
 
+def verify(client, schema, question, sql, result, earlier=()):
+    """Ask the verifier whether a statement and its rows answer the question. Returns its verdict and the log entry."""
+    prompt = review_prompt(question_prompt(schema, question), sql, result_text(result), earlier)
+    response, entry = ask(client, [{"role": "user", "content": prompt}], request=VERIFIER_REQUEST)
+    call = tool_call(response)
+    # A response without a verdict leaves the statement accepted
+    verdict = call.input if call else {"verdict": None, "problem": ""}
+    return {"verdict": verdict["verdict"], "problem": verdict["problem"], **entry}
+
+
 def answer(client, question, db_path, mode, lessons=()):
     """Answer one question in one mode. Returns every attempt, the final SQL and a new lesson if one was written."""
-    messages = [{"role": "user", "content": question_prompt(schema_text(db_path), question, lessons)}]
-    attempts, lesson = [], None
+    schema = schema_text(db_path)
+    messages = [{"role": "user", "content": question_prompt(schema, question, lessons)}]
+    attempts, earlier, lesson, troubled, verified = [], [], None, False, mode in VERIFIER_MODES
+    limit = VERIFIER_MODES[mode] if verified else MODES[mode]
     while True:
         response, entry = ask(client, messages)
         # A tool call only counts when the response ended on it. A cut or refused response is never run
-        call = next((block for block in response.content if block.type == "tool_use"), None) if response.stop_reason == "tool_use" else None
+        call = tool_call(response)
         sql = call.input["sql"] if call else None
         result = run_query(db_path, sql) if call else {"status": "no_sql", "error": f"The response ended with {response.stop_reason} and no tool call.", "rows": [], "truncated": False, "seconds": 0.0}
-        # Empty result rule: sending the same statement again after an empty result confirms it
-        confirmed = result["status"] == "empty" and bool(attempts) and attempts[-1]["status"] == "empty" and tidy(sql) == tidy(attempts[-1]["sql"])
+        ran = result["status"] in RAN
+        # Sending a statement that ran once more confirms it: after an empty result, or after an objection of the verifier
+        kept = ran and bool(attempts) and attempts[-1]["status"] in RAN and tidy(sql) == tidy(attempts[-1]["sql"])
         attempts.append({"sql": sql, "status": result["status"], "error": result["error"], "rows": len(result["rows"]), "truncated": result["truncated"], "sql_seconds": result["seconds"], **entry})
         messages.append({"role": "assistant", "content": response.content})
         usable = response.stop_reason in ("tool_use", "end_turn")
-        if result["status"] == "ok" or confirmed or not usable or len(attempts) == MODES[mode]:
+        # The result decides first: rows are accepted, and so is a statement that was sent again to confirm it
+        accepted, note = result["status"] == "ok" or kept, FEEDBACK.get(result["status"], RETRY)
+        if verified:
+            # The verifier judges a statement that returned rows, as long as a retry could still follow
+            review = verify(client, schema, question, sql, result, earlier) if result["status"] == "ok" and not kept and len(attempts) < limit else None
+            attempts[-1]["review"] = review
+            rejected = bool(review) and review["verdict"] == "reject"
+            if rejected:
+                accepted, note = False, OBJECTION.format(problem=review["problem"])
+            # A later verdict is told what this statement returned and which objection it got
+            if call:
+                earlier.append((sql, result_text(result), review["problem"] if rejected else ""))
+        troubled = troubled or not accepted
+        if accepted or not usable or len(attempts) == limit:
             break
-        messages.append(reply(call, result, FEEDBACK.get(result["status"], RETRY)))
+        messages.append(reply(call, result, note))
 
-    # Reflexion: after a question with any failed attempt the model writes one lesson for its memory
-    if mode == "reflexion" and usable and any(attempt["status"] != "ok" for attempt in attempts):
-        response, entry = ask(client, [*messages, reply(call, result, LESSON_REQUEST)], NO_CALL)
+    # Memory: after a question with a failed or rejected attempt the model writes one lesson
+    if mode in LESSON_REQUESTS and usable and troubled:
+        response, entry = ask(client, [*messages, reply(call, result, LESSON_REQUESTS[mode])], NO_CALL)
         text = " ".join(" ".join(block.text for block in response.content if block.type == "text").split())
         lesson = {"text": text.removeprefix("Lesson:").strip()[:400], **entry}
     return {"lessons_used": list(lessons), "attempts": attempts, "lesson": lesson, "sql": sql, "status": attempts[-1]["status"]}
 
 
+def run_requests(record):
+    """Every request of one run: its attempts, the verdicts of the verifier and the lesson."""
+    reviews = [attempt["review"] for attempt in record["attempts"] if attempt.get("review")]
+    return [*record["attempts"], *reviews, *([record["lesson"]] if record["lesson"] else [])]
+
+
 def run_cost(record):
     """USD cost of one run at list price, from the token counts of every request it made."""
-    calls = record["attempts"] + ([record["lesson"]] if record["lesson"] else [])
-    return sum(call["input_tokens"] * PRICE_INPUT + call["output_tokens"] * PRICE_OUTPUT for call in calls) / 1_000_000
+    return sum(call["input_tokens"] * PRICE_INPUT + call["output_tokens"] * PRICE_OUTPUT for call in run_requests(record)) / 1_000_000
 
 
 def read_runs(name, runs_dir=RUNS_DIR):
@@ -157,12 +248,14 @@ def remember(memory, record):
         lessons.append(text)
 
 
-def run_benchmark(split, name=None, budget=5.0, limit=None, workers=6, client=None, benchmark_dir=BENCHMARK_DIR, runs_dir=RUNS_DIR, raw_dir=RAW_DIR):
-    """Run a split in both languages and all three modes, appending to the run log. Safe to stop and rerun."""
-    name = name or split
+def run_benchmark(split, name=None, budget=5.0, limit=None, workers=6, verifier=False, client=None, benchmark_dir=BENCHMARK_DIR, runs_dir=RUNS_DIR, raw_dir=RAW_DIR):
+    """Run a split in both languages and every mode of one experiment, appending to the run log. Safe to stop and rerun."""
+    # The verifier experiment has its own modes, its own log and a stamp with both fingerprints
+    modes, stamp = (VERIFIER_MODES, f"{PROMPT_ID}+{VERIFIER_ID}") if verifier else (MODES, PROMPT_ID)
+    name = name or (f"{split}_verified" if verifier else split)
     questions = {language: pd.read_csv(benchmark_dir / f"{split}_{language}.csv") for language in LANGUAGES}
     records = read_runs(name, runs_dir)
-    if any(record["prompt"] != PROMPT_ID for record in records):
+    if any(record["prompt"] != stamp for record in records):
         raise SystemExit(f"The log '{name}' was made with another prompt or setting. Pick a new --name or move the old folder away.")
     done = {(record["qid"], record["language"], record["mode"]) for record in records}
     memory, spent = {}, sum(run_cost(record) for record in records)
@@ -173,20 +266,20 @@ def run_benchmark(split, name=None, budget=5.0, limit=None, workers=6, client=No
     def run_one(job):
         language, mode, row, lessons = job
         about = {"qid": row.qid, "language": language, "mode": mode, "db_id": row.db_id, "difficulty": row.difficulty, "question": row.question}
-        settings = {"model": MODEL, "effort": EFFORT, "prompt": PROMPT_ID, "started": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        settings = {"model": MODEL, "effort": EFFORT, "prompt": stamp, "started": datetime.now(timezone.utc).isoformat(timespec="seconds")}
         return {**about, **answer(client, row.question, database_path(row.db_id, raw_dir), mode, lessons), **settings}
 
     log_path = runs_dir / name / "runs.jsonl"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(workers) as pool, open(log_path, "a", encoding="utf-8", newline="\n") as log:
-        # One question at a time in the fixed order, its six conditions side by side
+        # One question at a time in the fixed order, its conditions side by side
         for position in range(len(questions["en"]))[:limit]:
             jobs = []
             for language in LANGUAGES:
                 row = questions[language].iloc[position]
-                # Only the reflexion mode reads the memory, and only that of its own language and database
-                lessons = {"reflexion": memory.get((language, row.db_id), [])[-MAX_LESSONS:]}
-                jobs += [(language, mode, row, lessons.get(mode, [])) for mode in MODES if (row.qid, language, mode) not in done]
+                # Only a mode with memory reads it, and only the lessons of its own language and database
+                lessons = memory.get((language, row.db_id), [])[-MAX_LESSONS:]
+                jobs += [(language, mode, row, lessons if mode in LESSON_REQUESTS else []) for mode in modes if (row.qid, language, mode) not in done]
             if not jobs:
                 continue
             if spent >= budget:
@@ -214,6 +307,7 @@ def main():
     parser.add_argument("--budget", type=float, default=5.0, help="stop once the log has cost this many USD")
     parser.add_argument("--limit", type=int, help="only the first N questions")
     parser.add_argument("--workers", type=int, default=6, help="requests sent side by side")
+    parser.add_argument("--verifier", action="store_true", help="run the two verifier modes of spec 06, into the folder <split>_verified")
     run_benchmark(**vars(parser.parse_args()))
 
 

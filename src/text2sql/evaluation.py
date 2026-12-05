@@ -1,4 +1,4 @@
-"""Spec 05: scoring the run logs against the gold results, and the paired tests."""
+"""Specs 05 and 06: scoring the run logs against the gold results, and the paired tests."""
 
 import argparse
 from collections import Counter
@@ -7,13 +7,17 @@ from itertools import combinations
 import pandas as pd
 from scipy.stats import binomtest
 
-from text2sql.agent import read_runs, run_cost
-from text2sql.config import BENCHMARK_DIR, LANGUAGES, MODES, RAW_DIR, RESULTS_DIR, RUNS_DIR
-from text2sql.db import run_query
+from text2sql.agent import read_runs, run_cost, run_requests, tidy
+from text2sql.config import BENCHMARK_DIR, LANGUAGES, MODES, RAW_DIR, RESULTS_DIR, RUNS_DIR, VERIFIER_MODES
+from text2sql.db import RAN, run_query
 from text2sql.spider import database_path
 
-# Statuses of a statement that ran
-RAN = ("ok", "empty")
+# The twelve planned tests of spec 06, passed to comparisons with the scores of both experiments
+VERIFIER_TESTS = {
+    "gaps": ("verified", "verified_reflexion"),
+    "gains": (("single", "verified"), ("correction", "verified"), ("verified", "verified_reflexion"), ("reflexion", "verified_reflexion")),
+    "changes": ("verified", "verified_reflexion"),
+}
 
 
 def same_result(expected, got, ordered=False):
@@ -59,24 +63,30 @@ def score_runs(split, name=None, benchmark_dir=BENCHMARK_DIR, runs_dir=RUNS_DIR,
         ordered = "order by" in gold[record["qid"]].lower()
         replays = [execute(record["db_id"], attempt["sql"]) if attempt["sql"] else None for attempt in record["attempts"]]
         right = [got is not None and got["status"] in RAN and not got["truncated"] and same_result(expected["rows"], got["rows"], ordered) for got in replays]
-        calls = record["attempts"] + ([record["lesson"]] if record["lesson"] else [])
-        rows.append(
-            {
-                **{field: record[field] for field in ("qid", "language", "mode", "db_id", "difficulty", "status")},
-                "attempts": len(record["attempts"]),
-                "lessons": len(record["lessons_used"]),
-                "valid": record["status"] in RAN,
-                "first_correct": right[0],
-                "correct": right[-1],
-                "gold_empty": expected["status"] == "empty",
-                # A statement must run today exactly as it ran in the log
-                "replayed": all(got is None or (got["status"], len(got["rows"])) == (attempt["status"], attempt["rows"]) for got, attempt in zip(replays, record["attempts"])),
-                "input_tokens": sum(call["input_tokens"] for call in calls),
-                "output_tokens": sum(call["output_tokens"] for call in calls),
-                "seconds": round(sum(attempt["llm_seconds"] + attempt["sql_seconds"] for attempt in record["attempts"]), 2),
-                "cost_usd": round(run_cost(record), 6),
-            }
-        )
+        calls = run_requests(record)
+        reviews = [attempt["review"] for attempt in record["attempts"] if attempt.get("review")]
+        row = {
+            **{field: record[field] for field in ("qid", "language", "mode", "db_id", "difficulty", "status")},
+            "attempts": len(record["attempts"]),
+            "lessons": len(record["lessons_used"]),
+            "valid": record["status"] in RAN,
+            "first_correct": right[0],
+            "correct": right[-1],
+            "gold_empty": expected["status"] == "empty",
+            # A statement must run today exactly as it ran in the log
+            "replayed": all(got is None or (got["status"], len(got["rows"])) == (attempt["status"], attempt["rows"]) for got, attempt in zip(replays, record["attempts"])),
+            "input_tokens": sum(call["input_tokens"] for call in calls),
+            "output_tokens": sum(call["output_tokens"] for call in calls),
+            # Time until the final answer: the attempts and the verdicts, without the lesson that follows
+            "seconds": round(sum(attempt["llm_seconds"] + attempt["sql_seconds"] for attempt in record["attempts"]) + sum(review["llm_seconds"] for review in reviews), 2),
+            "cost_usd": round(run_cost(record), 6),
+        }
+        if record["mode"] in VERIFIER_MODES:
+            # Spec 06: what the verifier said, and whether the run ended on a rejected statement that was sent again
+            last = record["attempts"][-2:]
+            kept = len(last) == 2 and all(attempt["status"] in RAN for attempt in last) and tidy(last[0]["sql"]) == tidy(last[1]["sql"])
+            row |= {"reviews": len(reviews), "first_verdict": (record["attempts"][0].get("review") or {}).get("verdict") or "none", "kept": kept}
+        rows.append(row)
     return pd.DataFrame(rows)
 
 
@@ -98,13 +108,13 @@ def paired_test(first, second):
     return {"first higher": higher, "second higher": lower, "p": float(p)}
 
 
-def comparisons(scores, column="correct"):
-    """The planned paired tests: language gap per mode, gain between modes, and change of the gap."""
+def comparisons(scores, column="correct", gaps=tuple(MODES), gains=tuple(combinations(MODES, 2)), changes=tuple(MODES)[1:]):
+    """The planned paired tests: language gap in a mode, gain between two modes, and change of the gap against single."""
     wide = scores.pivot(index="qid", columns=["language", "mode"], values=column).astype(int)
-    gap = {mode: wide["en", mode] - wide["ur", mode] for mode in MODES}
-    pairs = [("language gap", f"{mode}: English minus Roman Urdu", wide["en", mode], wide["ur", mode]) for mode in MODES]
-    pairs += [("mode gain", f"{LANGUAGES[language]}: {later} minus {earlier}", wide[language, later], wide[language, earlier]) for language in LANGUAGES for earlier, later in combinations(MODES, 2)]
-    pairs += [("gap change", f"gap in single minus gap in {mode}", gap["single"], gap[mode]) for mode in list(MODES)[1:]]
+    gap = {mode: wide["en", mode] - wide["ur", mode] for mode in ("single", *changes)}
+    pairs = [("language gap", f"{mode}: English minus Roman Urdu", wide["en", mode], wide["ur", mode]) for mode in gaps]
+    pairs += [("mode gain", f"{LANGUAGES[language]}: {later} minus {earlier}", wide[language, later], wide[language, earlier]) for language in LANGUAGES for earlier, later in gains]
+    pairs += [("gap change", f"gap in single minus gap in {mode}", gap["single"], gap[mode]) for mode in changes]
 
     table = pd.DataFrame([{"kind": kind, "comparison": label, "difference": first.mean() - second.mean(), **paired_test(first, second)} for kind, label, first, second in pairs])
     # Holm correction: the smallest p value is multiplied by the number of tests, the next by one less

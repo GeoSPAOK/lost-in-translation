@@ -1,4 +1,4 @@
-"""Tests for the agent of spec 04. A scripted client stands in for the Claude API, so no test costs money."""
+"""Tests for the agent of specs 04 and 06. A scripted client stands in for the Claude API, so no test costs money."""
 
 import sqlite3
 from contextlib import closing
@@ -9,12 +9,15 @@ from anthropic.types import Message
 
 from text2sql import agent
 from text2sql.agent import FEEDBACK, LESSON_REQUEST, NO_CALL, ONE_CALL, PROMPT_ID, REQUEST, RETRY, answer, question_prompt, read_runs, run_benchmark, run_cost
-from text2sql.config import LANGUAGES, MODEL, MODES
+from text2sql.agent import OBJECTION, VERDICT_TOOL, VERIFIER_ID, VERIFIER_LESSON_REQUEST, VERIFIER_PROMPT, VERIFIER_REQUEST, review_prompt, run_requests
+from text2sql.config import LANGUAGES, MODEL, MODES, VERIFIER_MODES
+from text2sql.db import schema_text
 from text2sql.spider import database_path
 
 GOOD = "SELECT name FROM items"
 BAD = "SELECT colour FROM items"
 EMPTY = "SELECT name FROM items WHERE price > 9999"
+PART = "SELECT name FROM items WHERE price > 500"
 QUESTIONS = [
     ("M1", "shop", "List the broken item names", "Broken items ke naam batao"),
     ("M2", "shop", "How many items are there?", "Kitne items hain?"),
@@ -211,3 +214,173 @@ def test_a_stopped_run_continues_with_the_same_memory(world, monkeypatch, capsys
     monkeypatch.setattr(agent, "PROMPT_ID", "another-prompt")
     with pytest.raises(SystemExit, match="another prompt"):
         run_mini(world, client)
+
+
+# Spec 06: the verifier
+
+
+def judged(verdict, problem="", stop="tool_use"):
+    """One scripted verifier response: a verdict through the give_verdict tool."""
+    call = {"type": "tool_use", "id": "toolu_2", "name": "give_verdict", "input": {"verdict": verdict, "problem": problem}}
+    return Message.model_validate({**said().to_dict(), "content": [call], "stop_reason": stop})
+
+
+def scripted_reviewed(request):
+    """The verifier rejects the first statement of a 'broken' question and accepts every other one."""
+    first, last = request["messages"][0]["content"], request["messages"][-1]["content"]
+    if request["system"] == VERIFIER_PROMPT:
+        return judged("reject", "These are not the broken items.") if "roken" in first and f"<statement>\n{PART}\n</statement>" in first else judged("accept")
+    question = first.split("<question>\n")[1].split("\n</question>")[0]
+    if isinstance(last, list) and last[-1]["text"] == VERIFIER_LESSON_REQUEST:
+        return said(text=f"Lesson from: {question}")
+    if "roken" in question and len(request["messages"]) == 1:
+        return said(PART)
+    return said("SELECT name FROM members" if "members" in first else GOOD)
+
+
+def test_both_prompts_are_frozen():
+    # The test runs were made with these two fingerprints, so neither prompt may change now
+    assert (PROMPT_ID, VERIFIER_ID) == ("d23d9e11970b", "09f096fa063b")
+    assert {key for key in REQUEST if REQUEST[key] != VERIFIER_REQUEST[key]} == {"system", "tools"}
+    assert VERIFIER_REQUEST["tools"] == [VERDICT_TOOL] and VERDICT_TOOL["strict"] and not set(MODES) & set(VERIFIER_MODES)
+
+
+def test_an_accepted_statement_ends_the_run_after_one_verdict(shop):
+    client = ScriptedClient([said(GOOD), judged("accept")])
+    outcome = answer(client, "List the names", shop, "verified")
+    assert (outcome["sql"], outcome["status"], outcome["lesson"], len(outcome["attempts"])) == (GOOD, "ok", None, 1)
+    assert (outcome["attempts"][0]["review"]["verdict"], outcome["attempts"][0]["review"]["output_tokens"]) == ("accept", 500)
+
+    asked, checked = client.requests
+    assert {key: asked[key] for key in REQUEST} == REQUEST
+    assert {key: checked[key] for key in VERIFIER_REQUEST} == VERIFIER_REQUEST and checked["tool_choice"] == ONE_CALL
+    # The verifier gets the schema, the question, the statement and the result, and nothing else
+    asked = question_prompt(schema_text(shop), "List the names")
+    assert checked["messages"] == [{"role": "user", "content": f"{asked}\n\n<statement>\n{GOOD}\n</statement>\n\n<result>\nRows: 2\nname\nshirt\ncap\n</result>"}]
+
+
+def test_a_rejected_statement_goes_back_with_the_objection(shop):
+    client = ScriptedClient([said(PART), judged("reject", "The question asks for all items."), said(GOOD), judged("accept")])
+    outcome = answer(client, "List the names", shop, "verified")
+    assert [attempt["status"] for attempt in outcome["attempts"]] == ["ok", "ok"] and outcome["sql"] == GOOD
+    assert [attempt["review"]["verdict"] for attempt in outcome["attempts"]] == ["reject", "accept"]
+
+    history = client.requests[2]["messages"]
+    assert [message["role"] for message in history] == ["user", "assistant", "user"]
+    tool_result, note = history[2]["content"]
+    assert (tool_result["content"], tool_result["is_error"]) == ("Rows: 1\nname\nshirt", False)
+    assert note["text"] == OBJECTION.format(problem="The question asks for all items.")
+    assert "<objection>\nThe question asks for all items.\n</objection>" in note["text"]
+    # The second verdict is asked in a fresh conversation that names the first statement, its rows and its objection
+    again = client.requests[3]["messages"]
+    tried = f"<earlier>\nStatements tried before this one, each with what it returned:\n\n{PART}\nRows: 1\nname\nshirt\nObjection of the reviewer: The question asks for all items.\n</earlier>"
+    assert len(again) == 1 and tried in again[0]["content"]
+    assert again[0]["content"] == review_prompt(question_prompt(schema_text(shop), "List the names"), GOOD, "Rows: 2\nname\nshirt\ncap", [(PART, "Rows: 1\nname\nshirt", "The question asks for all items.")])
+
+
+def test_the_same_statement_again_ends_the_run(shop):
+    client = ScriptedClient([said(PART), judged("reject", "Too few rows."), said("  " + PART + " ;")])
+    outcome = answer(client, "List the costly items", shop, "verified")
+    assert (len(outcome["attempts"]), len(client.requests), client.replies) == (2, 3, [])
+    assert outcome["attempts"][1]["review"] is None and outcome["status"] == "ok"
+
+
+def test_an_empty_result_keeps_the_rule_of_spec_04(shop):
+    # No verdict is asked for a result without rows: the same statement again confirms it
+    client = ScriptedClient([said(EMPTY), said(EMPTY)])
+    outcome = answer(client, "List the items above 9999", shop, "verified")
+    assert [attempt["status"] for attempt in outcome["attempts"]] == ["empty", "empty"] and len(client.requests) == 2
+    assert [attempt["review"] for attempt in outcome["attempts"]] == [None, None]
+    assert client.requests[1]["messages"][2]["content"][1]["text"] == FEEDBACK["empty"]
+
+    # A repaired statement that returns rows is judged like any other
+    client = ScriptedClient([said(EMPTY), said(GOOD), judged("accept")])
+    outcome = answer(client, "List the names", shop, "verified")
+    assert [attempt["status"] for attempt in outcome["attempts"]] == ["empty", "ok"] and client.replies == []
+    assert (outcome["attempts"][0]["review"], outcome["attempts"][1]["review"]["verdict"]) == (None, "accept")
+    # The verifier is told that the first statement returned nothing, so it does not ask for it again
+    assert f"<earlier>\nStatements tried before this one, each with what it returned:\n\n{EMPTY}\nRows: 0\n</earlier>" in client.requests[2]["messages"][0]["content"]
+
+
+def test_failed_and_last_statements_get_no_verdict(shop):
+    client = ScriptedClient([said(BAD), said(PART), judged("reject", "All items."), said(GOOD)])
+    outcome = answer(client, "List the names", shop, "verified")
+    assert [attempt["status"] for attempt in outcome["attempts"]] == ["error", "ok", "ok"] and client.replies == []
+    assert [attempt["review"] and attempt["review"]["verdict"] for attempt in outcome["attempts"]] == [None, "reject", None]
+    # The error goes back as in correction mode, and the verifier later sees the failed statement
+    assert client.requests[1]["messages"][2]["content"][1]["text"] == RETRY
+    assert f"{BAD}\nError: no such column: colour" in client.requests[2]["messages"][0]["content"]
+
+    # Three statements and two verdicts at most
+    stubborn = ScriptedClient([said(PART), judged("reject"), said(PART.replace("500", "100")), judged("reject"), said(GOOD)])
+    assert len(answer(stubborn, "List the names", shop, "verified")["attempts"]) == VERIFIER_MODES["verified"] == 3
+    assert stubborn.replies == [] and len(stubborn.requests) == 5
+
+
+def test_a_verifier_without_a_verdict_accepts(shop):
+    for silent in (said(text="It looks fine."), judged("reject", "Cut short.", stop="max_tokens")):
+        client = ScriptedClient([said(GOOD), silent])
+        outcome = answer(client, "List the names", shop, "verified")
+        assert (len(outcome["attempts"]), len(client.requests)) == (1, 2)
+        assert (outcome["attempts"][0]["review"]["verdict"], outcome["attempts"][0]["review"]["problem"]) == (None, "")
+
+
+def test_verified_reflexion_writes_a_lesson_after_a_rejection(shop):
+    client = ScriptedClient([said(PART), judged("reject", "All items."), said(GOOD), judged("accept"), said(text="Lesson: List every item unless a filter is asked.")])
+    outcome = answer(client, "List the names", shop, "verified_reflexion", ["Prices are in rupees."])
+    assert outcome["lesson"]["text"] == "List every item unless a filter is asked." and outcome["lessons_used"] == ["Prices are in rupees."]
+    assert "- Prices are in rupees." in client.requests[0]["messages"][0]["content"]
+    tool_result, note = client.requests[4]["messages"][-1]["content"]
+    assert note["text"] == VERIFIER_LESSON_REQUEST and tool_result["content"].startswith("Rows: 2")
+
+    # The verifier has no memory, and every request carries the same model settings
+    assert [request["system"] == VERIFIER_PROMPT for request in client.requests] == [False, True, False, True, False]
+    assert [request["tool_choice"] for request in client.requests] == [ONE_CALL, ONE_CALL, ONE_CALL, ONE_CALL, NO_CALL]
+    for request in client.requests:
+        assert "temperature" not in request and set(request) == {*REQUEST, "tool_choice", "messages"}
+        assert all(request[key] == REQUEST[key] for key in ("model", "max_tokens", "thinking", "output_config"))
+        assert request["system"] != VERIFIER_PROMPT or "rupees" not in str(request["messages"])
+
+    clean = ScriptedClient([said(GOOD), judged("accept")])
+    assert answer(clean, "List the names", shop, "verified_reflexion")["lesson"] is None and len(clean.requests) == 2
+    # Without memory a rejection writes no lesson
+    plain = ScriptedClient([said(PART), judged("reject", "All items."), said(GOOD), judged("accept")])
+    assert answer(plain, "List the names", shop, "verified")["lesson"] is None and plain.replies == []
+
+
+def test_verifier_run_log_has_its_own_modes_stamp_and_memory(world):
+    client = ScriptedClient(scripted_reviewed)
+    records = run_mini(world, client, name="mini_verified", verifier=True)
+    assert [(r["qid"], r["language"], r["mode"]) for r in records] == [(q[0], language, mode) for q in QUESTIONS for language in LANGUAGES for mode in VERIFIER_MODES]
+    assert all(record["prompt"] == f"{PROMPT_ID}+{VERIFIER_ID}" and record["model"] == MODEL for record in records)
+    by_key = {(r["qid"], r["language"], r["mode"]): r for r in records}
+
+    rejected = by_key["M1", "ur", "verified"]
+    assert [attempt["sql"] for attempt in rejected["attempts"]] == [PART, GOOD] and rejected["lesson"] is None
+    assert [attempt["review"]["verdict"] for attempt in rejected["attempts"]] == ["reject", "accept"]
+    assert by_key["M1", "en", "verified_reflexion"]["lesson"]["text"] == "Lesson from: List the broken item names"
+
+    # A lesson reaches only the memory mode, in its own language, on its own database
+    assert by_key["M2", "en", "verified_reflexion"]["lessons_used"] == ["Lesson from: List the broken item names"]
+    assert by_key["M2", "ur", "verified_reflexion"]["lessons_used"] == ["Lesson from: Broken items ke naam batao"]
+    assert by_key["M3", "en", "verified_reflexion"]["lessons_used"] == by_key["M2", "en", "verified"]["lessons_used"] == []
+
+    # Five requests in the memory run: two statements, two verdicts and the lesson
+    assert len(run_requests(by_key["M1", "en", "verified_reflexion"])) == 5
+    assert run_cost(by_key["M1", "en", "verified_reflexion"]) == pytest.approx(5 * (1000 * 2 + 500 * 10) / 1_000_000)
+    assert "GOLD ANSWER" not in str([request["messages"] for request in client.requests])
+
+    sent = len(client.requests)
+    assert run_mini(world, client, name="mini_verified", verifier=True) == records and len(client.requests) == sent
+    # Without a name the verifier experiment writes to its own folder
+    folders = {"benchmark_dir": world / "benchmark", "runs_dir": world / "runs", "raw_dir": world / "raw"}
+    assert run_benchmark("mini", verifier=True, limit=0, client=client, **folders).parent.name == "mini_verified"
+
+
+def test_the_two_experiments_never_share_a_log(world):
+    run_mini(world, ScriptedClient(scripted_model), limit=1)
+    with pytest.raises(SystemExit, match="another prompt"):
+        run_mini(world, ScriptedClient(scripted_reviewed), verifier=True)
+    run_mini(world, ScriptedClient(scripted_reviewed), name="mini_verified", verifier=True, limit=1)
+    with pytest.raises(SystemExit, match="another prompt"):
+        run_mini(world, ScriptedClient(scripted_model), name="mini_verified")

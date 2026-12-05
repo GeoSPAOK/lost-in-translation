@@ -13,6 +13,7 @@ A study of English against Roman Urdu on the Spider benchmark, with an agent tha
 | [03](specs/03_sql_tool.md) | Read-only SQL tool with guards and limits | done |
 | [04](specs/04_agent.md) | Agent with three modes, pilot and the 1,200 test runs | done |
 | [05](specs/05_evaluation.md) | Evaluation: execution accuracy, language gap, McNemar tests | done |
+| [06](specs/06_verifier.md) | Follow-up: an LLM verifier as a second reason to retry, 800 more test runs | done |
 
 ## Layout
 
@@ -64,6 +65,8 @@ This calls the paid Claude API. It runs the 20 pilot questions in both languages
 
 `python -m text2sql.agent test` made the 1,200 runs of the experiment on 2026-12-04, for 5.20 USD. They are saved in `data/runs/test/runs.jsonl`. The command skips finished runs, so running it again sends nothing.
 
+With `--verifier` the same two commands run the two verifier modes of spec 06 and write to `data/runs/pilot_verified/` and `data/runs/test_verified/`. That test run is done too: 800 runs on 2026-12-05, for 7.47 USD.
+
 ## Score the runs
 
 ```powershell
@@ -79,6 +82,23 @@ This compares the final SQL of every test run with the gold SQL and writes `data
 | self-correction with memory | 83.5 % | 82.0 % | 1.5 points |
 
 No gap is statistically significant, and retry and memory did not raise accuracy. The reasons and the limits are in [notebook 05](notebooks/05_evaluation.ipynb).
+
+## Verifier follow-up
+
+In the first experiment the agent retried only after an SQL error or an empty result. A statement that ran and returned the wrong rows was never questioned. [Spec 06](specs/06_verifier.md) adds two modes with a verifier: a second request to the same model reads the question, the schema, the SQL and its rows, and accepts the answer or sends an objection back. It never sees the gold SQL.
+
+```powershell
+python -m text2sql.evaluation test --name test_verified
+```
+
+This scores the 800 runs of the two new modes and writes `data/results/test_verified_scores.csv`. It calls no API. The result:
+
+| Mode | English | Roman Urdu | Gap |
+|---|---|---|---|
+| self-correction with a verifier | 86.5 % | 83.0 % | 3.5 points |
+| the same with memory | 83.5 % | 83.0 % | 0.5 points |
+
+The verifier accepted 784 of 794 statements. It fixed one question, broke none and doubled the cost of a run. Accuracy and the language gap did not change in a way that holds after the correction for twelve planned tests. The details and the limits are in [notebook 06](notebooks/06_verifier.ipynb).
 
 ## Roman Urdu review
 

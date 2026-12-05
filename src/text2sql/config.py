@@ -38,6 +38,8 @@ PRICE_OUTPUT = 10.00
 LANGUAGES = {"en": "English", "ur": "Roman Urdu"}
 # Attempts allowed per question in each mode
 MODES = {"single": 1, "correction": 3, "reflexion": 3}
+# Modes of the verifier experiment of spec 06, kept apart so the first experiment stays as it ran
+VERIFIER_MODES = {"verified": 3, "verified_reflexion": 3}
 MAX_LESSONS = 10
 
 # Significance level of every statistical test

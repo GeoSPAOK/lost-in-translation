@@ -1,4 +1,4 @@
-"""Tests for the evaluation of spec 05. Everything runs on small databases built here, no API is called."""
+"""Tests for the evaluation of specs 05 and 06. Everything runs on small databases built here, no API is called."""
 
 import json
 import sqlite3
@@ -7,9 +7,9 @@ from contextlib import closing
 import pandas as pd
 import pytest
 
-from text2sql.config import LANGUAGES, MODES
+from text2sql.config import LANGUAGES, MODES, VERIFIER_MODES
 from text2sql.db import run_query
-from text2sql.evaluation import accuracy, comparisons, paired_test, same_result, score_runs
+from text2sql.evaluation import VERIFIER_TESTS, accuracy, comparisons, paired_test, same_result, score_runs
 from text2sql.spider import database_path
 
 GOLD = "SELECT name, price FROM items ORDER BY price"
@@ -35,9 +35,12 @@ def world(tmp_path):
     def write_log(runs):
         """Write runs given as (qid, language, mode, statements) the way the agent logs them."""
         lines = []
-        for qid, language, mode, statements in runs:
+        for qid, language, mode, statements, *verdicts in runs:
             results = [run_query(path, sql) if sql else {"status": "no_sql", "rows": []} for sql in statements]
             attempts = [{"sql": sql, "status": got["status"], "rows": len(got["rows"]), "input_tokens": 1000, "output_tokens": 100, "llm_seconds": 2.0, "sql_seconds": 0.5} for sql, got in zip(statements, results)]
+            # A run of spec 06 also names the verdict on each statement, None where no verdict was asked
+            for attempt, verdict in zip(attempts, verdicts[0] if verdicts else []):
+                attempt["review"] = {"verdict": verdict, "input_tokens": 1500, "output_tokens": 200, "llm_seconds": 3.0} if verdict else None
             lines.append({"qid": qid, "language": language, "mode": mode, "db_id": "shop", "difficulty": "easy", "status": attempts[-1]["status"], "lessons_used": ["a lesson"] * (mode == "reflexion"), "attempts": attempts, "lesson": None})
         (tmp_path / "runs" / "mini").mkdir(parents=True, exist_ok=True)
         (tmp_path / "runs" / "mini" / "runs.jsonl").write_text("\n".join(json.dumps(line) for line in lines) + "\n", encoding="utf-8")
@@ -138,3 +141,48 @@ def test_accuracy_and_the_planned_comparisons():
     assert tests.loc["gap in single minus gap in reflexion", ["difference", "first higher", "second higher"]].tolist() == pytest.approx([0.4, 4, 0])
     assert (tests["p_holm"] >= tests["p"]).all() and (tests["p_holm"] <= 1).all()
     assert tests["p_holm"].min() == pytest.approx(min(1.0, 0.125 * 11))
+
+
+# Spec 06: the verifier
+
+
+def test_a_verifier_run_counts_its_verdicts(world):
+    scores = world(
+        [
+            ("M1", "en", "verified", [RIGHT], ["accept"]),
+            ("M1", "ur", "verified", [WRONG, RIGHT], ["reject", "accept"]),
+            ("M1", "en", "verified_reflexion", [RIGHT, RIGHT + " ;"], ["reject", None]),
+            ("M1", "ur", "verified_reflexion", [BROKEN, WRONG, RIGHT], [None, "reject", None]),
+        ]
+    ).set_index(["language", "mode"])
+    assert scores["reviews"].tolist() == [1, 2, 1, 1]
+    assert scores["first_verdict"].tolist() == ["accept", "reject", "reject", "none"]
+    # Only the third run ended on a rejected statement that was sent again
+    assert scores["kept"].tolist() == [False, False, True, False]
+    assert scores["first_correct"].tolist() == [True, False, True, False] and scores["correct"].all()
+    # One statement and one verdict: the tokens, the seconds and the cost of both requests
+    assert scores.loc[("en", "verified"), ["input_tokens", "output_tokens", "seconds"]].tolist() == [2500, 300, 5.5]
+    assert scores.loc[("en", "verified"), "cost_usd"] == pytest.approx(0.008)
+    # A log of the first experiment keeps the columns of spec 05
+    assert "reviews" not in world([("M1", "en", "single", [RIGHT])]).columns
+
+
+def test_the_planned_tests_of_the_verifier_experiment():
+    modes = [*MODES, *VERIFIER_MODES]
+    # English is right on 8 of 10 questions in every mode, Roman Urdu on fewer in three modes
+    right = {"en": dict.fromkeys(modes, 8), "ur": {"single": 4, "correction": 6, "reflexion": 8, "verified": 8, "verified_reflexion": 6}}
+    rows = [{"qid": f"Q{number}", "language": language, "mode": mode, "correct": number < right[language][mode]} for language in LANGUAGES for mode in modes for number in range(10)]
+    scores = pd.DataFrame(rows)
+
+    # With all five modes in the scores, the default is still the eleven tests of spec 05
+    assert comparisons(scores).equals(comparisons(scores[scores["mode"].isin(MODES)]))
+
+    tests = comparisons(scores, **VERIFIER_TESTS).set_index("comparison")
+    assert tests["kind"].value_counts().to_dict() == {"mode gain": 8, "language gap": 2, "gap change": 2}
+    assert tests.loc["verified: English minus Roman Urdu", ["difference", "p"]].tolist() == pytest.approx([0.0, 1.0])
+    assert tests.loc["Roman Urdu: verified minus single", ["difference", "first higher", "second higher", "p"]].tolist() == pytest.approx([0.4, 4, 0, 0.125])
+    assert tests.loc["Roman Urdu: verified minus correction", "difference"] == pytest.approx(0.2)
+    assert tests.loc["Roman Urdu: verified_reflexion minus verified", "difference"] == pytest.approx(-0.2)
+    assert tests.loc["Roman Urdu: verified_reflexion minus reflexion", "difference"] == pytest.approx(-0.2)
+    assert tests.loc["gap in single minus gap in verified", ["difference", "first higher", "second higher"]].tolist() == pytest.approx([0.4, 4, 0])
+    assert (tests["p_holm"] >= tests["p"]).all() and tests["p_holm"].min() == pytest.approx(min(1.0, 0.125 * 12))

@@ -9,6 +9,8 @@ from text2sql.config import MAX_ROWS, MAX_VALUE_BYTES, QUERY_TIMEOUT_S, SHOWN_CE
 
 # A query may only select, read columns, call functions and use WITH. Everything else is denied
 ALLOWED_ACTIONS = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE}
+# Statuses of a statement that ran, with rows or without
+RAN = ("ok", "empty")
 
 
 def run_query(db_path, sql, timeout=QUERY_TIMEOUT_S, max_rows=MAX_ROWS):
