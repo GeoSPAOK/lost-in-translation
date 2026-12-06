@@ -1,0 +1,41 @@
+qid,language,mode,suggested_cause,reason
+T004,en,single,wrong logic,"Counts the models after the join with car_names, so a maker whose second model has no car is dropped (toyota). 5 rows where the gold SQL has 6."
+T004,ur,single,wrong logic,"Counts the models after the join with car_names, so a maker whose second model has no car is dropped (toyota). 5 rows where the gold SQL has 6."
+T011,en,single,ambiguous question,"The same cities as the gold SQL. Two city names occur twice (Brest, Zeleznogorsk): the statement lists them twice, the gold SQL once. The question does not say which."
+T011,ur,single,ambiguous question,"The same cities as the gold SQL. Two city names occur twice (Brest, Zeleznogorsk): the statement lists them twice, the gold SQL once. The question does not say which."
+T021,en,reflexion,broken by retry,The first statement matched the empty gold result. After the empty result the retry trimmed the text and found rows.
+T021,ur,correction,broken by retry,The first statement matched the empty gold result. After the empty result the retry trimmed the text and found rows.
+T032,ur,single,gold in doubt,"Two contestants share the fewest votes. The statement returns both, the gold SQL keeps one of them with LIMIT 1."
+T036,en,correction,ambiguous question,Reads 'the most likes' as likes received (liked_id). The gold SQL counts likes given (student_id).
+T042,ur,single,ambiguous question,Returns the short name in the column Maker (gm). The gold SQL returns FullName (General Motors). Both columns hold a name of the maker.
+T046,ur,reflexion,gold in doubt,The gold SQL returns one row per country (28 rows) and no single count. The statement counts the countries where Spanish has the highest share: 21.
+T049,en,single,gold in doubt,"Two cars before 1980 hold the text 'null' as horsepower. The statement leaves them out, the gold average counts them as 0."
+T056,en,reflexion,broken by retry,The first statement matched the empty gold result. After the empty result the retry trimmed the text and found rows.
+T059,ur,correction,wrong column,"Computes AVG(Capacity). The table has a column named Average, which the gold SQL reads. The English run of this mode read that column."
+T062,en,reflexion,gold in doubt,"Adds up the points per player (2775 rows). The gold SQL groups by first name, so players who share a first name are merged (1580 rows)."
+T067,ur,reflexion,gold in doubt,"The airport codes in the table flights hold extra spaces, so the join of the gold SQL matches nothing and it counts 0. The statement trims the text and counts 2 flights."
+T068,en,single,wrong logic,Checks each channel and not each country: a country is listed as soon as one of its channels plays no such cartoon (13 rows). The gold SQL lists only countries where no channel plays one (Poland).
+T073,en,reflexion,gold in doubt,"The gold SQL also returns the age, which the question does not ask for, and lists the student once per dog. The statement returns the first name once."
+T078,ur,reflexion,gold in doubt,The gold SQL takes MAX(age) for the youngest dog. The statement takes the lowest age.
+T082,ur,correction,gold in doubt,"The same winner. Her rank points differ from match to match (12 values): the gold SQL shows those of an arbitrary match, the statement those of her latest match."
+T091,en,correction,gold in doubt,"The same city. The gold SQL also returns the population, which the question does not ask for."
+T091,ur,correction,gold in doubt,"The same city. The gold SQL also returns the population, which the question does not ask for."
+T096,en,reflexion,gold in doubt,Five countries share the highest count of 12 languages. Both statements keep one with LIMIT 1 and pick different ones.
+T096,ur,correction,gold in doubt,Five countries share the highest count of 12 languages. Both statements keep one with LIMIT 1 and pick different ones.
+T107,en,reflexion,gold in doubt,"Every airport name in this database ends with a space, so the gold SQL finds nothing. The statement trims the name and finds the airport."
+T124,en,correction,ambiguous question,Returns the size as a word (Large) from the table Sizes. The gold SQL returns the size code (LGE). The question only says size.
+T124,ur,correction,ambiguous question,Returns the size as a word (Large) from the table Sizes. The gold SQL returns the size code (LGE). The question only says size.
+T141,ur,single,gold in doubt,"Horsepower is stored as text. The gold SQL sorts it as text and gets 97 as the largest, the statement sorts it as a number and gets 110."
+T149,en,reflexion,gold in doubt,"The gold SQL compares with 'north america' in lower case, which matches no row, so it returns NULL. The statement uses 'North America' and returns figures."
+T156,en,single,ambiguous question,"The same singers. One singer performed in two concerts in 2014: the gold SQL lists him twice, the statement once (DISTINCT)."
+T156,ur,correction,ambiguous question,"The same singers. One singer performed in two concerts in 2014: the gold SQL lists him twice, the statement once (DISTINCT)."
+T166,en,correction,wrong table,"Takes the codes from the table country, so 6 countries without any language row are added (179 rows). The gold SQL reads only countrylanguage (173 rows)."
+T166,ur,single,wrong table,"Takes the codes from the table country, so 6 countries without any language row are added (179 rows). The gold SQL reads only countrylanguage (173 rows)."
+T171,en,correction,gold in doubt,"48 rows in both. The gold SQL returns every column of two tables with SELECT *, the statement returns the country names."
+T181,ur,reflexion,wrong value,"Compares with 'French'. The column holds country names, so the gold SQL compares with 'France'. The English run of this mode used 'France'."
+T185,en,correction,gold in doubt,All 12 airlines have 100 flights. Both statements keep one airline with LIMIT 1 and pick different ones.
+T187,ur,single,gold in doubt,All 12 airlines have 100 flights. Both statements keep one airline with LIMIT 1 and pick different ones.
+T190,en,correction,broken by retry,The first statement matched the empty gold result. After the empty result the retry trimmed the text and found rows.
+T196,en,single,ambiguous question,Returns the name of the semester (fall 2018). The gold SQL returns its id (13). The question only says semester.
+T196,ur,reflexion,ambiguous question,Returns the name of the semester (fall 2018). The gold SQL returns its id (13). The question only says semester.
+T200,ur,correction,ambiguous question,"The Roman Urdu wording 'milne wale likes' says likes received, and the statement counts those (liked_id). The gold SQL counts likes given (student_id). The English wording leaves both open."
