@@ -1,0 +1,34 @@
+{
+  "qid": "T018",
+  "readings": [
+    "Give the name of the course that has the most rows in Student_Enrolment_Courses, that is the most enrolments."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T018-1",
+      "verdict": "correct",
+      "reason": "Five courses tie for the most enrolments with 2 each: math, la, ml, rs and pl, and no course has more. The question asks for the one top course, so one of the tied rows is acceptable, and math is one of them. No two courses share a name, so the name stands for one course.",
+      "evidence": [
+        "SELECT c.course_id, '[' || c.course_name || ']' AS course_name, count(sec.student_course_id) AS enrolments, count(DISTINCT sec.student_enrolment_id) AS distinct_enrolments FROM Courses c LEFT JOIN Student_Enrolment_Courses sec ON c.course_id = sec.course_id GROUP BY c.course_id ORDER BY enrolments DESC, c.course_id",
+        "SELECT course_name, count(*) AS courses_with_this_name FROM Courses GROUP BY course_name HAVING count(*) > 1"
+      ]
+    },
+    {
+      "id": "T018-2",
+      "verdict": "correct",
+      "reason": "Five courses tie for the most enrolments with 2 each: math, la, ml, rs and pl, and no course has more. The question asks for the one top course, so one of the tied rows is acceptable, and pl is one of them.",
+      "evidence": [
+        "SELECT c.course_id, '[' || c.course_name || ']' AS course_name, count(sec.student_course_id) AS enrolments, count(DISTINCT sec.student_enrolment_id) AS distinct_enrolments FROM Courses c LEFT JOIN Student_Enrolment_Courses sec ON c.course_id = sec.course_id GROUP BY c.course_id ORDER BY enrolments DESC, c.course_id"
+      ]
+    },
+    {
+      "id": "T018-3",
+      "verdict": "correct",
+      "reason": "Five courses tie for the most enrolments with 2 each: math, la, ml, rs and pl, and no course has more. The question asks for the one top course, so one of the tied rows is acceptable, and rs is one of them.",
+      "evidence": [
+        "SELECT c.course_id, '[' || c.course_name || ']' AS course_name, count(sec.student_course_id) AS enrolments, count(DISTINCT sec.student_enrolment_id) AS distinct_enrolments FROM Courses c LEFT JOIN Student_Enrolment_Courses sec ON c.course_id = sec.course_id GROUP BY c.course_id ORDER BY enrolments DESC, c.course_id"
+      ]
+    }
+  ]
+}

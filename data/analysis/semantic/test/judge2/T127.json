@@ -1,0 +1,16 @@
+{
+  "qid": "T127",
+  "readings": ["Give the number of countries stored in the countries table."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T127-1",
+      "verdict": "correct",
+      "reason": "The countries table lists 15 rows with 15 different ids and 15 different names, none NULL and none repeated. The candidate returns 15.",
+      "evidence": [
+        "SELECT count(*) AS country_rows, count(DISTINCT CountryId) AS distinct_ids, count(DISTINCT lower(trim(CountryName))) AS distinct_names, count(CountryName) AS names_not_null FROM countries",
+        "SELECT CountryId, '[' || CountryName || ']' AS name_stored, Continent FROM countries ORDER BY CountryId"
+      ]
+    }
+  ]
+}

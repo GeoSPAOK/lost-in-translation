@@ -1,0 +1,16 @@
+{
+  "qid": "T070",
+  "readings": ["Give the nationality that the largest number of rows of the people table hold."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T070-1",
+      "verdict": "correct",
+      "reason": "The people table holds 7 people: 6 with the nationality Russia and 1 with Bulgaria, stored without spaces or other spellings. Russia is the most common nationality and nothing ties with it.",
+      "evidence": [
+        "SELECT '[' || Nationality || ']' AS nationality, count(*) AS people FROM people GROUP BY Nationality ORDER BY people DESC",
+        "SELECT People_ID, '[' || Nationality || ']' AS nationality, Name FROM people ORDER BY People_ID"
+      ]
+    }
+  ]
+}

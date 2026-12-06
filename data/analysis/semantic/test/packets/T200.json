@@ -1,0 +1,28 @@
+{
+  "qid": "T200",
+  "db_id": "network_1",
+  "question": "Show the names of high schoolers who have likes, and numbers of likes for each.",
+  "schema": "CREATE TABLE Highschooler(\nID int primary key,\nname text,\ngrade int)\n\nCREATE TABLE Friend(\nstudent_id int,\nfriend_id int,\nprimary key (student_id,friend_id),\nforeign key(student_id) references Highschooler(ID),\nforeign key (friend_id) references Highschooler(ID)\n)\n\nCREATE TABLE Likes(\nstudent_id int,\nliked_id int,\nprimary key (student_id, liked_id),\nforeign key (liked_id) references Highschooler(ID),\nforeign key (student_id) references Highschooler(ID)\n)",
+  "candidates": [
+    {
+      "id": "T200-1",
+      "statements": [
+        "SELECT H.name, COUNT(*) FROM Likes L JOIN Highschooler H ON L.student_id = H.ID GROUP BY L.student_id, H.name",
+        "SELECT T2.name, count(*) FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id = T2.ID GROUP BY T1.student_id",
+        "SELECT T2.name , count(*) FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id = T2.id GROUP BY T1.student_id"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 10\nname | count(*)\nJohn | 1\nAlexis | 1\nAustin | 1\nJessica | 1\nBrittany | 1\nGabriel | 1\nCassandra | 1\nAndrew | 1\nGabriel | 1\nKyle | 1"
+    },
+    {
+      "id": "T200-2",
+      "statements": [
+        "SELECT h.name, COUNT(*) AS likes FROM Likes l JOIN Highschooler h ON h.ID = l.liked_id GROUP BY l.liked_id, h.name",
+        "SELECT h.name, COUNT(*) AS likes FROM Likes l JOIN Highschooler h ON h.ID = l.liked_id GROUP BY h.ID, h.name",
+        "SELECT H.name, COUNT(*) AS likes FROM Likes L JOIN Highschooler H ON H.ID = L.liked_id GROUP BY L.liked_id, H.name"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 8\nname | likes\nHaley | 1\nAlexis | 1\nJordan | 1\nKris | 2\nJessica | 1\nGabriel | 1\nCassandra | 2\nKyle | 1"
+    }
+  ]
+}

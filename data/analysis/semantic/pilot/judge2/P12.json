@@ -1,0 +1,18 @@
+{
+  "qid": "P12",
+  "readings": [
+    "The names of the teachers who are arranged to teach the course called Math."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P12-1",
+      "verdict": "correct",
+      "reason": "Only one course is called Math (Course_ID 2), stored as 'Math' without extra spaces. It has two rows in course_arrange, teacher 5 Kearsley Brown and teacher 3 Vicente Carretero, and the result holds exactly these two names.",
+      "evidence": [
+        "SELECT c.Course_ID, c.Course, ca.Teacher_ID, ca.Grade, t.Name FROM course c JOIN course_arrange ca ON c.Course_ID = ca.Course_ID JOIN teacher t ON t.Teacher_ID = ca.Teacher_ID WHERE lower(trim(c.Course)) LIKE '%math%'",
+        "SELECT Course_ID, Course FROM course WHERE lower(Course) LIKE '%math%'"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "qid": "P05",
+  "db_id": "pets_1",
+  "question": "Find the maximum weight for each type of pet. List the maximum weight and pet type.",
+  "schema": "CREATE TABLE Student (\nStuID    \tINTEGER PRIMARY KEY,\nLName\t\tVARCHAR(12),\nFname\t\tVARCHAR(12),\nAge\t\tINTEGER,\nSex\t\tVARCHAR(1),\nMajor\t\tINTEGER,\nAdvisor\t\tINTEGER,\ncity_code\tVARCHAR(3)\n)\n\nCREATE TABLE Has_Pet (\nStuID\t\tINTEGER,\nPetID\t\tINTEGER,\nFOREIGN KEY(PetID) REFERENCES Pets(PetID),\nFOREIGN KEY(StuID) REFERENCES Student(StuID)\n)\n\nCREATE TABLE Pets (\nPetID\t\tINTEGER PRIMARY KEY,\nPetType\t\tVARCHAR(20),\npet_age INTEGER,\nweight REAL\n)",
+  "candidates": [
+    {
+      "id": "P05-1",
+      "statements": [
+        "SELECT max(weight) , petType FROM pets GROUP BY petType",
+        "SELECT MAX(weight), PetType FROM Pets GROUP BY PetType"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 2\nmax(weight) | PetType\n12.0 | cat\n13.4 | dog"
+    }
+  ]
+}

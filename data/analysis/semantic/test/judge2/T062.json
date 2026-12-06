@@ -1,0 +1,41 @@
+{
+  "qid": "T062",
+  "readings": [
+    "For every player in the players table, give the first name and the sum of that player's ranking points, with no total for a player who has no ranking rows.",
+    "For every player who has ranking rows, give the first name and the sum of that player's ranking points."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T062-1",
+      "verdict": "correct",
+      "reason": "It gives one row per player, 20662 rows for the 20662 players, with the sum of that player's own ranking points. The 17887 players without any ranking row have no points to add and show NULL, which is a true answer for all players.",
+      "evidence": [
+        "SELECT (SELECT count(*) FROM players) AS players, (SELECT count(*) FROM players WHERE player_id IN (SELECT player_id FROM rankings)) AS players_with_rankings, (SELECT count(*) FROM players WHERE player_id NOT IN (SELECT player_id FROM rankings)) AS players_without_rankings",
+        "SELECT p.player_id, p.first_name, (SELECT sum(r.ranking_points) FROM rankings r WHERE r.player_id = p.player_id) AS total FROM players p ORDER BY p.player_id LIMIT 10",
+        "SELECT count(*), count(DISTINCT player_id), count(DISTINCT first_name) FROM players"
+      ]
+    },
+    {
+      "id": "T062-2",
+      "verdict": "correct",
+      "reason": "It gives one row per player who has ranking points, 2775 rows for the 2775 players with ranking rows, each with the sum of that player's own points (for example Mirjana, player 200002, 331434). Players without any ranking row have no total and are left out, which a careful person could mean.",
+      "evidence": [
+        "SELECT count(*) FROM (SELECT p.first_name, SUM(r.ranking_points) AS total_ranking_points FROM players p JOIN rankings r ON r.player_id = p.player_id GROUP BY p.player_id, p.first_name)",
+        "SELECT (SELECT count(*) FROM players) AS players, (SELECT count(*) FROM players WHERE player_id IN (SELECT player_id FROM rankings)) AS players_with_rankings, (SELECT count(*) FROM players WHERE player_id NOT IN (SELECT player_id FROM rankings)) AS players_without_rankings",
+        "SELECT p.player_id, p.first_name, (SELECT sum(r.ranking_points) FROM rankings r WHERE r.player_id = p.player_id) AS total FROM players p ORDER BY p.player_id LIMIT 10"
+      ]
+    },
+    {
+      "id": "T062-3",
+      "verdict": "incorrect",
+      "reason": "It groups by first name, so different players who share a first name are added into one row: 2775 players with ranking points become 1580 rows. For example 33 players are named Anna and their points are merged into 1017069, which is the total of no player (the highest Anna has 514484). The question asks for the total of each player.",
+      "evidence": [
+        "SELECT count(*) FROM (SELECT sum(ranking_points), T1.first_name FROM players AS T1 JOIN rankings AS T2 ON T1.player_id = T2.player_id GROUP BY T1.first_name)",
+        "SELECT count(DISTINCT p.player_id) AS players_named_anna, sum(r.ranking_points) AS merged_total FROM players p JOIN rankings r ON r.player_id = p.player_id WHERE p.first_name = 'Anna'",
+        "SELECT p.player_id, p.last_name, sum(r.ranking_points) AS total FROM players p JOIN rankings r ON r.player_id = p.player_id WHERE p.first_name = 'Anna' GROUP BY p.player_id, p.last_name ORDER BY total DESC LIMIT 5",
+        "SELECT count(DISTINCT p.player_id) AS players_with_rankings, count(DISTINCT p.first_name) AS first_names_with_rankings FROM players p JOIN rankings r ON r.player_id = p.player_id"
+      ]
+    }
+  ]
+}

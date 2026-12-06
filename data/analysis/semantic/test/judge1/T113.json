@@ -1,0 +1,20 @@
+{
+  "qid": "T113",
+  "readings": [
+    "Which language is used in the largest number of countries of the continent Asia?",
+    "Which language has the largest number of speakers in Asia, counted as country population times the percentage of the language?"
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T113-1",
+      "verdict": "correct",
+      "reason": "Arabic is listed for 15 Asian countries, clearly ahead of Chinese with 10, so there is no tie and Arabic is the true answer when popular means used in the most countries. By the number of speakers the answer would be Chinese (about 1.19 billion against about 91 million for Arabic), so the question is ambiguous, but the result is true under the first reading.",
+      "evidence": [
+        "SELECT cl.Language, count(*) AS countries FROM countrylanguage cl JOIN country c ON c.Code = cl.CountryCode WHERE c.Continent = 'Asia' GROUP BY cl.Language ORDER BY countries DESC, cl.Language LIMIT 10",
+        "SELECT cl.Language, round(sum(c.Population * cl.Percentage / 100.0)) AS speakers, count(*) AS countries FROM countrylanguage cl JOIN country c ON c.Code = cl.CountryCode WHERE c.Continent = 'Asia' GROUP BY cl.Language ORDER BY speakers DESC LIMIT 10",
+        "SELECT Continent, count(*) FROM country GROUP BY Continent"
+      ]
+    }
+  ]
+}

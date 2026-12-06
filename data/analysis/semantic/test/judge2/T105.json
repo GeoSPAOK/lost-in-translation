@@ -1,0 +1,19 @@
+{
+  "qid": "T105",
+  "readings": [
+    "Give the Money_Rank of the poker player whose height in the people table is the greatest among all poker players."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T105-1",
+      "verdict": "correct",
+      "reason": "Among the 5 poker players the tallest is Aleksey Ostapenko with a height of 207, and no other player ties with him. His Money_Rank is 68, the value shown. He is also the tallest of all 7 people, so no other reading changes the answer.",
+      "evidence": [
+        "SELECT p.Poker_Player_ID, p.People_ID, e.Name, e.Height, p.Money_Rank FROM poker_player p JOIN people e ON p.People_ID = e.People_ID ORDER BY e.Height DESC",
+        "SELECT p.Money_Rank FROM poker_player p JOIN people e ON p.People_ID = e.People_ID WHERE e.Height = (SELECT max(e2.Height) FROM poker_player p2 JOIN people e2 ON p2.People_ID = e2.People_ID)",
+        "SELECT People_ID, Name, Height FROM people ORDER BY Height DESC"
+      ]
+    }
+  ]
+}

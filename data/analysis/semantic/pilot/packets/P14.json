@@ -1,0 +1,26 @@
+{
+  "qid": "P14",
+  "db_id": "cre_Doc_Template_Mgt",
+  "question": "Show paragraph details for paragraph with text 'Korea ' .",
+  "schema": "CREATE TABLE Ref_Template_Types (\nTemplate_Type_Code CHAR(15) NOT NULL,\nTemplate_Type_Description VARCHAR(255) NOT NULL,\nPRIMARY KEY (Template_Type_Code)\n)\n\nCREATE TABLE Templates (\nTemplate_ID INTEGER NOT NULL,\nVersion_Number INTEGER NOT NULL,\nTemplate_Type_Code CHAR(15) NOT NULL,\nDate_Effective_From DATETIME,\nDate_Effective_To DATETIME,\nTemplate_Details VARCHAR(255) NOT NULL,\nPRIMARY KEY (Template_ID),\nFOREIGN KEY (Template_Type_Code) REFERENCES Ref_Template_Types (Template_Type_Code)\n)\n\nCREATE TABLE Documents (\nDocument_ID INTEGER NOT NULL,\nTemplate_ID INTEGER,\nDocument_Name VARCHAR(255),\nDocument_Description VARCHAR(255),\nOther_Details VARCHAR(255),\nPRIMARY KEY (Document_ID),\nFOREIGN KEY (Template_ID) REFERENCES Templates (Template_ID)\n)\n\nCREATE TABLE Paragraphs (\nParagraph_ID INTEGER NOT NULL,\nDocument_ID INTEGER NOT NULL,\nParagraph_Text VARCHAR(255),\nOther_Details VARCHAR(255),\nPRIMARY KEY (Paragraph_ID),\nFOREIGN KEY (Document_ID) REFERENCES Documents (Document_ID)\n)",
+  "candidates": [
+    {
+      "id": "P14-1",
+      "statements": [
+        "SELECT Other_Details FROM Paragraphs WHERE Paragraph_Text = 'Korea '"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 0"
+    },
+    {
+      "id": "P14-2",
+      "statements": [
+        "SELECT Other_Details FROM Paragraphs WHERE Paragraph_Text LIKE '%Korea%'",
+        "select other_details from paragraphs where paragraph_text like 'korea'",
+        "SELECT Other_Details FROM Paragraphs WHERE TRIM(Paragraph_Text) = 'Korea'"
+      ],
+      "more_statements": 1,
+      "result": "Rows: 2\nOther_Details\nNULL\nNULL"
+    }
+  ]
+}

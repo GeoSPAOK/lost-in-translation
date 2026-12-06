@@ -1,0 +1,18 @@
+{
+  "qid": "T186",
+  "db_id": "orchestra",
+  "question": "What are the maximum and minimum share of performances whose type is not \"Live final\".",
+  "schema": "CREATE TABLE \"conductor\" (\n\"Conductor_ID\" int,\n\"Name\" text,\n\"Age\" int,\n\"Nationality\" text,\n\"Year_of_Work\" int,\nPRIMARY KEY (\"Conductor_ID\")\n)\n\nCREATE TABLE \"orchestra\" (\n\"Orchestra_ID\" int,\n\"Orchestra\" text,\n\"Conductor_ID\" int,\n\"Record_Company\" text,\n\"Year_of_Founded\" real,\n\"Major_Record_Format\" text,\nPRIMARY KEY (\"Orchestra_ID\"),\nFOREIGN KEY (`Conductor_ID`) REFERENCES `conductor`(`Conductor_ID`)\n)\n\nCREATE TABLE \"performance\" (\n\"Performance_ID\" int,\n\"Orchestra_ID\" int,\n\"Type\" text,\n\"Date\" text,\n\"Official_ratings_(millions)\" real,\n\"Weekly_rank\" text,\n\"Share\" text,\nPRIMARY KEY (\"Performance_ID\"),\nFOREIGN KEY (`Orchestra_ID`) REFERENCES `orchestra`(`Orchestra_ID`)\n)\n\nCREATE TABLE \"show\" (\n\"Show_ID\" int,\n\"Performance_ID\" int,\n\"If_first_show\" bool,\n\"Result\" text,\n\"Attendance\" real,\nFOREIGN KEY (`Performance_ID`) REFERENCES `performance`(`Performance_ID`)\n)",
+  "candidates": [
+    {
+      "id": "T186-1",
+      "statements": [
+        "SELECT MAX(Share), MIN(Share) FROM performance WHERE Type != 'Live final'",
+        "SELECT max(Share), min(Share) FROM performance WHERE Type != 'Live final'",
+        "SELECT max(SHARE) , min(SHARE) FROM performance WHERE TYPE != \"Live final\""
+      ],
+      "more_statements": 1,
+      "result": "Rows: 1\nmax(SHARE) | min(SHARE)\n44.7% | 22.7%"
+    }
+  ]
+}

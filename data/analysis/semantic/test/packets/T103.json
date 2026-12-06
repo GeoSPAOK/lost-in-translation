@@ -1,0 +1,18 @@
+{
+  "qid": "T103",
+  "db_id": "tvshow",
+  "question": "What are the titles of all cartoons directed by Ben Jones or Brandon Vietti?",
+  "schema": "CREATE TABLE \"TV_Channel\" (\n\"id\" text,\n\"series_name\" text,\n\"Country\" text,\n\"Language\" text,\n\"Content\" text,\n\"Pixel_aspect_ratio_PAR\" text,\n\"Hight_definition_TV\" text,\n\"Pay_per_view_PPV\" text,\n\"Package_Option\" text,\nPRIMARY KEY (\"id\")\n)\n\nCREATE TABLE \"TV_series\" (\n\"id\" real,\n\"Episode\" text,\n\"Air_Date\" text,\n\"Rating\" text,\n\"Share\" real,\n\"18_49_Rating_Share\" text,\n\"Viewers_m\" text,\n\"Weekly_Rank\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`Channel`) REFERENCES `TV_Channel`(`id`)\n)\n\nCREATE TABLE \"Cartoon\" (\n\"id\" real,\n\"Title\" text,\n\"Directed_by\" text,\n\"Written_by\" text,\n\"Original_air_date\" text,\n\"Production_code\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`Channel`) REFERENCES `TV_Channel`(`id`)\n)",
+  "candidates": [
+    {
+      "id": "T103-1",
+      "statements": [
+        "SELECT Title FROM Cartoon WHERE Directed_by = 'Ben Jones' OR Directed_by = 'Brandon Vietti'",
+        "SELECT Title FROM Cartoon WHERE Directed_by = \"Ben Jones\" OR Directed_by = \"Brandon Vietti\"",
+        "SELECT Title FROM Cartoon WHERE Directed_by IN ('Ben Jones','Brandon Vietti')"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 8\nTitle\nThe Rise of the Blue Beetle!\nTerror on Dinosaur Island!\nDay of the Dark Knight!\nInvasion of the Secret Santas!\nDawn of the Dead Man!\nFall of the Blue Beetle!\nThe Eyes of Despero!\nReturn of the Fearsome Fangs!"
+    }
+  ]
+}

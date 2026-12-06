@@ -1,0 +1,26 @@
+{
+  "qid": "T115",
+  "readings": ["Give the owner id and last name of the owner whose dogs received the largest number of treatments."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T115-1",
+      "verdict": "incorrect",
+      "reason": "The question asks for the owner with the most treatments, which is a number of treatments. Owner 3 Stoltenberg has only 2 treatments on his or her dogs, fewer than owner 14 Funk with 4 and owner 6 Rippin with 3. Stoltenberg is first only by the summed cost of treatments (1601), which the wording 'paid for the most treatments' does not ask for.",
+      "evidence": [
+        "SELECT o.owner_id, o.last_name, count(*) AS treatments, sum(t.cost_of_treatment) AS total_cost, count(DISTINCT d.dog_id) AS dogs_treated FROM Owners o JOIN Dogs d ON d.owner_id = o.owner_id JOIN Treatments t ON t.dog_id = d.dog_id GROUP BY o.owner_id, o.last_name ORDER BY treatments DESC, total_cost DESC",
+        "SELECT t.treatment_id, t.dog_id, d.owner_id, t.treatment_type_code, t.cost_of_treatment FROM Treatments t LEFT JOIN Dogs d ON d.dog_id = t.dog_id ORDER BY d.owner_id, t.treatment_id"
+      ]
+    },
+    {
+      "id": "T115-2",
+      "verdict": "correct",
+      "reason": "Owner 14 Funk has 4 treatments on his or her dogs, more than any other owner (the next is owner 6 with 3), so there is no tie. All 15 treatments belong to a dog with an owner, and the result holds both asked items, the owner id and the last name.",
+      "evidence": [
+        "SELECT o.owner_id, o.last_name, count(*) AS treatments, sum(t.cost_of_treatment) AS total_cost, count(DISTINCT d.dog_id) AS dogs_treated FROM Owners o JOIN Dogs d ON d.owner_id = o.owner_id JOIN Treatments t ON t.dog_id = d.dog_id GROUP BY o.owner_id, o.last_name ORDER BY treatments DESC, total_cost DESC",
+        "SELECT t.treatment_id, t.dog_id, d.owner_id, t.treatment_type_code, t.cost_of_treatment FROM Treatments t LEFT JOIN Dogs d ON d.dog_id = t.dog_id ORDER BY d.owner_id, t.treatment_id",
+        "SELECT owner_id, first_name, last_name FROM Owners WHERE owner_id IN (3, 14)"
+      ]
+    }
+  ]
+}

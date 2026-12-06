@@ -1,0 +1,17 @@
+{
+  "qid": "T125",
+  "readings": ["Give the id of every student who owns no cat, which includes the students who own no pet at all."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T125-1",
+      "verdict": "correct",
+      "reason": "Of the 34 students only student 1001 owns a pet whose type is stored as 'cat' (no other spelling or spacing exists among the 3 pets). The other 33 students own no cat, and the candidate returns exactly these 33 ids, from 1002 to 1035 without 1001.",
+      "evidence": [
+        "SELECT hp.StuID, hp.PetID, '[' || p.PetType || ']' AS pettype_stored FROM Has_Pet hp LEFT JOIN Pets p ON p.PetID = hp.PetID ORDER BY hp.StuID, hp.PetID",
+        "SELECT (SELECT count(*) FROM Student) AS students, (SELECT count(*) FROM Pets) AS pets, (SELECT count(*) FROM Has_Pet) AS has_pet_rows, (SELECT count(*) FROM Has_Pet WHERE StuID IS NULL OR PetID IS NULL) AS null_rows, (SELECT count(DISTINCT StuID) FROM Has_Pet) AS students_with_pet",
+        "WITH mine AS (SELECT s.StuID FROM Student s WHERE NOT EXISTS (SELECT 1 FROM Has_Pet hp JOIN Pets p ON p.PetID = hp.PetID WHERE hp.StuID = s.StuID AND lower(trim(p.PetType)) = 'cat')), cand AS (SELECT StuID FROM Student WHERE StuID NOT IN (SELECT hp.StuID FROM Has_Pet hp JOIN Pets p ON hp.PetID=p.PetID WHERE p.PetType='cat')) SELECT (SELECT count(*) FROM mine) AS students_without_cat, (SELECT count(*) FROM cand) AS candidate_rows, (SELECT count(*) FROM mine WHERE StuID NOT IN (SELECT StuID FROM cand)) AS missing_from_candidate, (SELECT count(*) FROM cand WHERE StuID NOT IN (SELECT StuID FROM mine)) AS extra_in_candidate"
+      ]
+    }
+  ]
+}

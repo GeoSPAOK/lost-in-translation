@@ -1,0 +1,19 @@
+{
+  "qid": "T154",
+  "readings": [
+    "Count the templates whose template type code is CV."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T154-1",
+      "verdict": "correct",
+      "reason": "The Templates table holds 20 templates with 20 different ids, and exactly 2 of them (ids 15 and 16) have the type code CV. The code is stored as 'CV' with 2 characters, and ignoring letter case and outer spaces still gives 2.",
+      "evidence": [
+        "SELECT '[' || Template_Type_Code || ']' AS code_stored, length(Template_Type_Code) AS len, count(*) AS templates FROM Templates GROUP BY Template_Type_Code",
+        "SELECT count(*) AS all_templates, count(DISTINCT Template_ID) AS distinct_ids, sum(CASE WHEN upper(trim(Template_Type_Code)) = 'CV' THEN 1 ELSE 0 END) AS cv_any_form FROM Templates",
+        "SELECT * FROM Templates WHERE upper(trim(Template_Type_Code)) = 'CV'"
+      ]
+    }
+  ]
+}

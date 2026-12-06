@@ -1,0 +1,18 @@
+{
+  "qid": "T040",
+  "readings": [
+    "Return the average, the minimum and the maximum of the age over all singers whose country is France."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T040-1",
+      "verdict": "correct",
+      "reason": "Four singers have the country France, stored exactly as 'France' with no spaces or other letter case: Justin Brown 29, Rose White 41, John Nizinik 43 and Tribal King 25, and no age is NULL. Their average age is 138 / 4 = 34.5, the minimum 25 and the maximum 43, exactly the three values of the result.",
+      "evidence": [
+        "SELECT upper(trim(Country)) AS country, COUNT(*) AS singers, AVG(Age) AS avg_age, MIN(Age) AS min_age, MAX(Age) AS max_age, SUM(Age IS NULL) AS null_ages FROM singer GROUP BY upper(trim(Country)) ORDER BY country",
+        "SELECT Singer_ID, Name, '[' || Country || ']' AS country_raw, Age, Is_male FROM singer ORDER BY Singer_ID"
+      ]
+    }
+  ]
+}

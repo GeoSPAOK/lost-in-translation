@@ -1,0 +1,18 @@
+{
+  "qid": "T080",
+  "readings": [
+    "Give the name and the age of the visitor whose single visit has the highest number of tickets."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T080-1",
+      "verdict": "correct",
+      "reason": "The visit with the most tickets is the one of visitor 3 at museum 2 with 24 tickets, and no other visit ties with it. Visitor 3 is Arjen Robben, age 27, and the result holds both his name and his age.",
+      "evidence": [
+        "SELECT t.Museum_ID, '[' || t.visitor_ID || ']' AS visitor_id, typeof(t.visitor_ID) AS id_type, t.Num_of_Ticket, t.Total_spent, v.ID, v.Name, v.Age FROM visit t LEFT JOIN visitor v ON v.ID = t.visitor_ID ORDER BY t.Num_of_Ticket DESC",
+        "SELECT count(*) AS visits, sum(Num_of_Ticket IS NULL) AS null_tickets, max(Num_of_Ticket) AS max_tickets, sum(Num_of_Ticket = (SELECT max(Num_of_Ticket) FROM visit)) AS rows_at_max FROM visit"
+      ]
+    }
+  ]
+}

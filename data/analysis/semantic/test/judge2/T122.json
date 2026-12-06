@@ -1,0 +1,16 @@
+{
+  "qid": "T122",
+  "readings": ["Give the number of flights stored in the flights table, where one row is one flight."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T122-1",
+      "verdict": "correct",
+      "reason": "The flights table holds 1200 rows and each row is a different flight: the key (Airline, FlightNo) has 1200 different values and no row is repeated. The candidate returns 1200.",
+      "evidence": [
+        "SELECT count(*) FROM flights",
+        "SELECT count(*) AS flight_rows, (SELECT count(*) FROM (SELECT DISTINCT Airline, FlightNo FROM flights)) AS distinct_airline_flightno, (SELECT count(*) FROM (SELECT DISTINCT Airline, FlightNo, SourceAirport, DestAirport FROM flights)) AS distinct_full_rows FROM flights"
+      ]
+    }
+  ]
+}

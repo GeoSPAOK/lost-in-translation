@@ -1,0 +1,18 @@
+{
+  "qid": "T076",
+  "readings": [
+    "Give the charge amount of the charge type that has the highest charge amount."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T076-1",
+      "verdict": "correct",
+      "reason": "Charges holds three charge types with one row each: Health Check 640, Drugs 322 and Daily Accommodation 98. The most expensive type is Health Check and its amount is 640, with no tie and no NULL.",
+      "evidence": [
+        "SELECT charge_id, '[' || charge_type || ']' AS charge_type, charge_amount, typeof(charge_amount) FROM Charges ORDER BY charge_amount DESC",
+        "SELECT charge_type, count(*), sum(charge_amount), max(charge_amount) FROM Charges GROUP BY charge_type ORDER BY max(charge_amount) DESC"
+      ]
+    }
+  ]
+}

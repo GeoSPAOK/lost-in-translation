@@ -1,0 +1,17 @@
+{
+  "qid": "T089",
+  "db_id": "poker_player",
+  "question": "List the names of people that are not poker players.",
+  "schema": "CREATE TABLE \"poker_player\" (\n\"Poker_Player_ID\" int,\n\"People_ID\" int,\n\"Final_Table_Made\" real,\n\"Best_Finish\" real,\n\"Money_Rank\" real,\n\"Earnings\" real,\nPRIMARY KEY (\"Poker_Player_ID\"),\nFOREIGN KEY (\"People_ID\") REFERENCES `people`(\"People_ID\")\n)\n\nCREATE TABLE \"people\" (\n\"People_ID\" int,\n\"Nationality\" text,\n\"Name\" text,\n\"Birth_Date\" text,\n\"Height\" real,\nPRIMARY KEY (\"People_ID\")\n)",
+  "candidates": [
+    {
+      "id": "T089-1",
+      "statements": [
+        "SELECT Name FROM people WHERE People_ID NOT IN (SELECT People_ID FROM poker_player WHERE People_ID IS NOT NULL)",
+        "SELECT Name FROM people WHERE People_ID NOT IN (SELECT People_ID FROM poker_player)"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 2\nName\nRoman Bragin\nSergey Grankin"
+    }
+  ]
+}

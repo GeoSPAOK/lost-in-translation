@@ -1,0 +1,22 @@
+{
+  "qid": "T102",
+  "readings": [
+    "The average grade, each student counted once, of the students who are listed in Friend.student_id, that is the students for whom a friend is recorded.",
+    "Friendship is mutual, so the average grade, each student counted once, of the students who appear in the Friend table in either column."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T102-1",
+      "verdict": "correct",
+      "reason": "14 of the 16 students are listed in Friend.student_id, their grades sum to 146 and 146 / 14 = 10.428571, which is the candidate's value under the first reading. The question is ambiguous on this data: none of the 20 friend pairs is stored in both directions, and John (grade 12) and Brittany (grade 10) appear only as friend_id, so the mutual reading covers all 16 students and gives 10.5.",
+      "evidence": [
+        "SELECT count(*) AS students_with_a_friend_row, sum(grade) AS grade_sum, avg(grade) AS avg_grade FROM Highschooler WHERE ID IN (SELECT student_id FROM Friend)",
+        "SELECT AVG(grade) FROM Highschooler WHERE ID IN (SELECT student_id FROM Friend UNION SELECT friend_id FROM Friend)",
+        "SELECT ID, name, grade FROM Highschooler WHERE ID IN (SELECT friend_id FROM Friend) AND ID NOT IN (SELECT student_id FROM Friend)",
+        "SELECT count(*) AS pairs, sum(EXISTS (SELECT 1 FROM Friend AS r WHERE r.student_id = f.friend_id AND r.friend_id = f.student_id)) AS pairs_with_reverse_row FROM Friend AS f",
+        "SELECT count(*), count(DISTINCT ID), sum(grade IS NULL) FROM Highschooler"
+      ]
+    }
+  ]
+}

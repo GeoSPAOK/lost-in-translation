@@ -1,0 +1,17 @@
+{
+  "qid": "T095",
+  "db_id": "poker_player",
+  "question": "List the final tables made and the best finishes of poker players.",
+  "schema": "CREATE TABLE \"poker_player\" (\n\"Poker_Player_ID\" int,\n\"People_ID\" int,\n\"Final_Table_Made\" real,\n\"Best_Finish\" real,\n\"Money_Rank\" real,\n\"Earnings\" real,\nPRIMARY KEY (\"Poker_Player_ID\"),\nFOREIGN KEY (\"People_ID\") REFERENCES `people`(\"People_ID\")\n)\n\nCREATE TABLE \"people\" (\n\"People_ID\" int,\n\"Nationality\" text,\n\"Name\" text,\n\"Birth_Date\" text,\n\"Height\" real,\nPRIMARY KEY (\"People_ID\")\n)",
+  "candidates": [
+    {
+      "id": "T095-1",
+      "statements": [
+        "SELECT Final_Table_Made , Best_Finish FROM poker_player",
+        "SELECT Final_Table_Made, Best_Finish FROM poker_player"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 5\nFinal_Table_Made | Best_Finish\n42.0 | 1.0\n10.0 | 2.0\n21.0 | 1.0\n19.0 | 2.0\n26.0 | 3.0"
+    }
+  ]
+}

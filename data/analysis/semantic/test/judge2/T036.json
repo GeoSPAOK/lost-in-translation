@@ -1,0 +1,35 @@
+{
+  "qid": "T036",
+  "readings": [
+    "Return the name of the student who received the most likes, that is the student who appears most often as liked_id in Likes.",
+    "Return the name of the student who gave the most likes, that is the student who appears most often as student_id in Likes, in the same way as the student with the most friends is counted in Friend."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T036-1",
+      "verdict": "correct",
+      "reason": "Under the reading of likes given, each of the ten students in Likes.student_id gave exactly one like, so all ten tie for the most and John (ID 1025) is one of the tied students. John received no like at all, so the result is true only under this reading.",
+      "evidence": [
+        "SELECT l.student_id, h.name, h.grade, count(*) AS likes_given FROM Likes l LEFT JOIN Highschooler h ON h.ID = l.student_id GROUP BY l.student_id, h.name, h.grade ORDER BY likes_given DESC, l.student_id",
+        "SELECT h.ID, h.name, (SELECT count(*) FROM Likes WHERE student_id = h.ID) AS likes_given, (SELECT count(*) FROM Likes WHERE liked_id = h.ID) AS likes_received FROM Highschooler h WHERE h.name = 'John'"
+      ]
+    },
+    {
+      "id": "T036-2",
+      "verdict": "correct",
+      "reason": "Under the reading of likes received, Kris (ID 1468) and Cassandra (ID 1709) tie with 2 likes each and every other liked student has 1. The result lists exactly the two tied students, which is acceptable for a tie.",
+      "evidence": [
+        "SELECT l.liked_id, h.name, h.grade, count(*) AS likes_received FROM Likes l LEFT JOIN Highschooler h ON h.ID = l.liked_id GROUP BY l.liked_id, h.name, h.grade ORDER BY likes_received DESC, l.liked_id"
+      ]
+    },
+    {
+      "id": "T036-3",
+      "verdict": "correct",
+      "reason": "Under the reading of likes received, Cassandra (ID 1709) has 2 likes and ties with Kris for the most, while all others have 1. One of the tied students is an acceptable answer to a question that asks for the one student.",
+      "evidence": [
+        "SELECT l.liked_id, h.name, h.grade, count(*) AS likes_received FROM Likes l LEFT JOIN Highschooler h ON h.ID = l.liked_id GROUP BY l.liked_id, h.name, h.grade ORDER BY likes_received DESC, l.liked_id"
+      ]
+    }
+  ]
+}

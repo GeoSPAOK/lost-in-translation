@@ -1,0 +1,19 @@
+{
+  "qid": "P15",
+  "readings": [
+    "The names of all stadiums that hosted no concert in the year 2014."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P15-1",
+      "verdict": "correct",
+      "reason": "Three concerts have the year 2014, at stadiums 1 (Stark's Park), 2 (Somerset Park) and 10 (Glebe Park). The other six of the nine stadiums are exactly the six names in the result, and all nine names are different. Year and concert.Stadium_ID are stored as text without spaces, so no 2014 concert is missed.",
+      "evidence": [
+        "SELECT Name FROM stadium WHERE Stadium_ID NOT IN (SELECT CAST(Stadium_ID AS INTEGER) FROM concert WHERE CAST(TRIM(Year) AS INTEGER) = 2014) ORDER BY Name",
+        "SELECT c.concert_ID, c.concert_Name, c.Stadium_ID, typeof(c.Stadium_ID) AS sid_type, '[' || c.Year || ']' AS Year, typeof(c.Year) AS year_type, s.Name AS stadium_name FROM concert c LEFT JOIN stadium s ON s.Stadium_ID = c.Stadium_ID ORDER BY c.Year, c.concert_ID",
+        "SELECT s.Stadium_ID, s.Name, sum(CAST(c.Year AS INTEGER) = 2014) AS concerts_2014, count(c.concert_ID) AS concerts_all FROM stadium s LEFT JOIN concert c ON CAST(c.Stadium_ID AS INTEGER) = s.Stadium_ID GROUP BY s.Stadium_ID ORDER BY s.Name"
+      ]
+    }
+  ]
+}

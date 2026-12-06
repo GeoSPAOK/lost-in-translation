@@ -1,0 +1,18 @@
+{
+  "qid": "T147",
+  "db_id": "car_1",
+  "question": "What are the different models wthat are lighter than 3500 but were not built by the Ford Motor Company?",
+  "schema": "CREATE TABLE \"continents\" (\n\"ContId\" INTEGER PRIMARY KEY,\n\"Continent\" TEXT\n)\n\nCREATE TABLE \"countries\" (\n\"CountryId\" INTEGER PRIMARY KEY,\n\"CountryName\" TEXT,\n\"Continent\" INTEGER,\nFOREIGN KEY (Continent) REFERENCES continents(ContId)\n)\n\nCREATE TABLE \"car_makers\" (\n\"Id\" INTEGER PRIMARY KEY,\n\"Maker\" TEXT,\n\"FullName\" TEXT,\n\"Country\" TEXT,\nFOREIGN KEY (Country) REFERENCES countries(CountryId)\n)\n\nCREATE TABLE \"model_list\" (\n\"ModelId\" INTEGER PRIMARY KEY,\n\"Maker\" INTEGER,\n\"Model\" TEXT UNIQUE,\nFOREIGN KEY (Maker) REFERENCES car_makers (Id)\n)\n\nCREATE TABLE \"car_names\" (\n\"MakeId\" INTEGER PRIMARY KEY,\n\"Model\" TEXT,\n\"Make\" TEXT,\nFOREIGN KEY (Model) REFERENCES model_list (Model)\n)\n\nCREATE TABLE \"cars_data\" (\n\"Id\" INTEGER PRIMARY KEY,\n\"MPG\" TEXT,\n\"Cylinders\" INTEGER,\n\"Edispl\" REAL,\n\"Horsepower\" TEXT,\n\"Weight\" INTEGER,\n\"Accelerate\" REAL,\n\"Year\" INTEGER,\nFOREIGN KEY (Id) REFERENCES car_names (MakeId)\n)",
+  "candidates": [
+    {
+      "id": "T147-1",
+      "statements": [
+        "SELECT DISTINCT T1.Model FROM model_list T1 JOIN car_names T2 ON T1.Model = T2.Model JOIN cars_data T3 ON T2.MakeId = T3.Id JOIN car_makers T4 ON T1.Maker = T4.Id WHERE T3.Weight < 3500 AND T4.FullName != 'Ford Motor Company'",
+        "SELECT DISTINCT T1.Model FROM car_names T1 JOIN cars_data T2 ON T1.MakeId=T2.Id JOIN model_list T3 ON T1.Model=T3.Model JOIN car_makers T4 ON T3.Maker=T4.Id WHERE T2.Weight<3500 AND T4.FullName != 'Ford Motor Company'",
+        "SELECT DISTINCT T1.Model FROM car_names AS T1 JOIN cars_data AS T2 ON T1.MakeId = T2.Id JOIN model_list AS T3 ON T1.Model = T3.Model JOIN car_makers AS T4 ON T3.Maker = T4.Id WHERE T2.Weight < 3500 AND T4.FullName != 'Ford Motor Company'"
+      ],
+      "more_statements": 6,
+      "result": "Rows: 26 (first 10 shown)\nModel\nplymouth\namc\ncitroen\nbuick\ntoyota\ndatsun\nvolkswagen\npeugeot\naudi\nsaab"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "qid": "T016",
+  "readings": [
+    "For every arrangement in course_arrange show the name of the teacher and the name of the course, sorted by the teacher's name from A to Z."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T016-1",
+      "verdict": "correct",
+      "reason": "course_arrange holds 6 arrangements: Anne Walker with History and Bible, Gustaaf Deloor with Science, Kearsley Brown with Math, Lucy Wong with Music and Vicente Carretero with Math. The candidate shows exactly these six pairs in ascending order of the teacher's name. The two teachers without an arrangement (John Deloor, Joseph Huts) have no course to show.",
+      "evidence": [
+        "SELECT ca.Course_ID, ca.Teacher_ID, ca.Grade, t.Name, c.Course FROM course_arrange ca LEFT JOIN teacher t ON t.Teacher_ID = ca.Teacher_ID LEFT JOIN course c ON c.Course_ID = ca.Course_ID ORDER BY t.Name",
+        "SELECT t.Teacher_ID, t.Name, length(t.Name) AS len, count(ca.Course_ID) AS arranged FROM teacher t LEFT JOIN course_arrange ca ON ca.Teacher_ID = t.Teacher_ID GROUP BY t.Teacher_ID ORDER BY t.Name"
+      ]
+    }
+  ]
+}

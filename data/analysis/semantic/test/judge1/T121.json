@@ -1,0 +1,16 @@
+{
+  "qid": "T121",
+  "readings": ["Give the birth date of the person who is the poker player with the smallest value of Earnings."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T121-1",
+      "verdict": "correct",
+      "reason": "All 5 poker players have an Earnings value and a matching person, and exactly one holds the lowest value 104871.0: player 3, Yevgeni Sivozhelez, born August 8, 1986. The candidate returns exactly that birth date.",
+      "evidence": [
+        "SELECT pp.Poker_Player_ID, pp.People_ID, pp.Earnings, p.Name, p.Birth_Date FROM poker_player pp LEFT JOIN people p ON pp.People_ID = p.People_ID ORDER BY pp.Earnings ASC",
+        "SELECT count(*) AS players, count(Earnings) AS with_earnings, min(Earnings) AS lowest, (SELECT count(*) FROM poker_player WHERE Earnings = (SELECT min(Earnings) FROM poker_player)) AS players_at_lowest FROM poker_player"
+      ]
+    }
+  ]
+}

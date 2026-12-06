@@ -1,0 +1,17 @@
+{
+  "qid": "T173",
+  "readings": [
+    "Count the different names of players who lost a match, as recorded in the loser_name column of the matches table."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T173-1",
+      "verdict": "correct",
+      "reason": "The 278 matches hold 49 different loser names, with no NULL name, and the count stays 49 after trimming spaces and ignoring letter case. It also equals the 49 different loser ids, so the candidate's 49 is the true count.",
+      "evidence": [
+        "SELECT count(*) AS matches, count(DISTINCT loser_name) AS names_as_stored, count(DISTINCT lower(trim(loser_name))) AS names_normalised, count(DISTINCT loser_id) AS loser_ids, sum(loser_name IS NULL) AS null_names FROM matches"
+      ]
+    }
+  ]
+}

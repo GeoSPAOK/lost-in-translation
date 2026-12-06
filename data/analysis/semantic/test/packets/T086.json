@@ -1,0 +1,18 @@
+{
+  "qid": "T086",
+  "db_id": "wta_1",
+  "question": "What are the country code and first name of the players who won in both tourney WTA Championships and Australian Open?",
+  "schema": "CREATE TABLE players(\n\"player_id\" INT PRIMARY KEY,\n\"first_name\" TEXT,\n\"last_name\" TEXT,\n\"hand\" TEXT,\n\"birth_date\" DATE,\n\"country_code\" TEXT\n)\n\nCREATE TABLE matches(\n\"best_of\" INT,\n\"draw_size\" INT,\n\"loser_age\" FLOAT,\n\"loser_entry\" TEXT,\n\"loser_hand\" TEXT,\n\"loser_ht\" INT,\n\"loser_id\" INT,\n\"loser_ioc\" TEXT,\n\"loser_name\" TEXT,\n\"loser_rank\" INT,\n\"loser_rank_points\" INT,\n\"loser_seed\" INT,\n\"match_num\" INT,\n\"minutes\" INT,\n\"round\" TEXT,\n\"score\" TEXT,\n\"surface\" TEXT,\n\"tourney_date\" DATE,\n\"tourney_id\" TEXT,\n\"tourney_level\" TEXT,\n\"tourney_name\" TEXT,\n\"winner_age\" FLOAT,\n\"winner_entry\" TEXT,\n\"winner_hand\" TEXT,\n\"winner_ht\" INT,\n\"winner_id\" INT,\n\"winner_ioc\" TEXT,\n\"winner_name\" TEXT,\n\"winner_rank\" INT,\n\"winner_rank_points\" INT,\n\"winner_seed\" INT,\n\"year\" INT,\nFOREIGN KEY(loser_id) REFERENCES players(player_id),\nFOREIGN KEY(winner_id) REFERENCES players(player_id)\n)\n\nCREATE TABLE rankings(\"ranking_date\" DATE,\"ranking\" INT,\"player_id\" INT,\"ranking_points\" INT,\"tours\" INT,FOREIGN KEY(player_id) REFERENCES players(player_id))",
+  "candidates": [
+    {
+      "id": "T086-1",
+      "statements": [
+        "SELECT T1.country_code, T1.first_name FROM players AS T1 JOIN matches AS T2 ON T1.player_id = T2.winner_id WHERE T2.tourney_name = 'WTA Championships' INTERSECT SELECT T1.country_code, T1.first_name FROM players AS T1 JOIN matches AS T2 ON T1.player_id = T2.winner_id WHERE T2.tourney_name = 'Australian Open'",
+        "SELECT T1.country_code , T1.first_name FROM players AS T1 JOIN matches AS T2 ON T1.player_id = T2.winner_id WHERE T2.tourney_name = 'WTA Championships' INTERSECT SELECT T1.country_code , T1.first_name FROM players AS T1 JOIN matches AS T2 ON T1.player_id = T2.winner_id WHERE T2.tourney_name = 'Australian Open'",
+        "SELECT DISTINCT p.country_code, p.first_name FROM players p WHERE p.player_id IN (SELECT winner_id FROM matches WHERE tourney_name='WTA Championships') AND p.player_id IN (SELECT winner_id FROM matches WHERE tourney_name='Australian Open')"
+      ],
+      "more_statements": 2,
+      "result": "Rows: 2\ncountry_code | first_name\nGER | Angelique\nUSA | Serena"
+    }
+  ]
+}

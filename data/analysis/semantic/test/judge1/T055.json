@@ -1,0 +1,16 @@
+{
+  "qid": "T055",
+  "readings": ["Count the countries whose continent is Asia."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T055-1",
+      "verdict": "correct",
+      "reason": "The continent is stored as 'Asia' with no spaces around it, and 51 countries carry it. A comparison that ignores spaces and letter case also gives 51 rows with 51 different codes and names, so no country is counted twice or missed.",
+      "evidence": [
+        "SELECT '[' || Continent || ']' AS continent, count(*) FROM country GROUP BY Continent ORDER BY count(*) DESC",
+        "SELECT count(*) AS n, count(DISTINCT Code) AS codes, count(DISTINCT Name) AS names FROM country WHERE lower(trim(Continent)) = 'asia'"
+      ]
+    }
+  ]
+}

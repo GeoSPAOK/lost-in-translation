@@ -1,0 +1,17 @@
+{
+  "qid": "T136",
+  "readings": ["List the record companies that have at least one orchestra founded before 2003 and at least one orchestra founded after 2003."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T136-1",
+      "verdict": "correct",
+      "reason": "Decca Records is the only record company with an orchestra on each side of 2003: Detroit Symphony Orchestra founded 2002 and Montreal Symphony Orchestra founded 2004. Every other company has orchestras on one side only or in 2003 itself, and no company name differs only by case or spaces.",
+      "evidence": [
+        "SELECT trim(lower(Record_Company)) AS rc, sum(Year_of_Founded < 2003) AS before_2003, sum(Year_of_Founded = 2003) AS in_2003, sum(Year_of_Founded > 2003) AS after_2003 FROM orchestra GROUP BY rc ORDER BY rc",
+        "SELECT Orchestra, Record_Company, Year_of_Founded FROM orchestra WHERE Record_Company = 'Decca Records' ORDER BY Year_of_Founded",
+        "SELECT Record_Company FROM orchestra WHERE Year_of_Founded < 2003 INTERSECT SELECT Record_Company FROM orchestra WHERE Year_of_Founded > 2003"
+      ]
+    }
+  ]
+}

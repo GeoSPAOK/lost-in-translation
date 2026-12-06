@@ -1,0 +1,18 @@
+{
+  "qid": "T095",
+  "readings": [
+    "For every poker player, the number of final tables made and the best finish."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T095-1",
+      "verdict": "correct",
+      "reason": "The table poker_player holds five players and the result gives the Final_Table_Made and Best_Finish of each of the five: (42, 1), (10, 2), (21, 1), (19, 2), (26, 3). No value is NULL and no row is missing or extra.",
+      "evidence": [
+        "SELECT Poker_Player_ID, People_ID, Final_Table_Made, Best_Finish, Money_Rank, Earnings FROM poker_player ORDER BY Poker_Player_ID",
+        "SELECT count(*) AS players, sum(Final_Table_Made IS NULL) AS null_ftm, sum(Best_Finish IS NULL) AS null_bf, (SELECT count(*) FROM people) AS people FROM poker_player"
+      ]
+    }
+  ]
+}

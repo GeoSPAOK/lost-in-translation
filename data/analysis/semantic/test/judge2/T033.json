@@ -1,0 +1,19 @@
+{
+  "qid": "T033",
+  "readings": [
+    "Return the first, middle and last name of every student who has at least one enrolment in a degree program whose summary name is Bachelor."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T033-1",
+      "verdict": "correct",
+      "reason": "The kinds of program are stored as Bachelor, Master and PHD without stray spaces, and the Bachelor programs have enrolments of exactly five students: 4, 5, 6, 7 and 9. Their names are Jarvis Aaliyah Carroll, Milton Vaughn Christiansen, Stanford Mona Rogahn, Frida Aisha Huel and Reva Golda Osinski, the five rows of the result with all three name parts.",
+      "evidence": [
+        "SELECT DISTINCT s.student_id, s.first_name, s.middle_name, s.last_name FROM Students s JOIN Student_Enrolment e ON e.student_id = s.student_id JOIN Degree_Programs d ON d.degree_program_id = e.degree_program_id WHERE lower(trim(d.degree_summary_name)) LIKE '%bachelor%' ORDER BY s.student_id",
+        "SELECT degree_summary_name, length(degree_summary_name) AS len, count(*) AS programs FROM Degree_Programs GROUP BY degree_summary_name, length(degree_summary_name)",
+        "SELECT e.student_enrolment_id, e.degree_program_id, d.degree_summary_name, e.student_id, s.first_name, s.middle_name, s.last_name FROM Student_Enrolment e LEFT JOIN Degree_Programs d ON d.degree_program_id = e.degree_program_id LEFT JOIN Students s ON s.student_id = e.student_id ORDER BY e.student_enrolment_id"
+      ]
+    }
+  ]
+}

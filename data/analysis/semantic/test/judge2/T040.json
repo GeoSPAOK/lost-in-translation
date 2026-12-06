@@ -1,0 +1,18 @@
+{
+  "qid": "T040",
+  "readings": [
+    "Return the average, the minimum and the maximum age of the singers whose country is France."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T040-1",
+      "verdict": "correct",
+      "reason": "Four singers are stored with the country France (six characters, no other spelling of it) and their ages are 29, 41, 43 and 25, none NULL. That gives an average of 34.5, a minimum of 25 and a maximum of 43, the three values of the result.",
+      "evidence": [
+        "SELECT Singer_ID, Name, Country, length(Country) AS len, Age, typeof(Age) AS age_type FROM singer ORDER BY Singer_ID",
+        "SELECT count(*) AS french_singers, count(Age) AS with_age, sum(Age) AS sum_age, avg(Age) AS avg_age, min(Age) AS min_age, max(Age) AS max_age FROM singer WHERE lower(trim(Country)) LIKE '%fran%' OR lower(trim(Country)) LIKE '%french%'"
+      ]
+    }
+  ]
+}

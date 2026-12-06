@@ -1,0 +1,17 @@
+{
+  "qid": "T064",
+  "db_id": "voter_1",
+  "question": "What are the contestant numbers and names of the contestants who had at least two votes?",
+  "schema": "CREATE TABLE `AREA_CODE_STATE` (\n`area_code` integer NOT NULL\n,  `state` varchar(2) NOT NULL\n,  PRIMARY KEY (`area_code`)\n)\n\nCREATE TABLE `CONTESTANTS` (\n`contestant_number` integer\n,  `contestant_name` varchar(50) NOT NULL\n,  PRIMARY KEY (`contestant_number`)\n)\n\nCREATE TABLE `VOTES` (\n`vote_id` integer NOT NULL PRIMARY KEY\n,  `phone_number` integer NOT NULL\n,  `state` varchar(2) NOT NULL\n,  `contestant_number` integer NOT NULL\n,  `created` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP\n, \tFOREIGN KEY (`state`) REFERENCES `AREA_CODE_STATE`(`state`)\n, \tFOREIGN KEY (`contestant_number`) REFERENCES `CONTESTANTS`(`contestant_number`)\n)",
+  "candidates": [
+    {
+      "id": "T064-1",
+      "statements": [
+        "SELECT c.contestant_number, c.contestant_name FROM CONTESTANTS c JOIN VOTES v ON v.contestant_number = c.contestant_number GROUP BY c.contestant_number, c.contestant_name HAVING COUNT(*) >= 2",
+        "SELECT T1.contestant_number , T1.contestant_name FROM contestants AS T1 JOIN votes AS T2 ON T1.contestant_number = T2.contestant_number GROUP BY T1.contestant_number HAVING count(*) >= 2"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\ncontestant_number | contestant_name\n3 | Kelly Clauss"
+    }
+  ]
+}

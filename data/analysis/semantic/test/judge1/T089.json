@@ -1,0 +1,18 @@
+{
+  "qid": "T089",
+  "readings": [
+    "List the names of the people who have no row in the poker_player table."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T089-1",
+      "verdict": "correct",
+      "reason": "The people table holds 7 people, and the 5 poker players point to people 1, 2, 5, 6 and 7. The two people without a poker player row are Roman Bragin (3) and Sergey Grankin (4), exactly the two names of the candidate. No poker player row has a NULL People_ID.",
+      "evidence": [
+        "SELECT p.People_ID, p.Name, (SELECT count(*) FROM poker_player pp WHERE pp.People_ID = p.People_ID) AS poker_rows FROM people p ORDER BY p.People_ID",
+        "SELECT Poker_Player_ID, People_ID FROM poker_player ORDER BY Poker_Player_ID"
+      ]
+    }
+  ]
+}

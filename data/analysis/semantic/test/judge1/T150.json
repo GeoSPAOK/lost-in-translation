@@ -1,0 +1,28 @@
+{
+  "qid": "T150",
+  "readings": [
+    "Show the names of the students who received at least 2 likes, that is who are liked by at least 2 other students.",
+    "Show the names of the students who gave at least 2 likes, that is who have at least 2 rows of their own in the Likes table."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T150-1",
+      "verdict": "correct",
+      "reason": "Under the reading that a student has the likes he or she gave, the result is truly empty: the 10 rows of Likes come from 10 different students, so no student gave more than one like. The empty result is a true answer under that reading.",
+      "evidence": [
+        "SELECT h.ID, h.name, (SELECT count(*) FROM Likes l WHERE l.student_id = h.ID) AS likes_given, (SELECT count(*) FROM Likes l WHERE l.liked_id = h.ID) AS likes_received FROM Highschooler h ORDER BY likes_given DESC, likes_received DESC, h.ID",
+        "SELECT count(*) AS like_rows, count(DISTINCT student_id) AS different_givers, (SELECT max(n) FROM (SELECT count(*) AS n FROM Likes GROUP BY student_id)) AS most_likes_given FROM Likes"
+      ]
+    },
+    {
+      "id": "T150-2",
+      "verdict": "correct",
+      "reason": "Under the reading that a student has the likes he or she received, exactly two students have at least 2: Kris (1468), liked by Alexis and Brittany, and Cassandra (1709), liked by Gabriel and Andrew. Every other student received one like or none, so the candidate's two names are the full answer.",
+      "evidence": [
+        "SELECT h.ID, h.name, (SELECT count(*) FROM Likes l WHERE l.student_id = h.ID) AS likes_given, (SELECT count(*) FROM Likes l WHERE l.liked_id = h.ID) AS likes_received FROM Highschooler h ORDER BY likes_received DESC, likes_given DESC, h.ID",
+        "SELECT l.liked_id, b.name AS liked, l.student_id, a.name AS liked_by FROM Likes l JOIN Highschooler a ON a.ID = l.student_id JOIN Highschooler b ON b.ID = l.liked_id ORDER BY l.liked_id, l.student_id"
+      ]
+    }
+  ]
+}

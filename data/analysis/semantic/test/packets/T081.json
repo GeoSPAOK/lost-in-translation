@@ -1,0 +1,26 @@
+{
+  "qid": "T081",
+  "db_id": "employee_hire_evaluation",
+  "question": "Find the number of employees hired in each shop; show the shop name as well.",
+  "schema": "CREATE TABLE \"employee\" (\n\"Employee_ID\" int,\n\"Name\" text,\n\"Age\" int,\n\"City\" text,\nPRIMARY KEY (\"Employee_ID\")\n)\n\nCREATE TABLE \"shop\" (\n\"Shop_ID\" int,\n\"Name\" text,\n\"Location\" text,\n\"District\" text,\n\"Number_products\" int,\n\"Manager_name\" text,\nPRIMARY KEY (\"Shop_ID\")\n)\n\nCREATE TABLE \"hiring\" (\n\"Shop_ID\" int,\n\"Employee_ID\" int,\n\"Start_from\" text,\n\"Is_full_time\" bool,\nPRIMARY KEY (\"Employee_ID\"),\nFOREIGN KEY (`Shop_ID`) REFERENCES `shop`(`Shop_ID`),\nFOREIGN KEY (`Employee_ID`) REFERENCES `employee`(`Employee_ID`)\n)\n\nCREATE TABLE \"evaluation\" (\n\"Employee_ID\" text,\n\"Year_awarded\" text,\n\"Bonus\" real,\nPRIMARY KEY (\"Employee_ID\",\"Year_awarded\"),\nFOREIGN KEY (`Employee_ID`) REFERENCES `employee`(`Employee_ID`)\n)",
+  "candidates": [
+    {
+      "id": "T081-1",
+      "statements": [
+        "SELECT s.Name, COUNT(h.Employee_ID) AS num_employees FROM shop s JOIN hiring h ON s.Shop_ID = h.Shop_ID GROUP BY s.Shop_ID, s.Name",
+        "SELECT s.Name, COUNT(h.Employee_ID) AS employee_count FROM shop s JOIN hiring h ON s.Shop_ID = h.Shop_ID GROUP BY s.Shop_ID, s.Name",
+        "SELECT count(*) , t2.name FROM hiring AS t1 JOIN shop AS t2 ON t1.shop_id = t2.shop_id GROUP BY t2.name"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 6\ncount(*) | Name\n2 | FC Haka\n1 | FC Inter\n1 | FC KooTeePee\n1 | FC Lahti\n1 | FF Jaro\n1 | HJK"
+    },
+    {
+      "id": "T081-2",
+      "statements": [
+        "SELECT s.Name, COUNT(h.Employee_ID) AS employee_count FROM shop s LEFT JOIN hiring h ON s.Shop_ID = h.Shop_ID GROUP BY s.Shop_ID, s.Name"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 9\nName | employee_count\nFC Haka | 2\nHJK | 1\nFC Honka | 0\nFC Inter | 1\nFF Jaro | 1\nFC KooTeePee | 1\nKuPS | 0\nFC Lahti | 1\nIFK Mariehamn | 0"
+    }
+  ]
+}

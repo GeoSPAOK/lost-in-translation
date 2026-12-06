@@ -1,0 +1,28 @@
+{
+  "qid": "T099",
+  "readings": [
+    "The name and id of every course whose number of sections is 2 or lower, a course with no section included.",
+    "The name and id of every course that has sections, 1 or 2 of them and no more."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T099-1",
+      "verdict": "correct",
+      "reason": "It lists the 11 courses that have 1 or 2 sections (7 with one, 4 with two), each with name and id, which is exactly the reading that a course having sections has at least one. It leaves out the 4 courses with no section at all (os, ai, rs, oop), which only the other reading asks for.",
+      "evidence": [
+        "SELECT sections, count(*) AS courses, group_concat(course_name) AS names FROM (SELECT c.course_id, c.course_name, count(s.section_id) AS sections FROM Courses c LEFT JOIN Sections s ON s.course_id=c.course_id GROUP BY c.course_id) GROUP BY sections ORDER BY sections",
+        "SELECT T1.course_name , T1.course_id FROM Courses AS T1 JOIN Sections AS T2 ON T1.course_id = T2.course_id GROUP BY T1.course_id HAVING count(*) <= 2"
+      ]
+    },
+    {
+      "id": "T099-2",
+      "verdict": "correct",
+      "reason": "It lists all 15 courses with name and id. No course has more than 2 sections: 4 have none, 7 have one and 4 have two, so under the reading that counts zero as at most 2 every course qualifies.",
+      "evidence": [
+        "SELECT c.course_id, c.course_name, count(s.section_id) AS sections FROM Courses c LEFT JOIN Sections s ON s.course_id=c.course_id GROUP BY c.course_id ORDER BY c.course_id",
+        "SELECT sections, count(*) AS courses, group_concat(course_name) AS names FROM (SELECT c.course_id, c.course_name, count(s.section_id) AS sections FROM Courses c LEFT JOIN Sections s ON s.course_id=c.course_id GROUP BY c.course_id) GROUP BY sections ORDER BY sections"
+      ]
+    }
+  ]
+}

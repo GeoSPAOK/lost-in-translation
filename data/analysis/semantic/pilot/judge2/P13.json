@@ -1,0 +1,19 @@
+{
+  "qid": "P13",
+  "readings": [
+    "The names of the countries whose continent is Europe and whose population is exactly 80000."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P13-1",
+      "verdict": "correct",
+      "reason": "None of the 46 European countries has a population of 80000, and no country on any continent has it. The nearest European value is Andorra with 78000, and every population is stored as an integer, so the empty result is true.",
+      "evidence": [
+        "SELECT count(*) AS europe_rows, sum(Population = 80000) AS with_80000, sum(typeof(Population) <> 'integer') AS non_integer FROM country WHERE trim(lower(Continent)) = 'europe'",
+        "SELECT Name, Population FROM country WHERE Continent = 'Europe' ORDER BY abs(Population - 80000) LIMIT 10",
+        "SELECT Name, Continent, Population FROM country WHERE Population = 80000 OR Population = '80000'"
+      ]
+    }
+  ]
+}

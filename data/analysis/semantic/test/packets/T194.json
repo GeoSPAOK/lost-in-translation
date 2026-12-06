@@ -1,0 +1,18 @@
+{
+  "qid": "T194",
+  "db_id": "car_1",
+  "question": "For model volvo, how many cylinders does the car with the least accelerate have?",
+  "schema": "CREATE TABLE \"continents\" (\n\"ContId\" INTEGER PRIMARY KEY,\n\"Continent\" TEXT\n)\n\nCREATE TABLE \"countries\" (\n\"CountryId\" INTEGER PRIMARY KEY,\n\"CountryName\" TEXT,\n\"Continent\" INTEGER,\nFOREIGN KEY (Continent) REFERENCES continents(ContId)\n)\n\nCREATE TABLE \"car_makers\" (\n\"Id\" INTEGER PRIMARY KEY,\n\"Maker\" TEXT,\n\"FullName\" TEXT,\n\"Country\" TEXT,\nFOREIGN KEY (Country) REFERENCES countries(CountryId)\n)\n\nCREATE TABLE \"model_list\" (\n\"ModelId\" INTEGER PRIMARY KEY,\n\"Maker\" INTEGER,\n\"Model\" TEXT UNIQUE,\nFOREIGN KEY (Maker) REFERENCES car_makers (Id)\n)\n\nCREATE TABLE \"car_names\" (\n\"MakeId\" INTEGER PRIMARY KEY,\n\"Model\" TEXT,\n\"Make\" TEXT,\nFOREIGN KEY (Model) REFERENCES model_list (Model)\n)\n\nCREATE TABLE \"cars_data\" (\n\"Id\" INTEGER PRIMARY KEY,\n\"MPG\" TEXT,\n\"Cylinders\" INTEGER,\n\"Edispl\" REAL,\n\"Horsepower\" TEXT,\n\"Weight\" INTEGER,\n\"Accelerate\" REAL,\n\"Year\" INTEGER,\nFOREIGN KEY (Id) REFERENCES car_names (MakeId)\n)",
+  "candidates": [
+    {
+      "id": "T194-1",
+      "statements": [
+        "SELECT T1.Cylinders FROM cars_data AS T1 JOIN car_names AS T2 ON T1.Id = T2.MakeId WHERE T2.Model = 'volvo' ORDER BY T1.Accelerate ASC LIMIT 1",
+        "SELECT cd.Cylinders FROM cars_data cd JOIN car_names cn ON cd.Id = cn.MakeId WHERE cn.Model = 'volvo' ORDER BY cd.Accelerate ASC LIMIT 1",
+        "SELECT T1.cylinders FROM CARS_DATA AS T1 JOIN CAR_NAMES AS T2 ON T1.Id = T2.MakeId WHERE T2.Model = 'volvo' ORDER BY T1.accelerate ASC LIMIT 1"
+      ],
+      "more_statements": 3,
+      "result": "Rows: 1\nCylinders\n6"
+    }
+  ]
+}

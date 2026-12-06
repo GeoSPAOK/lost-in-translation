@@ -1,0 +1,17 @@
+{
+  "qid": "T024",
+  "readings": ["Give the average age of the students who have no row in Has_Pet, that is who own no pet."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T024-1",
+      "verdict": "correct",
+      "reason": "Of the 34 students only 1001 and 1002 own pets, and Has_Pet holds no NULL student id. The other 32 students have ages that sum to 628 with no NULL age, so the average is 628 / 32 = 19.625, which is the value the candidate returns.",
+      "evidence": [
+        "SELECT count(*) AS students_without_pet, sum(Age) AS sum_age, avg(Age) AS avg_age FROM Student s WHERE NOT EXISTS (SELECT 1 FROM Has_Pet h WHERE h.StuID = s.StuID)",
+        "SELECT StuID, PetID FROM Has_Pet",
+        "SELECT count(*) AS students, sum(Age IS NULL) AS null_ages, count(DISTINCT StuID) AS ids FROM Student"
+      ]
+    }
+  ]
+}

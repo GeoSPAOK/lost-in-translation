@@ -1,0 +1,17 @@
+{
+  "qid": "T176",
+  "db_id": "network_1",
+  "question": "Show name of all students who have some friends and also are liked by someone else.",
+  "schema": "CREATE TABLE Highschooler(\nID int primary key,\nname text,\ngrade int)\n\nCREATE TABLE Friend(\nstudent_id int,\nfriend_id int,\nprimary key (student_id,friend_id),\nforeign key(student_id) references Highschooler(ID),\nforeign key (friend_id) references Highschooler(ID)\n)\n\nCREATE TABLE Likes(\nstudent_id int,\nliked_id int,\nprimary key (student_id, liked_id),\nforeign key (liked_id) references Highschooler(ID),\nforeign key (student_id) references Highschooler(ID)\n)",
+  "candidates": [
+    {
+      "id": "T176-1",
+      "statements": [
+        "SELECT T2.name FROM Friend AS T1 JOIN Highschooler AS T2 ON T1.student_id = T2.id INTERSECT SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.liked_id = T2.id",
+        "SELECT name FROM Highschooler WHERE ID IN (SELECT student_id FROM Friend) AND ID IN (SELECT liked_id FROM Likes)"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 8\nname\nAlexis\nCassandra\nGabriel\nHaley\nJessica\nJordan\nKris\nKyle"
+    }
+  ]
+}

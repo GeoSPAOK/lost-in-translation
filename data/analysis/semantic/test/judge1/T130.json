@@ -1,0 +1,17 @@
+{
+  "qid": "T130",
+  "readings": ["Give the largest number of transcripts that one course enrolment, a row of Student_Enrolment_Courses named by student_course_id, appears in, together with the student_course_id of that course enrolment."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T130-1",
+      "verdict": "correct",
+      "reason": "The course enrolment with student_course_id 0 appears in 4 different transcripts (2, 5, 6 and 15), more than any other: the next is 76 with 3, so there is no tie and no transcript is repeated. The candidate returns the count 4 and the id 0.",
+      "evidence": [
+        "SELECT student_course_id, count(*) AS times_shown, count(DISTINCT transcript_id) AS different_transcripts FROM Transcript_Contents GROUP BY student_course_id ORDER BY times_shown DESC, student_course_id",
+        "SELECT student_course_id, transcript_id FROM Transcript_Contents ORDER BY student_course_id, transcript_id",
+        "SELECT max(times_shown) AS most_times, (SELECT count(*) FROM (SELECT student_course_id FROM Transcript_Contents GROUP BY student_course_id HAVING count(DISTINCT transcript_id) = 4)) AS enrolments_at_top, (SELECT count(*) FROM Transcript_Contents WHERE student_course_id IS NULL OR transcript_id IS NULL) AS null_rows, (SELECT count(*) FROM Transcript_Contents WHERE student_course_id NOT IN (SELECT student_course_id FROM Student_Enrolment_Courses)) AS unknown_enrolments FROM (SELECT student_course_id, count(DISTINCT transcript_id) AS times_shown FROM Transcript_Contents GROUP BY student_course_id)"
+      ]
+    }
+  ]
+}

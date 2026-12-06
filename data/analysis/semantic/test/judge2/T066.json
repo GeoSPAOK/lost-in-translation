@@ -1,0 +1,17 @@
+{
+  "qid": "T066",
+  "readings": ["Give the section name and the section description of every row of the Sections table."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T066-1",
+      "verdict": "correct",
+      "reason": "The Sections table holds 15 sections, each with a name and a description and none NULL. The candidate returns 15 rows of name and description, and its first ten rows (a non, b voluptatem, up to k nesciunt) match the table, so no section is missing or extra.",
+      "evidence": [
+        "SELECT section_id, course_id, section_name, section_description, other_details FROM Sections ORDER BY section_id",
+        "SELECT count(*) AS sections, count(section_name) AS names, count(section_description) AS descriptions, count(DISTINCT section_name || '|' || section_description) AS different_pairs FROM Sections",
+        "SELECT section_name, section_description FROM Sections"
+      ]
+    }
+  ]
+}

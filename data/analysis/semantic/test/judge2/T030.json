@@ -1,0 +1,16 @@
+{
+  "qid": "T030",
+  "readings": ["List the document ids of the documents that have two or more paragraphs."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T030-1",
+      "verdict": "correct",
+      "reason": "Exactly four documents have two or more paragraphs: 2394 with 3, and 80, 651512 and 16514113 with 2 each. The other six documents with paragraphs have one each. The candidate lists exactly these four ids.",
+      "evidence": [
+        "SELECT Document_ID, count(*) AS paragraphs FROM Paragraphs GROUP BY Document_ID ORDER BY paragraphs DESC, Document_ID",
+        "SELECT count(*) AS paragraphs, count(DISTINCT Paragraph_ID) AS different_ids, count(DISTINCT Document_ID) AS documents, sum(Document_ID IS NULL) AS null_docs FROM Paragraphs"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "qid": "T086",
+  "readings": [
+    "Give the country code and first name of the players who won at least one match in the WTA Championships and at least one match in the Australian Open.",
+    "Give the country code and first name of the players who won the title, that is the final, of both the WTA Championships and the Australian Open."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T086-1",
+      "verdict": "correct",
+      "reason": "Twelve players won a match in one of the two tournaments, and only two won matches in both: Angelique Kerber (GER, 1 and 2 wins) and Serena Williams (USA, 3 and 3 wins). The candidate gives exactly these two, so it is a true answer under the reading of match wins. Under the title reading nobody qualifies, because the database stores only round robin matches of the WTA Championships and no final.",
+      "evidence": [
+        "SELECT p.player_id, p.first_name, p.last_name, p.country_code, sum(m.tourney_name = 'WTA Championships') AS wins_wta_champ, sum(m.tourney_name = 'Australian Open') AS wins_aus_open FROM matches m JOIN players p ON p.player_id = m.winner_id WHERE m.tourney_name IN ('WTA Championships', 'Australian Open') GROUP BY p.player_id, p.first_name, p.last_name, p.country_code ORDER BY p.last_name",
+        "SELECT tourney_name, round, count(*) AS matches FROM matches WHERE tourney_name IN ('WTA Championships', 'Australian Open') GROUP BY tourney_name, round ORDER BY tourney_name, round",
+        "SELECT '[' || tourney_name || ']' AS name, count(*) AS matches, count(DISTINCT winner_id) AS winners FROM matches WHERE lower(tourney_name) LIKE '%champ%' OR lower(tourney_name) LIKE '%austral%' OR lower(tourney_name) LIKE '%wta%' OR lower(tourney_name) LIKE '%final%' GROUP BY tourney_name"
+      ]
+    }
+  ]
+}

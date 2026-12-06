@@ -1,0 +1,17 @@
+{
+  "qid": "P01",
+  "db_id": "flight_2",
+  "question": "Which country does Airline \"JetBlue Airways\" belong to?",
+  "schema": "CREATE TABLE 'airlines' (\nuid INTEGER PRIMARY KEY,\nAirline TEXT,\nAbbreviation TEXT,\nCountry TEXT\n)\n\nCREATE TABLE 'airports' (\nCity TEXT,\nAirportCode TEXT PRIMARY KEY,\nAirportName TEXT,\nCountry TEXT,\nCountryAbbrev TEXT\n)\n\nCREATE TABLE 'flights' (\nAirline INTEGER,\nFlightNo INTEGER,\nSourceAirport TEXT,\nDestAirport TEXT,\nPRIMARY KEY(Airline, FlightNo),\nFOREIGN KEY (SourceAirport) REFERENCES airports(AirportCode),\nFOREIGN KEY (DestAirport) REFERENCES airports(AirportCode)\n)",
+  "candidates": [
+    {
+      "id": "P01-1",
+      "statements": [
+        "SELECT Country FROM airlines WHERE Airline = 'JetBlue Airways'",
+        "SELECT Country FROM AIRLINES WHERE Airline = \"JetBlue Airways\""
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\nCountry\nUSA"
+    }
+  ]
+}

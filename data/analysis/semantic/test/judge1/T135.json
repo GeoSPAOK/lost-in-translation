@@ -1,0 +1,16 @@
+{
+  "qid": "T135",
+  "readings": ["Give the number of poker players, that is the number of rows of the poker_player table."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T135-1",
+      "verdict": "correct",
+      "reason": "The poker_player table holds 5 rows with 5 different player ids that point to 5 different people, so there are 5 poker players however they are counted. The people table has 7 rows, but two of them are not poker players.",
+      "evidence": [
+        "SELECT count(*) AS n, count(DISTINCT Poker_Player_ID) AS ids, count(DISTINCT People_ID) AS people FROM poker_player",
+        "SELECT count(*) AS people_rows, (SELECT count(*) FROM people p WHERE p.People_ID IN (SELECT People_ID FROM poker_player)) AS people_who_play FROM people"
+      ]
+    }
+  ]
+}

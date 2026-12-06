@@ -1,0 +1,17 @@
+{
+  "qid": "T118",
+  "readings": ["How many countries have both English and Dutch among their languages?"],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T118-1",
+      "verdict": "correct",
+      "reason": "The languages are stored exactly as English (60 countries) and Dutch (5 countries), and every language row belongs to a country. Three countries have both: Aruba, Netherlands Antilles and Canada, so the count 3 is right.",
+      "evidence": [
+        "SELECT c.Code, c.Name, group_concat(cl.Language || ' (' || cl.IsOfficial || ', ' || cl.Percentage || ')', '; ') AS langs FROM country c JOIN countrylanguage cl ON cl.CountryCode = c.Code WHERE cl.Language IN ('English', 'Dutch') GROUP BY c.Code, c.Name HAVING count(DISTINCT cl.Language) = 2",
+        "SELECT '[' || Language || ']' AS lang, count(*) AS countries FROM countrylanguage WHERE lower(Language) LIKE '%english%' OR lower(Language) LIKE '%dutch%' GROUP BY Language",
+        "SELECT count(*) AS orphans FROM countrylanguage WHERE CountryCode NOT IN (SELECT Code FROM country)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "qid": "T044",
+  "readings": ["Return the number of flights whose destination airport lies in the city Aberdeen or in the city Abilene."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T044-1",
+      "verdict": "incorrect",
+      "reason": "The database holds four airports in these cities (APG and ABR in Aberdeen, DYS and ABI in Abilene) and 47 flights land there: 11, 10, 14 and 12. All 1200 flights store DestAirport with a leading space (' APG'), so no code equals an AirportCode exactly but all 1200 match after trim. The candidate's 0 comes only from comparing the codes exactly as stored, so it is not a true answer.",
+      "evidence": [
+        "SELECT count(*) AS flights_landing FROM flights f JOIN airports a ON trim(f.DestAirport) = trim(a.AirportCode) WHERE trim(a.City) IN ('Aberdeen', 'Abilene')",
+        "SELECT trim(a.City) AS city, a.AirportCode, count(f.FlightNo) AS flights_landing FROM airports a LEFT JOIN flights f ON trim(f.DestAirport) = trim(a.AirportCode) WHERE trim(a.City) IN ('Aberdeen', 'Abilene') GROUP BY a.AirportCode",
+        "SELECT count(*) AS flights, sum(DestAirport IN (SELECT AirportCode FROM airports)) AS dest_matches_exactly, sum(trim(DestAirport) IN (SELECT trim(AirportCode) FROM airports)) AS dest_matches_trimmed, sum(DestAirport <> trim(DestAirport)) AS dest_with_spaces, sum(DestAirport IS NULL) AS dest_null FROM flights",
+        "SELECT COUNT(*) FROM flights f JOIN airports a ON f.DestAirport = a.AirportCode WHERE TRIM(a.City) IN ('Aberdeen','Abilene')"
+      ]
+    }
+  ]
+}

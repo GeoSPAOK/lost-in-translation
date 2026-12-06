@@ -1,0 +1,27 @@
+{
+  "qid": "T150",
+  "db_id": "network_1",
+  "question": "Show the names of students who have at least 2 likes.",
+  "schema": "CREATE TABLE Highschooler(\nID int primary key,\nname text,\ngrade int)\n\nCREATE TABLE Friend(\nstudent_id int,\nfriend_id int,\nprimary key (student_id,friend_id),\nforeign key(student_id) references Highschooler(ID),\nforeign key (friend_id) references Highschooler(ID)\n)\n\nCREATE TABLE Likes(\nstudent_id int,\nliked_id int,\nprimary key (student_id, liked_id),\nforeign key (liked_id) references Highschooler(ID),\nforeign key (student_id) references Highschooler(ID)\n)",
+  "candidates": [
+    {
+      "id": "T150-1",
+      "statements": [
+        "SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id = T2.id GROUP BY T1.student_id HAVING count(*) >= 2",
+        "SELECT H.name FROM Likes L JOIN Highschooler H ON L.student_id = H.ID GROUP BY L.student_id HAVING COUNT(*) >= 2"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 0"
+    },
+    {
+      "id": "T150-2",
+      "statements": [
+        "SELECT H.name FROM Likes L JOIN Highschooler H ON L.liked_id = H.ID GROUP BY L.liked_id HAVING count(*) >= 2",
+        "SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.liked_id = T2.ID GROUP BY T1.liked_id HAVING count(*) >= 2",
+        "SELECT H.name FROM Likes L JOIN Highschooler H ON L.liked_id = H.ID GROUP BY L.liked_id HAVING COUNT(*) >= 2"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 2\nname\nKris\nCassandra"
+    }
+  ]
+}

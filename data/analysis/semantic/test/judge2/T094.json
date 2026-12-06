@@ -1,0 +1,18 @@
+{
+  "qid": "T094",
+  "readings": [
+    "The continent stored for the country named Anguilla."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T094-1",
+      "verdict": "correct",
+      "reason": "The country table holds exactly one row for Anguilla (code AIA, name stored without extra spaces) and its Continent is North America. No city or other row carries the name Anguilla, so there is no second thing the question could mean.",
+      "evidence": [
+        "SELECT Code, '[' || Name || ']' AS name_shown, Continent, Region FROM country WHERE lower(Name) LIKE '%anguilla%' OR lower(LocalName) LIKE '%anguilla%'",
+        "SELECT ID, Name, CountryCode, District FROM city WHERE lower(Name) LIKE '%anguilla%' OR lower(District) LIKE '%anguilla%' OR CountryCode='AIA'"
+      ]
+    }
+  ]
+}

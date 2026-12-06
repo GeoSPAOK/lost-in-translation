@@ -1,0 +1,18 @@
+{
+  "qid": "T015",
+  "readings": [
+    "For every concert show its name, its theme and the number of singers who take part in it."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T015-1",
+      "verdict": "correct",
+      "reason": "The concert table holds 6 concerts and each has at least one row in singer_in_concert, with 3, 2, 1, 1, 2 and 1 singers for concerts 1 to 6. The candidate shows exactly these six rows with name, theme and count, and keeps the two concerts named Week 1 apart (Wide Awake with 1 singer, Happy Tonight with 2).",
+      "evidence": [
+        "SELECT c.concert_ID, c.concert_Name, c.Theme, c.Stadium_ID, c.Year, count(sic.Singer_ID) AS singers FROM concert c LEFT JOIN singer_in_concert sic ON c.concert_ID = sic.concert_ID GROUP BY c.concert_ID ORDER BY c.concert_ID",
+        "SELECT sic.concert_ID, sic.Singer_ID, typeof(sic.Singer_ID) AS t, s.Name FROM singer_in_concert sic LEFT JOIN singer s ON s.Singer_ID = sic.Singer_ID ORDER BY sic.concert_ID, sic.Singer_ID"
+      ]
+    }
+  ]
+}

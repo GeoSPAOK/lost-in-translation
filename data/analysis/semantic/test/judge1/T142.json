@@ -1,0 +1,18 @@
+{
+  "qid": "T142",
+  "readings": [
+    "Give the document name and the template id of every document whose description contains the letter w, in either letter case."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T142-1",
+      "verdict": "correct",
+      "reason": "Of the 15 documents exactly two have a description with the letter w: Data base with template 11 and How to read a book with template 4. No description holds a capital W, so letter case changes nothing, and the candidate returns exactly these two rows with both asked items.",
+      "evidence": [
+        "SELECT Document_ID, Template_ID, Document_Name, Document_Description FROM Documents ORDER BY Document_ID",
+        "SELECT Document_Description, count(*) AS n, sum(instr(Document_Description, 'w') > 0) AS has_small_w, sum(instr(Document_Description, 'W') > 0) AS has_big_w FROM Documents GROUP BY Document_Description"
+      ]
+    }
+  ]
+}

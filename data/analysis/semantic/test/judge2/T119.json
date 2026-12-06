@@ -1,0 +1,29 @@
+{
+  "qid": "T119",
+  "readings": [
+    "List the African countries whose population is smaller than the population of every country in Asia, that is smaller than the smallest Asian population."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T119-1",
+      "verdict": "correct",
+      "reason": "The smallest Asian country is the Maldives with 286,000 people and no Asian country has population 0 or NULL. Exactly five African countries are below that: British Indian Ocean Territory (0), Saint Helena (6,000), Seychelles (77,000), Sao Tome and Principe (147,000) and Mayotte (149,000). The next one, Western Sahara (293,000), is already larger, so the five rows are complete and hold nothing extra.",
+      "evidence": [
+        "SELECT min(Population) AS asia_min, max(Population) AS asia_max, count(*) AS n_asia, sum(Population = 0) AS n_zero FROM country WHERE Continent = 'Asia'",
+        "SELECT Name, Population FROM country WHERE Continent = 'Africa' ORDER BY Population LIMIT 10",
+        "SELECT Name, Population FROM country WHERE Continent = 'Asia' ORDER BY Population LIMIT 5"
+      ]
+    },
+    {
+      "id": "T119-2",
+      "verdict": "incorrect",
+      "reason": "The result is all 58 African countries, because each of them is smaller than China (1,277,558,000), the largest Asian country. In plain English 'smaller than that of any country in Asia' means smaller than every Asian country, and 53 of the 58 rows fail that: Nigeria with 111,506,000 people, for example, is larger than the Maldives with 286,000. Being smaller than at least one Asian country is not what the sentence says, and it would make the condition empty on this data.",
+      "evidence": [
+        "SELECT count(*) AS n_africa, sum(Population < (SELECT min(Population) FROM country WHERE Continent='Asia')) AS below_asia_min, sum(Population < (SELECT max(Population) FROM country WHERE Continent='Asia')) AS below_asia_max, count(DISTINCT Name) AS n_names FROM country WHERE Continent = 'Africa'",
+        "SELECT Name, Population FROM country WHERE Continent = 'Africa' ORDER BY Population DESC LIMIT 3",
+        "SELECT Name, Population FROM country WHERE Continent = 'Asia' ORDER BY Population LIMIT 5"
+      ]
+    }
+  ]
+}

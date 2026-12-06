@@ -1,0 +1,19 @@
+{
+  "qid": "T037",
+  "readings": [
+    "Return the name of every stadium that has no row in the concert table."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T037-1",
+      "verdict": "correct",
+      "reason": "The 6 concerts all carry a stadium id, stored as text without spaces, and they take place in the stadiums 1, 2, 7, 9 and 10. Of the 9 stadiums the four without a concert are 3 Bayview Stadium, 4 Hampden Park, 5 Forthbank Stadium and 6 Gayfield Park, exactly the four names of the result.",
+      "evidence": [
+        "SELECT s.Stadium_ID, s.Name, s.Location, (SELECT COUNT(*) FROM concert c WHERE CAST(c.Stadium_ID AS INTEGER) = s.Stadium_ID) AS concerts FROM stadium s ORDER BY s.Stadium_ID",
+        "SELECT s.Stadium_ID, s.Name FROM stadium s WHERE NOT EXISTS (SELECT 1 FROM concert c WHERE CAST(trim(c.Stadium_ID) AS INTEGER) = s.Stadium_ID) ORDER BY s.Stadium_ID",
+        "SELECT concert_ID, concert_Name, Theme, '[' || Stadium_ID || ']' AS stadium_raw, typeof(Stadium_ID) AS stored_type, Year FROM concert ORDER BY concert_ID"
+      ]
+    }
+  ]
+}

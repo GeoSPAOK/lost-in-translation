@@ -4,6 +4,15 @@ Does self-correction close the low-resource language gap in Text-to-SQL LLM agen
 
 A study of English against Roman Urdu on the Spider benchmark, with an agent that writes SQL, runs it and repairs its own errors. The full plan is in `Lost in Translation - MLTA 2026 Project Proposal.pdf`.
 
+## Research objectives
+
+The project retains both of its research objectives. Neither replaces the other.
+
+1. **Language-gap reduction through self-correction.** Does self-correction, with and without Reflexion memory, reduce the Text-to-SQL accuracy gap between English and Roman Urdu? This is the question of the proposal. It is answered with Spider's execution accuracy in specs 01 to 11.
+2. **Evaluation reliability.** How reliable is the evaluation itself? Spec 12 puts a semantic evaluation beside the Spider score and reports where the two agree and where they part.
+
+Semantic evaluation means checking whether an answer correctly satisfies the question's intended meaning, rather than simply matching a predefined reference answer.
+
 ## Progress
 
 | Spec | Step | State |
@@ -19,6 +28,7 @@ A study of English against Roman Urdu on the Spider benchmark, with an agent tha
 | [09](specs/09_spelling_variants.md) | Spelling variants of 20 Roman Urdu questions, 120 more runs | done |
 | [10](specs/10_demo.md) | Chat demo on a synthetic shop database, 48 validation runs | done |
 | [11](specs/11_checked_feedback.md) | Follow-up: self-correction with checks in Python against the database | pilot done, closed as a negative result, no test run |
+| [12](specs/12_semantic_evaluation.md) | Follow-up: a second metric, semantic accuracy, judged beside the Spider score | done for the pilot and the test set, verdicts automated and not yet validated, 2.94 USD |
 
 ## Layout
 
@@ -30,7 +40,7 @@ A study of English against Roman Urdu on the Spider benchmark, with an agent tha
 | `notebooks/` | one analysis notebook per spec |
 | `data/benchmark/` | frozen benchmark files, committed |
 | `data/translation/` | Roman Urdu drafts and the human review sheets, committed |
-| `data/analysis/` | the 40 sampled failures with suggested causes and the owner's labels, committed |
+| `data/analysis/` | the 40 sampled failures with suggested causes and the owner's labels, and the semantic judgements of spec 12, committed |
 | `data/demo/` | the shop questions of the demo, committed. Its database is rebuilt by the code |
 | `app.py` | the chat demo, a Streamlit page |
 | `data/runs/` | run logs of the agent, one folder per run, committed |
@@ -204,6 +214,56 @@ The checks did what they were built for: 8 runs got a finding, all 8 findings ar
 No test run was made, and none is planned. On 2026-12-06 the owner decided to keep the self-correction of spec 04 as the method of the project, to keep Spider's official gold SQL for every score, and to keep this negative result with its limitation written down. Part of the drop is an evaluation gap: corrections that the database supports disagree with the official gold SQL. Other errors contributed too.
 
 `data/analysis/gold_review_test.csv` and `gold_review_pilot.csv` list the 44 test questions and the 7 pilot questions that a logged run got wrong, as evidence. Their verdict columns are optional and feed no result. The details are in [notebook 11](notebooks/11_checked_feedback.ipynb).
+
+## Semantic evaluation follow-up
+
+[Spec 12](specs/12_semantic_evaluation.md) serves the second research objective, evaluation reliability, and adds a second metric beside execution accuracy. Semantic evaluation means checking whether an answer correctly satisfies the question's intended meaning, rather than simply matching a predefined reference answer. Execution accuracy asks whether a result equals the result of Spider's gold SQL. Semantic accuracy asks whether a result is a true answer to the question on this database. Two judges decide that for every different result of every run, the result of the gold SQL included, without knowing where a result comes from. They follow one written rubric and give SQL queries as evidence, which the program runs again and stores. Spider's data, the gold SQL, the match rule and every earlier score stay unchanged, and execution accuracy stays the main metric.
+
+Every judge is the model `claude-fable-5-2`, which is not the model that writes the SQL. The judges of the pilot and of 320 of the 400 test judgements are Claude Code agents, which use no API credits. The other 80 test judgements came through the paid Claude API with the same model, the same rubric and the same packets, after the session limit of Claude Code was reached: 2.94 USD at batch price, a check on five pilot questions included.
+
+```powershell
+pytest tests/test_semantic.py
+python -m text2sql.semantic pilot
+python -m text2sql.semantic test
+```
+
+None of these commands calls an API. The last two read the stored judgements and rebuild `data/results/semantic_pilot.csv` and `semantic_test.csv`. The test set, 2,000 runs on 200 questions:
+
+| Group | Runs | Execution accuracy | Semantic accuracy |
+|---|---|---|---|
+| `single` | 400 | 86.2 % | 93.8 % |
+| `correction` | 400 | 83.8 % | 96.5 % |
+| `reflexion` | 400 | 82.8 % | 97.0 % |
+| `verified` | 400 | 84.8 % | 95.8 % |
+| `verified_reflexion` | 400 | 83.2 % | 97.5 % |
+| English | 1,000 | 85.0 % | 96.4 % |
+| Roman Urdu | 1,000 | 83.3 % | 95.8 % |
+| All runs | 2,000 | 84.2 % | 96.1 % |
+
+- The two judges gave the same verdict for 250 of the 251 results (Cohen's kappa 0.97): 231 correct, 18 incorrect and 2 uncertain. All 1,319 evidence queries ran again.
+- 292 runs do not match the gold SQL and are judged correct. For 185 of them the gold result is judged correct too: the question allows two answers, through a tie, repeated rows, a further column or a second reading.
+- 53 runs match the gold SQL and are not judged correct. The judges call the gold result a true answer on 184 of the 200 questions. Eight of the other 16 are `flight_2`, which stores airport codes and cities with a space around them.
+- By execution the modes with self-correction lie below `single`, by the semantic verdict above it. Neither difference is significant: of the 23 planned tests of specs 05 and 06 none is below 0.05 after the Holm correction, under either metric.
+- The language gap is 0.5 to 3.5 points by execution and 0.0 to 1.0 points by the semantic verdict. No gap is significant under either metric.
+
+All verdicts are automated: two judges of one model made them, and none is validated by the owner yet. The rubric was written after the pilot runs and the 40 failures of spec 08 were known. So the semantic numbers are a second reading beside execution accuracy and no replacement for it. `data/analysis/semantic_review_test.csv` holds every verdict with its evidence and marks a random sample of 40 for the owner's validation.
+
+The pilot came first, with 20 questions and four more conditions:
+
+| Condition, 40 pilot runs each | Execution accuracy | Semantic accuracy |
+|---|---|---|
+| `single` | 87.5 % | 85.0 % |
+| `correction` | 92.5 % | 90.0 % |
+| `reflexion` | 92.5 % | 90.0 % |
+| `verified` | 85.0 % | 87.5 % |
+| `verified_reflexion` | 87.5 % | 87.5 % |
+| `verified`, Opus verifier | 90.0 % | 90.0 % |
+| `verified_reflexion`, Opus verifier | 92.5 % | 90.0 % |
+| `checked` | 87.5 % | 95.0 % |
+| `checked_reflexion` | 77.5 % | 100.0 % |
+| All 360 runs | 88.1 % | 90.6 % |
+
+The two judges gave the same verdict for all 27 results of the pilot. 30 runs match the gold SQL and are not judged correct, on the two `flight_2` questions. 39 runs do not match the gold SQL and are judged correct. Without the two `flight_2` questions every condition lies between 94.4 and 100 %, so the pilot does not show that one mode is better. `data/analysis/semantic_review_pilot.csv` holds its 27 verdicts for the owner's validation. The details are in [notebook 12](notebooks/12_semantic_evaluation.ipynb).
 
 ## Roman Urdu review
 

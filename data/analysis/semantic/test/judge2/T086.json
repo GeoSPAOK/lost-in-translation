@@ -1,0 +1,19 @@
+{
+  "qid": "T086",
+  "readings": [
+    "Give the country code and the first name of every player who won at least one match in the tourney 'WTA Championships' and at least one match in the tourney 'Australian Open'."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T086-1",
+      "verdict": "correct",
+      "reason": "Both tourney names are stored exactly as the question writes them. Seven players won a match in each tourney, and only two won in both: Serena Williams (USA, 3 and 3 wins) and Angelique Kerber (GER, 1 and 2 wins). The result holds exactly these two with country code and first name.",
+      "evidence": [
+        "SELECT m.winner_id, m.winner_name, p.first_name, p.country_code, sum(m.tourney_name = 'WTA Championships') AS wins_wta_champ, sum(m.tourney_name = 'Australian Open') AS wins_aus_open FROM matches m LEFT JOIN players p ON p.player_id = m.winner_id WHERE m.tourney_name IN ('WTA Championships', 'Australian Open') GROUP BY m.winner_id, m.winner_name, p.first_name, p.country_code ORDER BY wins_wta_champ DESC, wins_aus_open DESC",
+        "SELECT p.player_id, p.country_code, p.first_name, p.last_name FROM players p WHERE p.player_id IN (SELECT winner_id FROM matches WHERE tourney_name = 'WTA Championships') AND p.player_id IN (SELECT winner_id FROM matches WHERE tourney_name = 'Australian Open')",
+        "SELECT '[' || tourney_name || ']' AS name, count(*) AS matches, count(DISTINCT winner_id) AS winners FROM matches WHERE lower(tourney_name) LIKE '%championship%' OR lower(tourney_name) LIKE '%australian%' GROUP BY tourney_name"
+      ]
+    }
+  ]
+}

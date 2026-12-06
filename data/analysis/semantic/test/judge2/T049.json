@@ -1,0 +1,25 @@
+{
+  "qid": "T049",
+  "readings": ["Give the mean of Horsepower over the cars in cars_data with Year below 1980, using the cars whose horsepower is known."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T049-1",
+      "verdict": "correct",
+      "reason": "Of the 316 cars with Year below 1980, 314 hold a horsepower number and 2 (ford pinto 1971, ford maverick 1974) hold the text 'null', a missing value. The 314 known values sum to 35118, so the average is 111.8407643312102, which is the candidate's result.",
+      "evidence": [
+        "SELECT count(*) AS cars_before_1980, sum(Horsepower GLOB '[0-9]*') AS with_number, sum(Horsepower = 'null') AS text_null, sum(Horsepower IS NULL) AS real_null, sum(CAST(Horsepower AS REAL)) AS hp_sum, min(Year) AS first_year, max(Year) AS last_year FROM cars_data WHERE Year < 1980",
+        "SELECT sum(CAST(Horsepower AS REAL)) * 1.0 / sum(Horsepower GLOB '[0-9]*') AS avg_over_314_known, sum(CAST(Horsepower AS REAL)) * 1.0 / count(*) AS avg_over_all_316_with_unknown_as_0, min(CASE WHEN Horsepower GLOB '[0-9]*' THEN CAST(Horsepower AS REAL) END) AS lowest_known_hp FROM cars_data WHERE Year < 1980"
+      ]
+    },
+    {
+      "id": "T049-2",
+      "verdict": "incorrect",
+      "reason": "Horsepower is a text column, and two cars before 1980 hold the text 'null' instead of a number. AVG turns that text into 0, so the candidate divides the sum 35118 by 316 cars and gets 111.13291139240506. No car has a horsepower of 0 (the lowest known value is 46), so counting unknown values as 0 gives a number that is not the average horsepower.",
+      "evidence": [
+        "SELECT d.Id, n.Make, d.Year, '[' || d.Horsepower || ']' AS horsepower, typeof(d.Horsepower) AS type, d.Horsepower + 0 AS value_used_by_avg FROM cars_data d LEFT JOIN car_names n ON n.MakeId = d.Id WHERE d.Horsepower NOT GLOB '[0-9]*' ORDER BY d.Year",
+        "SELECT sum(CAST(Horsepower AS REAL)) * 1.0 / sum(Horsepower GLOB '[0-9]*') AS avg_over_314_known, sum(CAST(Horsepower AS REAL)) * 1.0 / count(*) AS avg_over_all_316_with_unknown_as_0, min(CASE WHEN Horsepower GLOB '[0-9]*' THEN CAST(Horsepower AS REAL) END) AS lowest_known_hp FROM cars_data WHERE Year < 1980"
+      ]
+    }
+  ]
+}

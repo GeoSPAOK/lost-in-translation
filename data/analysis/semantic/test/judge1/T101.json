@@ -1,0 +1,20 @@
+{
+  "qid": "T101",
+  "readings": [
+    "For every template type code that occurs in the Templates table, give the code and the number of templates with that code.",
+    "For every template type code defined in Ref_Template_Types, give the code and the number of templates with that code, with 0 for a code that has no template."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T101-1",
+      "verdict": "correct",
+      "reason": "The 20 templates fall into the five codes AD 3, BK 6, CV 2, PP 6 and PPT 3, which is the candidate's result. All five codes of Ref_Template_Types have at least one template, so counting from the reference table gives the same five rows and both readings agree.",
+      "evidence": [
+        "SELECT Template_Type_Code, COUNT(*) FROM Templates GROUP BY Template_Type_Code",
+        "SELECT r.Template_Type_Code, COUNT(t.Template_ID) AS template_count FROM Ref_Template_Types r LEFT JOIN Templates t ON t.Template_Type_Code = r.Template_Type_Code GROUP BY r.Template_Type_Code",
+        "SELECT count(*), count(DISTINCT Template_ID), count(DISTINCT Template_Type_Code) FROM Templates"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "qid": "P16",
+  "db_id": "tvshow",
+  "question": "How many TV Channels use the English language?",
+  "schema": "CREATE TABLE \"TV_Channel\" (\n\"id\" text,\n\"series_name\" text,\n\"Country\" text,\n\"Language\" text,\n\"Content\" text,\n\"Pixel_aspect_ratio_PAR\" text,\n\"Hight_definition_TV\" text,\n\"Pay_per_view_PPV\" text,\n\"Package_Option\" text,\nPRIMARY KEY (\"id\")\n)\n\nCREATE TABLE \"TV_series\" (\n\"id\" real,\n\"Episode\" text,\n\"Air_Date\" text,\n\"Rating\" text,\n\"Share\" real,\n\"18_49_Rating_Share\" text,\n\"Viewers_m\" text,\n\"Weekly_Rank\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`Channel`) REFERENCES `TV_Channel`(`id`)\n)\n\nCREATE TABLE \"Cartoon\" (\n\"id\" real,\n\"Title\" text,\n\"Directed_by\" text,\n\"Written_by\" text,\n\"Original_air_date\" text,\n\"Production_code\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`Channel`) REFERENCES `TV_Channel`(`id`)\n)",
+  "candidates": [
+    {
+      "id": "P16-1",
+      "statements": [
+        "SELECT COUNT(*) FROM TV_Channel WHERE Language = 'English'",
+        "SELECT count(*) FROM TV_Channel WHERE LANGUAGE = \"English\""
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\ncount(*)\n3"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "qid": "T020",
+  "readings": [
+    "Show the owner id, the first name and the last name of the owner with the highest number of rows in Dogs."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T020-1",
+      "verdict": "correct",
+      "reason": "Owner 14, Rachelle Funk, has 3 dogs, the next owner (3, Jaclyn Stoltenberg) has 2 and all others have 1 or 0, so there is no tie at the top. All 15 dogs belong to an owner in Owners. The candidate returns exactly this owner with id, first name and last name.",
+      "evidence": [
+        "SELECT o.owner_id, o.first_name, o.last_name, count(d.dog_id) AS dogs FROM Owners o LEFT JOIN Dogs d ON d.owner_id = o.owner_id GROUP BY o.owner_id ORDER BY dogs DESC, o.owner_id",
+        "SELECT (SELECT count(*) FROM Dogs) AS dogs, (SELECT count(*) FROM Dogs WHERE owner_id NOT IN (SELECT owner_id FROM Owners)) AS dogs_without_owner_row, (SELECT count(*) FROM Owners) AS owners"
+      ]
+    }
+  ]
+}

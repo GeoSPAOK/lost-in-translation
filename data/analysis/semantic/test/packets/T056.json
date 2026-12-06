@@ -1,0 +1,34 @@
+{
+  "qid": "T056",
+  "db_id": "flight_2",
+  "question": "Which city has most number of arriving flights?",
+  "schema": "CREATE TABLE 'airlines' (\nuid INTEGER PRIMARY KEY,\nAirline TEXT,\nAbbreviation TEXT,\nCountry TEXT\n)\n\nCREATE TABLE 'airports' (\nCity TEXT,\nAirportCode TEXT PRIMARY KEY,\nAirportName TEXT,\nCountry TEXT,\nCountryAbbrev TEXT\n)\n\nCREATE TABLE 'flights' (\nAirline INTEGER,\nFlightNo INTEGER,\nSourceAirport TEXT,\nDestAirport TEXT,\nPRIMARY KEY(Airline, FlightNo),\nFOREIGN KEY (SourceAirport) REFERENCES airports(AirportCode),\nFOREIGN KEY (DestAirport) REFERENCES airports(AirportCode)\n)",
+  "candidates": [
+    {
+      "id": "T056-1",
+      "statements": [
+        "SELECT TRIM(a.City) AS City FROM flights f JOIN airports a ON TRIM(a.AirportCode)=TRIM(f.DestAirport) GROUP BY TRIM(a.City) ORDER BY COUNT(*) DESC LIMIT 1",
+        "SELECT TRIM(a.City) FROM flights f JOIN airports a ON TRIM(f.DestAirport) = TRIM(a.AirportCode) GROUP BY TRIM(a.City) ORDER BY COUNT(*) DESC LIMIT 1"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\nCity\nAlbany"
+    },
+    {
+      "id": "T056-2",
+      "statements": [
+        "SELECT a.City FROM flights f JOIN airports a ON f.DestAirport = a.AirportCode GROUP BY a.City ORDER BY COUNT(*) DESC LIMIT 1",
+        "SELECT T1.City FROM AIRPORTS AS T1 JOIN FLIGHTS AS T2 ON T1.AirportCode = T2.DestAirport GROUP BY T1.City ORDER BY count(*) DESC LIMIT 1"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 0"
+    },
+    {
+      "id": "T056-3",
+      "statements": [
+        "SELECT a.City FROM flights f JOIN airports a ON UPPER(TRIM(f.DestAirport)) = UPPER(TRIM(a.AirportCode)) GROUP BY a.City ORDER BY COUNT(*) DESC LIMIT 1"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\nCity\nAlbany "
+    }
+  ]
+}

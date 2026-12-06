@@ -1,0 +1,17 @@
+{
+  "qid": "T069",
+  "readings": ["List the names of all singers, sorted from the smallest net worth to the largest."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T069-1",
+      "verdict": "correct",
+      "reason": "The singer table holds 8 singers with 8 different net worths stored as numbers and no NULL, so the order is fully fixed: from Abigail Johnson (12.7) up to Liliane Bettencourt (30.0). The result lists all 8 names in exactly this order.",
+      "evidence": [
+        "SELECT Singer_ID, Name, Birth_Year, Net_Worth_Millions, typeof(Net_Worth_Millions) AS type, Citizenship FROM singer ORDER BY Net_Worth_Millions ASC",
+        "SELECT count(*), count(DISTINCT Net_Worth_Millions), sum(Net_Worth_Millions IS NULL), count(DISTINCT Name) FROM singer",
+        "SELECT Name FROM singer ORDER BY Net_Worth_Millions ASC"
+      ]
+    }
+  ]
+}

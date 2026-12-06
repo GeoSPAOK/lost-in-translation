@@ -1,0 +1,27 @@
+{
+  "qid": "T021",
+  "readings": ["List the airport names of all airports whose city is Aberdeen."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T021-1",
+      "verdict": "correct",
+      "reason": "The database stores the city as 'Aberdeen ' with a trailing space (length 9) and holds two airports there, APG 'Phillips AAF ' and ABR 'Municipal '. The candidate returns exactly these two airport names, none missing and none extra.",
+      "evidence": [
+        "SELECT '[' || City || ']' AS city, AirportCode, '[' || AirportName || ']' AS name, length(City) AS len FROM airports WHERE City LIKE '%Aberdeen%'",
+        "SELECT AirportName FROM airports WHERE TRIM(City) = 'Aberdeen' COLLATE NOCASE",
+        "SELECT City, AirportCode, AirportName FROM airports WHERE lower(AirportName) LIKE '%aberdeen%' OR lower(City) LIKE '%aberdeen%'"
+      ]
+    },
+    {
+      "id": "T021-2",
+      "verdict": "incorrect",
+      "reason": "The database holds two airports in Aberdeen, stored as 'Aberdeen ' with a trailing space. The candidate returns no rows only because it compares with the exact text 'Aberdeen', so it misses both airports and has not answered the question.",
+      "evidence": [
+        "SELECT count(*) AS exact_match FROM airports WHERE City = 'Aberdeen'",
+        "SELECT count(*) AS airports_in_aberdeen FROM airports WHERE TRIM(City) = 'Aberdeen'",
+        "SELECT '[' || City || ']' AS city, AirportCode, AirportName, length(City) AS len FROM airports WHERE City LIKE '%Aberdeen%'"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "qid": "T060",
+  "readings": ["List the age and the hometown of every teacher."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T060-1",
+      "verdict": "correct",
+      "reason": "The teacher table holds 7 teachers, each with an age and a hometown and no NULL. The candidate returns those 7 pairs of age and hometown, one per teacher, with none missing and none extra.",
+      "evidence": [
+        "SELECT Teacher_ID, Name, '[' || Age || ']' AS age, '[' || Hometown || ']' AS hometown FROM teacher ORDER BY Teacher_ID",
+        "SELECT count(*) AS teachers, count(Age) AS with_age, count(Hometown) AS with_hometown FROM teacher"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "qid": "T145",
+  "readings": [
+    "Give the series name and the country of every TV channel that plays at least one cartoon directed by Ben Jones and also at least one cartoon directed by Michael Chang."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T145-1",
+      "verdict": "correct",
+      "reason": "Of the nine channels with cartoons only channel 707, MTV Dance of the United Kingdom, has cartoons by both directors: one by Ben Jones and two by Michael Chang. The director names are stored without extra spaces, and the candidate returns exactly this one channel with its series name and country.",
+      "evidence": [
+        "SELECT t.id, t.series_name, t.Country, sum(lower(trim(c.Directed_by)) LIKE '%ben jones%') AS ben_jones, sum(lower(trim(c.Directed_by)) LIKE '%michael chang%') AS michael_chang FROM TV_Channel t JOIN Cartoon c ON c.Channel = t.id GROUP BY t.id ORDER BY t.id",
+        "SELECT c.id, c.Title, '[' || c.Directed_by || ']' AS director, c.Channel, t.series_name, t.Country FROM Cartoon c LEFT JOIN TV_Channel t ON t.id = c.Channel ORDER BY c.Channel, c.id"
+      ]
+    }
+  ]
+}

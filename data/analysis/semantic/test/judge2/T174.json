@@ -1,0 +1,18 @@
+{
+  "qid": "T174",
+  "readings": [
+    "Count the distinct pet types among the pets in the database."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T174-1",
+      "verdict": "correct",
+      "reason": "The Pets table holds 3 pets with the types cat, dog and dog, stored without extra spaces or case differences and without NULL. That is 2 different types, as the candidate says.",
+      "evidence": [
+        "SELECT PetID, PetType, length(PetType) AS len, pet_age, weight FROM Pets",
+        "SELECT count(*) AS pets, count(DISTINCT PetType) AS types_as_stored, count(DISTINCT lower(trim(PetType))) AS types_normalised, sum(PetType IS NULL) AS null_types FROM Pets"
+      ]
+    }
+  ]
+}

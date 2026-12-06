@@ -1,0 +1,16 @@
+{
+  "qid": "T007",
+  "readings": ["Give the Year value that has the largest number of rows in the concert table."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T007-1",
+      "verdict": "correct",
+      "reason": "The 6 concerts fall in two years, 2014 and 2015, with 3 concerts each, so the two years tie for the most concerts. The candidate returns 2015, one of the tied years, which is acceptable when the question asks for the one top year.",
+      "evidence": [
+        "SELECT '[' || Year || ']' AS year, typeof(Year) AS stored_type, count(*) AS concerts FROM concert GROUP BY Year ORDER BY count(*) DESC, Year",
+        "SELECT concert_ID, concert_Name, Theme, Stadium_ID, '[' || Year || ']' AS year FROM concert ORDER BY Year, concert_ID"
+      ]
+    }
+  ]
+}

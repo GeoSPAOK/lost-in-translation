@@ -1,0 +1,30 @@
+{
+  "qid": "T072",
+  "readings": [
+    "List the flight numbers of all flights whose source airport lies in the city Aberdeen, however the database stores the city name and the airport codes."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T072-1",
+      "verdict": "incorrect",
+      "reason": "The database holds two Aberdeen airports, APG and ABR, and 21 flights that leave from them. The result is empty only because every one of the 1200 flights stores its source airport with a leading space (' APG'), so an exact comparison with the airport code 'APG' matches nothing.",
+      "evidence": [
+        "SELECT '[' || City || ']' AS city, '[' || AirportCode || ']' AS code, length(City), length(AirportCode) FROM airports WHERE City LIKE '%Aberdeen%'",
+        "SELECT '[' || SourceAirport || ']' AS src, length(SourceAirport), count(*) FROM flights WHERE SourceAirport LIKE '%APG%' OR SourceAirport LIKE '%ABR%' GROUP BY SourceAirport",
+        "SELECT count(*) AS flights, sum(SourceAirport IN (SELECT AirportCode FROM airports)) AS exact_match, sum(TRIM(SourceAirport) IN (SELECT AirportCode FROM airports)) AS trimmed_match, sum(SourceAirport LIKE ' %') AS leading_space FROM flights",
+        "SELECT count(*) FROM flights WHERE TRIM(SourceAirport) IN (SELECT AirportCode FROM airports WHERE TRIM(City) = 'Aberdeen')"
+      ]
+    },
+    {
+      "id": "T072-2",
+      "verdict": "correct",
+      "reason": "The city is stored as 'Aberdeen ' for the airports APG and ABR, and the flights store these codes as ' APG' (11 flights) and ' ABR' (10 flights). The result lists exactly these 21 flight numbers, none missing and none extra.",
+      "evidence": [
+        "SELECT f.Airline, f.FlightNo, '[' || f.SourceAirport || ']' AS src, '[' || f.DestAirport || ']' AS dst FROM flights f JOIN airports a ON TRIM(f.SourceAirport) = TRIM(a.AirportCode) WHERE TRIM(a.City) = 'Aberdeen' ORDER BY f.FlightNo",
+        "SELECT '[' || SourceAirport || ']' AS src, length(SourceAirport), count(*) FROM flights WHERE SourceAirport LIKE '%APG%' OR SourceAirport LIKE '%ABR%' GROUP BY SourceAirport",
+        "SELECT '[' || City || ']' AS city, '[' || AirportCode || ']' AS code FROM airports WHERE City LIKE '%Aberdeen%'"
+      ]
+    }
+  ]
+}

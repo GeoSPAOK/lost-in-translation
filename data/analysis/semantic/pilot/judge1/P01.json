@@ -1,0 +1,16 @@
+{
+  "qid": "P01",
+  "readings": ["The country stored in the airlines table for the airline named JetBlue Airways."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P01-1",
+      "verdict": "correct",
+      "reason": "The airlines table holds exactly one airline named JetBlue Airways (uid 8), stored without extra spaces, and its Country is USA. A loose match on the name finds the same single row, so nothing is missed.",
+      "evidence": [
+        "SELECT uid, '[' || Airline || ']' AS Airline, '[' || Abbreviation || ']' AS Abbr, '[' || Country || ']' AS Country FROM airlines ORDER BY uid",
+        "SELECT Country FROM airlines WHERE trim(lower(Airline)) LIKE '%jetblue%'"
+      ]
+    }
+  ]
+}

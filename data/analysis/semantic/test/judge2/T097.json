@@ -1,0 +1,18 @@
+{
+  "qid": "T097",
+  "readings": [
+    "The name and surface area of the five rows of the country table with the largest surface area."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T097-1",
+      "verdict": "correct",
+      "reason": "The five largest surface areas in the country table are Russian Federation 17075400, Antarctica 13120000, Canada 9970610, China 9572900 and United States 9363520, and the result gives exactly these names and areas. The sixth, Brazil with 8547403, is clearly smaller, so no tie touches the cut, and all 239 areas are stored as numbers with no NULL.",
+      "evidence": [
+        "SELECT Code, Name, SurfaceArea, typeof(SurfaceArea) AS t FROM country ORDER BY SurfaceArea DESC LIMIT 8",
+        "SELECT typeof(SurfaceArea) AS t, count(*) AS n, sum(SurfaceArea IS NULL) AS nulls FROM country GROUP BY typeof(SurfaceArea)"
+      ]
+    }
+  ]
+}

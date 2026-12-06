@@ -1,0 +1,25 @@
+{
+  "qid": "T042",
+  "readings": ["Return the name and the id of every car maker that has more than 3 models in model_list, where the name may be the short name (Maker) or the full name (FullName)."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T042-1",
+      "verdict": "correct",
+      "reason": "model_list has 36 different models with no repeats, and only maker 4 (5 models) and maker 6 (4 models) have more than 3, while the next maker, Ford, has exactly 3. The candidate returns these two makers with their ids and their full names General Motors and Chrysler, which are names of the makers.",
+      "evidence": [
+        "SELECT T1.Id, T1.Maker, T1.FullName, count(*) AS models FROM car_makers T1 JOIN model_list T2 ON T1.Id = T2.Maker GROUP BY T1.Id HAVING count(*) > 3",
+        "SELECT T1.Id, T1.Maker, T1.FullName, count(T2.ModelId) AS models, count(DISTINCT T2.Model) AS distinct_models FROM car_makers T1 LEFT JOIN model_list T2 ON T1.Id = T2.Maker GROUP BY T1.Id ORDER BY models DESC, T1.Id"
+      ]
+    },
+    {
+      "id": "T042-2",
+      "verdict": "correct",
+      "reason": "Only maker 4 (5 models) and maker 6 (4 models) have more than 3 models in model_list. The candidate returns these two makers with their ids and the names gm and chrysler from the column Maker, which is also a name of the maker, so both asked items are there.",
+      "evidence": [
+        "SELECT T1.Id, T1.Maker, T1.FullName, count(*) AS models FROM car_makers T1 JOIN model_list T2 ON T1.Id = T2.Maker GROUP BY T1.Id HAVING count(*) > 3",
+        "SELECT count(*) AS rows_in_model_list, count(DISTINCT Model) AS distinct_models, sum(Maker IS NULL) AS null_maker, sum(Maker NOT IN (SELECT Id FROM car_makers)) AS maker_not_in_car_makers FROM model_list"
+      ]
+    }
+  ]
+}

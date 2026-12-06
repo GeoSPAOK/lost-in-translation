@@ -1,0 +1,17 @@
+{
+  "qid": "T052",
+  "readings": ["List the names of all contestants except the one named 'Jessie Alloway'."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T052-1",
+      "verdict": "correct",
+      "reason": "The table holds 11 contestants and exactly one of them is 'Jessie Alloway', stored cleanly with 14 characters and no spaces around it. The candidate returns the other 10 names, including the stored value 'Loraine NygrenTania Mattioli' of contestant 11, which is one row in the database.",
+      "evidence": [
+        "SELECT contestant_number, '[' || contestant_name || ']' AS name, length(contestant_name) AS len FROM CONTESTANTS ORDER BY contestant_number",
+        "SELECT count(*) AS total, sum(CASE WHEN lower(trim(contestant_name)) = 'jessie alloway' THEN 1 ELSE 0 END) AS jessie, sum(CASE WHEN lower(contestant_name) LIKE '%alloway%' THEN 1 ELSE 0 END) AS like_alloway FROM CONTESTANTS",
+        "SELECT contestant_name FROM CONTESTANTS WHERE lower(trim(contestant_name)) <> 'jessie alloway' ORDER BY contestant_number"
+      ]
+    }
+  ]
+}

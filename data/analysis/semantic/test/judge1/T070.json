@@ -1,0 +1,17 @@
+{
+  "qid": "T070",
+  "readings": ["Give the nationality that the largest number of rows of the people table have."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T070-1",
+      "verdict": "correct",
+      "reason": "The people table holds 7 people: 6 with the nationality Russia and 1 with Bulgaria, with no NULL, no tie and no variant spelling. Russia is the most common nationality.",
+      "evidence": [
+        "SELECT Nationality, count(*) AS n FROM people GROUP BY Nationality ORDER BY n DESC",
+        "SELECT lower(trim(Nationality)) AS nat, count(*) AS n FROM people GROUP BY lower(trim(Nationality)) ORDER BY n DESC",
+        "SELECT count(*), sum(Nationality IS NULL), count(DISTINCT People_ID) FROM people"
+      ]
+    }
+  ]
+}

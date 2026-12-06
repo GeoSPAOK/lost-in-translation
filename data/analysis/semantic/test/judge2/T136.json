@@ -1,0 +1,18 @@
+{
+  "qid": "T136",
+  "readings": [
+    "Return the record companies that have at least one orchestra founded before 2003 and at least one orchestra founded after 2003."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T136-1",
+      "verdict": "correct",
+      "reason": "Of the 11 record companies, only Decca Records has an orchestra founded before 2003 (Detroit Symphony Orchestra, 2002) and one founded after 2003 (Montreal Symphony Orchestra, 2004). Every other company has orchestras on one side only or in 2003 itself, also after trimming and lower-casing the names.",
+      "evidence": [
+        "SELECT lower(trim(Record_Company)) AS company, SUM(Year_of_Founded < 2003) AS before_2003, SUM(Year_of_Founded = 2003) AS in_2003, SUM(Year_of_Founded > 2003) AS after_2003 FROM orchestra GROUP BY lower(trim(Record_Company)) ORDER BY company",
+        "SELECT Orchestra_ID, Orchestra, Record_Company, Year_of_Founded FROM orchestra WHERE Record_Company = 'Decca Records' ORDER BY Year_of_Founded"
+      ]
+    }
+  ]
+}

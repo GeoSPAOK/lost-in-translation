@@ -1,0 +1,16 @@
+{
+  "qid": "T005",
+  "readings": ["Count the different values of Location among the shops."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T005-1",
+      "verdict": "correct",
+      "reason": "The shop table holds 9 shops with 9 different locations, none NULL and none that differ only by letter case or spaces. The candidate returns 9.",
+      "evidence": [
+        "SELECT (SELECT count(*) FROM shop) AS shops, (SELECT count(DISTINCT Location) FROM shop) AS distinct_locations, (SELECT count(DISTINCT lower(trim(Location))) FROM shop) AS distinct_ignoring_case_and_spaces, (SELECT count(*) FROM shop WHERE Location IS NULL) AS null_locations, (SELECT count(DISTINCT District) FROM shop) AS distinct_districts",
+        "SELECT Shop_ID, Name, '[' || Location || ']' AS location_in_brackets, District FROM shop ORDER BY Location"
+      ]
+    }
+  ]
+}

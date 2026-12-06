@@ -1,0 +1,19 @@
+{
+  "qid": "P08",
+  "readings": [
+    "The name of the employee who received the largest single bonus, that is the highest Bonus value of one evaluation row."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P08-1",
+      "verdict": "correct",
+      "reason": "The largest single bonus among the 6 evaluation rows is 4000.0, awarded in 2016 to employee 10, Louis Deacon. No other row ties at that value (the next is 3200.0), no bonus is NULL and every evaluation row has a matching employee, so the name in the result is right.",
+      "evidence": [
+        "SELECT v.Employee_ID, typeof(v.Employee_ID) AS id_type, e.Name, v.Year_awarded, v.Bonus, typeof(v.Bonus) AS bonus_type FROM evaluation v LEFT JOIN employee e ON e.Employee_ID = v.Employee_ID ORDER BY v.Bonus DESC",
+        "SELECT e.Employee_ID, e.Name, v.Year_awarded, v.Bonus FROM evaluation v JOIN employee e ON e.Employee_ID = v.Employee_ID WHERE v.Bonus = (SELECT max(Bonus) FROM evaluation)",
+        "SELECT count(*) AS evaluations, sum(Bonus IS NULL) AS null_bonus, max(Bonus) AS max_bonus, sum(Bonus = (SELECT max(Bonus) FROM evaluation)) AS rows_at_max, sum(Employee_ID NOT IN (SELECT Employee_ID FROM employee)) AS unknown_employees FROM evaluation"
+      ]
+    }
+  ]
+}

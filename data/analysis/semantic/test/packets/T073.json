@@ -1,0 +1,26 @@
+{
+  "qid": "T073",
+  "db_id": "pets_1",
+  "question": "What is the first name of every student who has a dog but does not have a cat?",
+  "schema": "CREATE TABLE Student (\nStuID    \tINTEGER PRIMARY KEY,\nLName\t\tVARCHAR(12),\nFname\t\tVARCHAR(12),\nAge\t\tINTEGER,\nSex\t\tVARCHAR(1),\nMajor\t\tINTEGER,\nAdvisor\t\tINTEGER,\ncity_code\tVARCHAR(3)\n)\n\nCREATE TABLE Has_Pet (\nStuID\t\tINTEGER,\nPetID\t\tINTEGER,\nFOREIGN KEY(PetID) REFERENCES Pets(PetID),\nFOREIGN KEY(StuID) REFERENCES Student(StuID)\n)\n\nCREATE TABLE Pets (\nPetID\t\tINTEGER PRIMARY KEY,\nPetType\t\tVARCHAR(20),\npet_age INTEGER,\nweight REAL\n)",
+  "candidates": [
+    {
+      "id": "T073-1",
+      "statements": [
+        "SELECT DISTINCT s.Fname FROM Student s WHERE s.StuID IN (SELECT hp.StuID FROM Has_Pet hp JOIN Pets p ON hp.PetID=p.PetID WHERE p.PetType='dog') AND s.StuID NOT IN (SELECT hp.StuID FROM Has_Pet hp JOIN Pets p ON hp.PetID=p.PetID WHERE p.PetType='cat')",
+        "SELECT Fname FROM Student WHERE StuID IN (SELECT hp.StuID FROM Has_Pet hp JOIN Pets p ON hp.PetID=p.PetID WHERE p.PetType='dog') AND StuID NOT IN (SELECT hp.StuID FROM Has_Pet hp JOIN Pets p ON hp.PetID=p.PetID WHERE p.PetType='cat')",
+        "SELECT Fname FROM Student WHERE StuID IN (SELECT h.StuID FROM Has_Pet h JOIN Pets p ON h.PetID=p.PetID WHERE p.PetType='dog') AND StuID NOT IN (SELECT h.StuID FROM Has_Pet h JOIN Pets p ON h.PetID=p.PetID WHERE p.PetType='cat')"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\nFname\nTracy"
+    },
+    {
+      "id": "T073-2",
+      "statements": [
+        "SELECT T1.fname , T1.age FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid = T2.stuid JOIN pets AS T3 ON T3.petid = T2.petid WHERE T3.pettype = 'dog' AND T1.stuid NOT IN (SELECT T1.stuid FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid = T2.stuid JOIN pets AS T3 ON T3.petid = T2.petid WHERE T3.pettype = 'cat')"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 2\nFname | Age\nTracy | 19\nTracy | 19"
+    }
+  ]
+}

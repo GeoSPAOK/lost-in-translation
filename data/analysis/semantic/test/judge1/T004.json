@@ -1,0 +1,27 @@
+{
+  "qid": "T004",
+  "readings": ["Give the Id and Maker of every car maker that has at least 2 models in model_list and more than 3 cars in car_names across its models."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T004-1",
+      "verdict": "incorrect",
+      "reason": "Toyota (Id 19) has 2 models in model_list (toyota and scion) and 26 cars, so it meets both conditions, but it is missing from the 5 rows. The result drops it only because scion has no car in car_names, a limit on the models that the question does not state.",
+      "evidence": [
+        "SELECT ml.ModelId, ml.Maker, '[' || ml.Model || ']' AS model, (SELECT count(*) FROM car_names cn WHERE cn.Model = ml.Model) AS cars FROM model_list ml WHERE ml.Maker IN (19, 2, 8) ORDER BY ml.Maker, ml.ModelId",
+        "SELECT m.Id, m.Maker, (SELECT count(*) FROM model_list ml WHERE ml.Maker = m.Id) AS models_listed, (SELECT count(*) FROM model_list ml JOIN car_names cn ON cn.Model = ml.Model WHERE ml.Maker = m.Id) AS cars FROM car_makers m WHERE (SELECT count(*) FROM model_list ml WHERE ml.Maker = m.Id) >= 2 AND (SELECT count(*) FROM model_list ml JOIN car_names cn ON cn.Model = ml.Model WHERE ml.Maker = m.Id) > 3 ORDER BY m.Id",
+        "SELECT m.Id, m.Maker, (SELECT count(*) FROM model_list ml WHERE ml.Maker = m.Id) AS models_listed, (SELECT count(DISTINCT cn.Model) FROM model_list ml JOIN car_names cn ON cn.Model = ml.Model WHERE ml.Maker = m.Id) AS models_with_cars, (SELECT count(*) FROM model_list ml JOIN car_names cn ON cn.Model = ml.Model WHERE ml.Maker = m.Id) AS cars FROM car_makers m ORDER BY m.Id"
+      ]
+    },
+    {
+      "id": "T004-2",
+      "verdict": "correct",
+      "reason": "Exactly six makers have at least 2 models in model_list and more than 3 cars: volkswagen, gm, ford, chrysler, nissan and toyota. Daimler benz has 2 models but only 3 cars and is rightly left out. The one car stored with a leading space in its model (' volkswagen') does not change who qualifies.",
+      "evidence": [
+        "SELECT m.Id, m.Maker, (SELECT count(*) FROM model_list ml WHERE ml.Maker = m.Id) AS models_listed, (SELECT count(*) FROM model_list ml JOIN car_names cn ON cn.Model = ml.Model WHERE ml.Maker = m.Id) AS cars FROM car_makers m WHERE (SELECT count(*) FROM model_list ml WHERE ml.Maker = m.Id) >= 2 AND (SELECT count(*) FROM model_list ml JOIN car_names cn ON cn.Model = ml.Model WHERE ml.Maker = m.Id) > 3 ORDER BY m.Id",
+        "SELECT m.Id, m.Maker, (SELECT count(*) FROM model_list ml WHERE ml.Maker = m.Id) AS models_listed, (SELECT count(DISTINCT cn.Model) FROM model_list ml JOIN car_names cn ON cn.Model = ml.Model WHERE ml.Maker = m.Id) AS models_with_cars, (SELECT count(*) FROM model_list ml JOIN car_names cn ON cn.Model = ml.Model WHERE ml.Maker = m.Id) AS cars FROM car_makers m ORDER BY m.Id",
+        "SELECT cn.MakeId, '[' || cn.Model || ']' AS car_model, cn.Make, (SELECT '[' || ml.Model || ']' FROM model_list ml WHERE lower(trim(ml.Model)) = lower(trim(cn.Model))) AS listed_model, (SELECT ml.Maker FROM model_list ml WHERE lower(trim(ml.Model)) = lower(trim(cn.Model))) AS maker_id FROM car_names cn WHERE cn.Model NOT IN (SELECT Model FROM model_list)"
+      ]
+    }
+  ]
+}

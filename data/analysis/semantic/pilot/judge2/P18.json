@@ -1,0 +1,29 @@
+{
+  "qid": "P18",
+  "readings": [
+    "The African countries whose population is less than that of every country in Asia, that is below the smallest Asian population.",
+    "The African countries whose population is less than that of at least one country in Asia, that is below the largest Asian population, as ANY works in SQL."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "P18-1",
+      "verdict": "correct",
+      "reason": "The smallest Asian population is 286000 (Maldives). Exactly five African countries lie below it: British Indian Ocean Territory (0), Saint Helena (6000), Seychelles (77000), Sao Tome and Principe (147000) and Mayotte (149000). The next one, Western Sahara with 293000, is above it. This is the true answer under the first reading.",
+      "evidence": [
+        "SELECT min(Population) AS asia_min, max(Population) AS asia_max, count(*) AS asia_countries FROM country WHERE Continent = 'Asia'",
+        "SELECT Name, Population FROM country WHERE Continent = 'Africa' AND Population < (SELECT min(Population) FROM country WHERE Continent = 'Asia') ORDER BY Population",
+        "SELECT Name, Population FROM country WHERE Continent = 'Africa' ORDER BY Population LIMIT 12"
+      ]
+    },
+    {
+      "id": "P18-2",
+      "verdict": "correct",
+      "reason": "The largest Asian population is 1277558000 and the largest African one is 111506000, so all 58 African countries are below at least one Asian country. The result holds 58 rows, every African country, which is the true answer under the second reading. Under the first reading only 5 of them qualify, so the verdict rests on reading 'any' as 'at least one'.",
+      "evidence": [
+        "SELECT count(*) AS africa_rows, sum(Population < (SELECT min(Population) FROM country WHERE Continent = 'Asia')) AS below_asia_min, sum(Population < (SELECT max(Population) FROM country WHERE Continent = 'Asia')) AS below_asia_max, max(Population) AS africa_max FROM country WHERE Continent = 'Africa'",
+        "SELECT min(Population) AS asia_min, max(Population) AS asia_max, count(*) AS asia_countries FROM country WHERE Continent = 'Asia'"
+      ]
+    }
+  ]
+}

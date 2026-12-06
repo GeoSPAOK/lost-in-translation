@@ -1,0 +1,18 @@
+{
+  "qid": "T052",
+  "db_id": "voter_1",
+  "question": "What are the names of the contestants whose names are not 'Jessie Alloway'",
+  "schema": "CREATE TABLE `AREA_CODE_STATE` (\n`area_code` integer NOT NULL\n,  `state` varchar(2) NOT NULL\n,  PRIMARY KEY (`area_code`)\n)\n\nCREATE TABLE `CONTESTANTS` (\n`contestant_number` integer\n,  `contestant_name` varchar(50) NOT NULL\n,  PRIMARY KEY (`contestant_number`)\n)\n\nCREATE TABLE `VOTES` (\n`vote_id` integer NOT NULL PRIMARY KEY\n,  `phone_number` integer NOT NULL\n,  `state` varchar(2) NOT NULL\n,  `contestant_number` integer NOT NULL\n,  `created` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP\n, \tFOREIGN KEY (`state`) REFERENCES `AREA_CODE_STATE`(`state`)\n, \tFOREIGN KEY (`contestant_number`) REFERENCES `CONTESTANTS`(`contestant_number`)\n)",
+  "candidates": [
+    {
+      "id": "T052-1",
+      "statements": [
+        "SELECT contestant_name FROM CONTESTANTS WHERE contestant_name != 'Jessie Alloway'",
+        "SELECT contestant_name FROM CONTESTANTS WHERE contestant_name <> 'Jessie Alloway'",
+        "SELECT contestant_name FROM contestants WHERE contestant_name != 'Jessie Alloway'"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 10\ncontestant_name\nEdwina Burnam\nTabatha Gehling\nKelly Clauss\nAlana Bregman\nJessie Eichman\nAllie Rogalski\nNita Coster\nKurt Walser\nEricka Dieter\nLoraine NygrenTania Mattioli"
+    }
+  ]
+}

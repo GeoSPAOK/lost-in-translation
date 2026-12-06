@@ -1,0 +1,18 @@
+{
+  "qid": "T044",
+  "readings": ["Count the flights whose destination airport lies in the city Aberdeen or in the city Abilene."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T044-1",
+      "verdict": "incorrect",
+      "reason": "The database holds 47 flights that land at the four airports of Aberdeen (APG, ABR) and Abilene (DYS, ABI). The candidate returns 0 only because flights stores every airport code with a leading space (' ABI') while airports stores it without one, so an exact comparison of the codes matches none of the 1200 flights. A count of 0 is therefore not a true answer.",
+      "evidence": [
+        "SELECT count(*) FROM flights f JOIN airports a ON trim(f.DestAirport) = trim(a.AirportCode) WHERE trim(a.City) IN ('Aberdeen', 'Abilene')",
+        "SELECT '[' || DestAirport || ']' AS dest_as_stored, count(*) AS flights FROM flights WHERE trim(DestAirport) IN ('APG', 'ABR', 'DYS', 'ABI') GROUP BY DestAirport",
+        "SELECT '[' || City || ']' AS city, '[' || AirportCode || ']' AS code, '[' || AirportName || ']' AS name, length(City) AS city_len, length(AirportCode) AS code_len FROM airports WHERE City LIKE '%Aberdeen%' OR City LIKE '%Abilene%' OR AirportName LIKE '%Aberdeen%' OR AirportName LIKE '%Abilene%'",
+        "SELECT (SELECT count(*) FROM flights) AS flights, (SELECT count(*) FROM flights f JOIN airports a ON f.DestAirport = a.AirportCode) AS exact_code_matches, (SELECT count(*) FROM flights f JOIN airports a ON trim(f.DestAirport) = trim(a.AirportCode)) AS trimmed_code_matches, (SELECT count(*) FROM flights WHERE DestAirport <> trim(DestAirport)) AS dest_codes_with_spaces, (SELECT count(*) FROM airports WHERE AirportCode <> trim(AirportCode)) AS airport_codes_with_spaces"
+      ]
+    }
+  ]
+}

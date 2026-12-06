@@ -1,0 +1,17 @@
+{
+  "qid": "T151",
+  "readings": ["List the name and the abbreviation of every airline whose country is the USA."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T151-1",
+      "verdict": "correct",
+      "reason": "The airlines table holds 12 rows and every one stores the country as exactly 'USA' (length 3, no spaces). The candidate returns the name and abbreviation of all 12, none missing and none extra.",
+      "evidence": [
+        "SELECT '[' || Country || ']' AS country_stored, length(Country) AS len, count(*) AS n FROM airlines GROUP BY Country",
+        "SELECT Airline, Abbreviation FROM airlines WHERE Country = 'USA'",
+        "SELECT count(*) AS all_airlines, sum(CASE WHEN upper(trim(Country)) = 'USA' THEN 1 ELSE 0 END) AS usa_airlines FROM airlines"
+      ]
+    }
+  ]
+}

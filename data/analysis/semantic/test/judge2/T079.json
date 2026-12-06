@@ -1,0 +1,20 @@
+{
+  "qid": "T079",
+  "readings": [
+    "List the name of every city whose population lies between 160000 and 900000, with the two limits included.",
+    "List the name of every city whose population lies strictly between 160000 and 900000."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T079-1",
+      "verdict": "correct",
+      "reason": "1860 of the 4079 cities have a population in the range, and no city has exactly 160000 or 900000, so the limits included or excluded give the same rows. The result holds one name per such city (1860 rows, 1846 different names because some cities share a name), and no population is NULL.",
+      "evidence": [
+        "SELECT count(*) AS cities, sum(Population IS NULL) AS null_pop, sum(typeof(Population) <> 'integer') AS not_integer, sum(Population BETWEEN 160000 AND 900000) AS between_inclusive, sum(Population > 160000 AND Population < 900000) AS between_exclusive, sum(Population = 160000) AS at_low, sum(Population = 900000) AS at_high FROM city",
+        "SELECT count(*) AS rows_, count(DISTINCT Name) AS different_names FROM city WHERE Population BETWEEN 160000 AND 900000",
+        "SELECT ID, Name, Population FROM city WHERE Population BETWEEN 160000 AND 900000 ORDER BY ID LIMIT 10"
+      ]
+    }
+  ]
+}

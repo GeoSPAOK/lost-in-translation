@@ -1,0 +1,17 @@
+{
+  "qid": "T010",
+  "readings": ["For every country with at least 3 rows in countrylanguage, give the country Name and the number of its languages."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T010-1",
+      "verdict": "correct",
+      "reason": "countrylanguage holds 984 rows with no repeated country and language pair, every row matches a country, and exactly 149 countries have 3 or more languages. The candidate returns these 149 countries, each with its name and its count, and the counts shown (Afghanistan 5, Albania 3, Angola 9 and so on) match the data. The order of the two columns does not matter.",
+      "evidence": [
+        "SELECT (SELECT count(*) FROM countrylanguage) AS language_rows, (SELECT count(*) FROM (SELECT DISTINCT CountryCode, Language FROM countrylanguage)) AS distinct_country_language_pairs, (SELECT count(*) FROM (SELECT DISTINCT CountryCode, lower(trim(Language)) FROM countrylanguage)) AS pairs_ignoring_case_and_spaces, (SELECT count(*) FROM countrylanguage WHERE CountryCode NOT IN (SELECT Code FROM country)) AS rows_without_country, (SELECT count(*) FROM (SELECT CountryCode FROM countrylanguage GROUP BY CountryCode HAVING count(*) >= 3)) AS codes_with_3_or_more, (SELECT count(*) FROM country) AS countries, (SELECT count(DISTINCT Name) FROM country) AS distinct_country_names",
+        "SELECT c.Name, count(*) AS languages FROM country c JOIN countrylanguage l ON l.CountryCode = c.Code GROUP BY c.Code, c.Name HAVING count(*) >= 3 ORDER BY c.Name LIMIT 12",
+        "SELECT count(*) AS countries_with_3_or_more, min(languages) AS smallest_count, max(languages) AS largest_count, sum(languages) AS language_rows_covered FROM (SELECT c.Code, c.Name, count(*) AS languages FROM country c JOIN countrylanguage l ON l.CountryCode = c.Code GROUP BY c.Code, c.Name HAVING count(*) >= 3)"
+      ]
+    }
+  ]
+}

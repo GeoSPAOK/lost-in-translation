@@ -1,0 +1,25 @@
+{
+  "qid": "T004",
+  "readings": ["Give the id and maker name of every car maker that has at least 2 models in the model list and more than 3 cars (rows of car_names) across its models."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T004-1",
+      "verdict": "incorrect",
+      "reason": "The result leaves out toyota (id 19). The model list gives toyota two models, toyota and scion, and it has 26 cars, so it meets both conditions. It could only be dropped by not counting scion because no car of that model is stored, a condition the question does not state.",
+      "evidence": [
+        "SELECT ml.ModelId, ml.Model, cm.Maker, (SELECT count(*) FROM car_names cn WHERE lower(trim(cn.Model)) = lower(trim(ml.Model))) AS cars FROM model_list ml JOIN car_makers cm ON cm.Id = ml.Maker WHERE cm.Maker = 'toyota' ORDER BY ml.ModelId",
+        "SELECT cm.Id, cm.Maker FROM car_makers cm WHERE (SELECT count(*) FROM model_list ml WHERE ml.Maker = cm.Id) >= 2 AND (SELECT count(*) FROM model_list ml JOIN car_names cn ON cn.Model = ml.Model WHERE ml.Maker = cm.Id) > 3 ORDER BY cm.Id"
+      ]
+    },
+    {
+      "id": "T004-2",
+      "verdict": "correct",
+      "reason": "Seven makers have at least 2 models in the model list, and six of them have more than 3 cars: volkswagen, gm, ford, chrysler, nissan and toyota. The seventh, daimler benz, has exactly 3 cars and is rightly left out. The candidate returns exactly these six with id and maker.",
+      "evidence": [
+        "SELECT cm.Id, cm.Maker, (SELECT count(*) FROM model_list ml WHERE ml.Maker = cm.Id) AS models_listed, (SELECT count(*) FROM model_list ml JOIN car_names cn ON lower(trim(cn.Model)) = lower(trim(ml.Model)) WHERE ml.Maker = cm.Id) AS cars_ignoring_case_and_spaces FROM car_makers cm WHERE (SELECT count(*) FROM model_list ml WHERE ml.Maker = cm.Id) >= 2 ORDER BY cm.Id",
+        "SELECT cm.Id, cm.Maker, (SELECT count(*) FROM model_list ml WHERE ml.Maker = cm.Id) AS models_listed, (SELECT count(DISTINCT cn.Model) FROM model_list ml JOIN car_names cn ON cn.Model = ml.Model WHERE ml.Maker = cm.Id) AS models_with_cars, (SELECT count(*) FROM model_list ml JOIN car_names cn ON cn.Model = ml.Model WHERE ml.Maker = cm.Id) AS cars FROM car_makers cm ORDER BY cm.Id"
+      ]
+    }
+  ]
+}

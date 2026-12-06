@@ -1,0 +1,18 @@
+{
+  "qid": "T092",
+  "readings": [
+    "The description of the treatment type whose treatments have the lowest summed cost."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T092-1",
+      "verdict": "correct",
+      "reason": "The three treatment types each have 5 treatments and the totals are 2392 for Take for a Walk, 2429 for Physical examination and 2540 for Vaccination. Take for a Walk is the single lowest total, with no tie, no NULL cost and no type without treatments.",
+      "evidence": [
+        "SELECT tt.treatment_type_code, tt.treatment_type_description, count(t.treatment_id) AS n, sum(t.cost_of_treatment) AS total, avg(t.cost_of_treatment) AS mean, min(t.cost_of_treatment) AS lowest FROM Treatment_Types tt LEFT JOIN Treatments t ON t.treatment_type_code=tt.treatment_type_code GROUP BY tt.treatment_type_code ORDER BY total",
+        "SELECT count(*) AS treatments, sum(cost_of_treatment IS NULL) AS null_costs FROM Treatments"
+      ]
+    }
+  ]
+}

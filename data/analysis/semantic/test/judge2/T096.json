@@ -1,0 +1,35 @@
+{
+  "qid": "T096",
+  "readings": [
+    "The name of the country with the largest number of languages listed for it in countrylanguage."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T096-1",
+      "verdict": "correct",
+      "reason": "Five countries tie for the largest number of languages with 12 each: Canada, China, India, Russian Federation and United States. The result lists exactly these five, and giving all tied rows is acceptable.",
+      "evidence": [
+        "SELECT c.Name, count(*) AS languages FROM country c JOIN countrylanguage l ON l.CountryCode=c.Code GROUP BY c.Code HAVING count(*) = (SELECT max(n) FROM (SELECT count(*) AS n FROM countrylanguage GROUP BY CountryCode)) ORDER BY c.Name",
+        "SELECT c.Code, c.Name, count(*) AS languages, sum(l.IsOfficial='T') AS official FROM country c JOIN countrylanguage l ON l.CountryCode=c.Code GROUP BY c.Code ORDER BY languages DESC, c.Name LIMIT 10"
+      ]
+    },
+    {
+      "id": "T096-2",
+      "verdict": "correct",
+      "reason": "Canada has 12 languages, the largest number in the database, tied with China, India, Russian Federation and United States. One of the tied countries is an acceptable answer to a question that asks for the one top nation.",
+      "evidence": [
+        "SELECT c.Name, count(*) AS languages FROM country c JOIN countrylanguage l ON l.CountryCode=c.Code GROUP BY c.Code HAVING count(*) = (SELECT max(n) FROM (SELECT count(*) AS n FROM countrylanguage GROUP BY CountryCode)) ORDER BY c.Name"
+      ]
+    },
+    {
+      "id": "T096-3",
+      "verdict": "correct",
+      "reason": "United States has 12 languages, the largest number in the database, tied with Canada, China, India and Russian Federation. One of the tied countries is an acceptable answer, and country names are unique (239 countries, 239 names), so no two countries are merged under one name.",
+      "evidence": [
+        "SELECT c.Name, count(*) AS languages FROM country c JOIN countrylanguage l ON l.CountryCode=c.Code GROUP BY c.Code HAVING count(*) = (SELECT max(n) FROM (SELECT count(*) AS n FROM countrylanguage GROUP BY CountryCode)) ORDER BY c.Name",
+        "SELECT (SELECT count(*) FROM country) AS countries, (SELECT count(DISTINCT Name) FROM country) AS distinct_names, (SELECT count(*) FROM countrylanguage WHERE CountryCode NOT IN (SELECT Code FROM country)) AS orphan_languages, (SELECT count(*) FROM countrylanguage) AS language_rows"
+      ]
+    }
+  ]
+}

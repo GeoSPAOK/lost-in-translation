@@ -1,0 +1,26 @@
+{
+  "qid": "T190",
+  "db_id": "flight_2",
+  "question": "What are flight numbers of flights departing from Airport \"APG\"?",
+  "schema": "CREATE TABLE 'airlines' (\nuid INTEGER PRIMARY KEY,\nAirline TEXT,\nAbbreviation TEXT,\nCountry TEXT\n)\n\nCREATE TABLE 'airports' (\nCity TEXT,\nAirportCode TEXT PRIMARY KEY,\nAirportName TEXT,\nCountry TEXT,\nCountryAbbrev TEXT\n)\n\nCREATE TABLE 'flights' (\nAirline INTEGER,\nFlightNo INTEGER,\nSourceAirport TEXT,\nDestAirport TEXT,\nPRIMARY KEY(Airline, FlightNo),\nFOREIGN KEY (SourceAirport) REFERENCES airports(AirportCode),\nFOREIGN KEY (DestAirport) REFERENCES airports(AirportCode)\n)",
+  "candidates": [
+    {
+      "id": "T190-1",
+      "statements": [
+        "SELECT FlightNo FROM FLIGHTS WHERE SourceAirport = \"APG\"",
+        "SELECT FlightNo FROM flights WHERE SourceAirport = 'APG'"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 0"
+    },
+    {
+      "id": "T190-2",
+      "statements": [
+        "SELECT FlightNo FROM flights WHERE UPPER(TRIM(SourceAirport)) = 'APG'",
+        "SELECT FlightNo FROM flights WHERE TRIM(SourceAirport) = 'APG'"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 11 (first 10 shown)\nFlightNo\n28\n1275\n489\n1377\n101\n743\n29\n478\n382\n1172"
+    }
+  ]
+}

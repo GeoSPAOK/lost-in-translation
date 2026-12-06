@@ -1,0 +1,27 @@
+{
+  "qid": "T107",
+  "db_id": "flight_2",
+  "question": "Give the city and country for the Alton airport.",
+  "schema": "CREATE TABLE 'airlines' (\nuid INTEGER PRIMARY KEY,\nAirline TEXT,\nAbbreviation TEXT,\nCountry TEXT\n)\n\nCREATE TABLE 'airports' (\nCity TEXT,\nAirportCode TEXT PRIMARY KEY,\nAirportName TEXT,\nCountry TEXT,\nCountryAbbrev TEXT\n)\n\nCREATE TABLE 'flights' (\nAirline INTEGER,\nFlightNo INTEGER,\nSourceAirport TEXT,\nDestAirport TEXT,\nPRIMARY KEY(Airline, FlightNo),\nFOREIGN KEY (SourceAirport) REFERENCES airports(AirportCode),\nFOREIGN KEY (DestAirport) REFERENCES airports(AirportCode)\n)",
+  "candidates": [
+    {
+      "id": "T107-1",
+      "statements": [
+        "SELECT City, Country FROM airports WHERE TRIM(AirportName) LIKE 'Alton'",
+        "SELECT City, Country FROM airports WHERE AirportName LIKE '%Alton%'",
+        "SELECT City, Country FROM airports WHERE TRIM(AirportName) LIKE 'Alton%'"
+      ],
+      "more_statements": 2,
+      "result": "Rows: 1\nCity | Country\nAlton  | United States "
+    },
+    {
+      "id": "T107-2",
+      "statements": [
+        "SELECT City , Country FROM AIRPORTS WHERE AirportName = \"Alton\"",
+        "SELECT City, Country FROM airports WHERE AirportName = 'Alton'"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 0"
+    }
+  ]
+}

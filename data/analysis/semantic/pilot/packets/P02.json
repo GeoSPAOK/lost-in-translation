@@ -1,0 +1,16 @@
+{
+  "qid": "P02",
+  "db_id": "orchestra",
+  "question": "Return the record companies of orchestras, sorted descending by the years in which they were founded.",
+  "schema": "CREATE TABLE \"conductor\" (\n\"Conductor_ID\" int,\n\"Name\" text,\n\"Age\" int,\n\"Nationality\" text,\n\"Year_of_Work\" int,\nPRIMARY KEY (\"Conductor_ID\")\n)\n\nCREATE TABLE \"orchestra\" (\n\"Orchestra_ID\" int,\n\"Orchestra\" text,\n\"Conductor_ID\" int,\n\"Record_Company\" text,\n\"Year_of_Founded\" real,\n\"Major_Record_Format\" text,\nPRIMARY KEY (\"Orchestra_ID\"),\nFOREIGN KEY (`Conductor_ID`) REFERENCES `conductor`(`Conductor_ID`)\n)\n\nCREATE TABLE \"performance\" (\n\"Performance_ID\" int,\n\"Orchestra_ID\" int,\n\"Type\" text,\n\"Date\" text,\n\"Official_ratings_(millions)\" real,\n\"Weekly_rank\" text,\n\"Share\" text,\nPRIMARY KEY (\"Performance_ID\"),\nFOREIGN KEY (`Orchestra_ID`) REFERENCES `orchestra`(`Orchestra_ID`)\n)\n\nCREATE TABLE \"show\" (\n\"Show_ID\" int,\n\"Performance_ID\" int,\n\"If_first_show\" bool,\n\"Result\" text,\n\"Attendance\" real,\nFOREIGN KEY (`Performance_ID`) REFERENCES `performance`(`Performance_ID`)\n)",
+  "candidates": [
+    {
+      "id": "P02-1",
+      "statements": [
+        "SELECT Record_Company FROM orchestra ORDER BY Year_of_Founded DESC"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 12 (first 10 shown)\nRecord_Company\nColumbia Masterworks\nPhilips\nPhilips Classics Records\nRCA\nEMI\nKoch Records / Naxos Records\nDecca Records\nMercury Records\nDeutsche Grammophon\nKultur"
+    }
+  ]
+}

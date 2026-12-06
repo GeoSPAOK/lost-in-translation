@@ -1,0 +1,21 @@
+{
+  "qid": "P09",
+  "readings": [
+    "The degree program with the most enrolment rows, shown with its id and its summary name (degree_summary_name).",
+    "The degree program with the most different students enrolled, shown with its id and its summary name; on this database it is the same program.",
+    "The same program shown with its id and its summary description (degree_summary_description) as the summary, which gives another value in the second column."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "P09-1",
+      "verdict": "correct",
+      "reason": "Program 9 stands alone at the top both by enrolment rows (3) and by different students (3); the next programs have 2. Its degree_summary_name is Bachelor, so id 9 with Bachelor is a true answer when the summary is read as the summary name. Read as degree_summary_description the summary would be voluptas, which is why the question is marked ambiguous.",
+      "evidence": [
+        "SELECT dp.degree_program_id, dp.degree_summary_name, dp.degree_summary_description, count(se.student_enrolment_id) AS enrolments, count(DISTINCT se.student_id) AS students FROM Degree_Programs dp LEFT JOIN Student_Enrolment se ON se.degree_program_id = dp.degree_program_id GROUP BY dp.degree_program_id ORDER BY enrolments DESC, dp.degree_program_id",
+        "SELECT degree_program_id, count(*) AS enrolments, count(DISTINCT student_id) AS students FROM Student_Enrolment GROUP BY degree_program_id ORDER BY enrolments DESC, students DESC, degree_program_id",
+        "SELECT degree_program_id, degree_summary_name, degree_summary_description, other_details FROM Degree_Programs WHERE degree_program_id = 9"
+      ]
+    }
+  ]
+}

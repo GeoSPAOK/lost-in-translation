@@ -1,0 +1,30 @@
+{
+  "qid": "T068",
+  "readings": [
+    "Give the countries in which no TV channel plays a cartoon written by Todd Casey.",
+    "Give the country of each TV channel that plays no cartoon written by Todd Casey."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T068-1",
+      "verdict": "correct",
+      "reason": "Read per channel, the answer is the country of the 13 channels that play no Todd Casey cartoon: 11 from Italy, channel 707 from the United Kingdom and channel 709 from Poland. Only channels 700 and 706 play one, and both are left out. The question does not say whether repeats are wanted, so the list with repeated countries is acceptable.",
+      "evidence": [
+        "SELECT id, Country FROM TV_Channel WHERE id NOT IN (SELECT Channel FROM Cartoon WHERE Written_by = 'Todd Casey' AND Channel IS NOT NULL) ORDER BY id",
+        "SELECT t.id, t.series_name, t.Country, c.Title, c.Written_by FROM Cartoon c JOIN TV_Channel t ON t.id = c.Channel WHERE lower(c.Written_by) LIKE '%casey%'",
+        "SELECT id, Title, '[' || Written_by || ']' AS written_by, '[' || Channel || ']' AS channel FROM Cartoon ORDER BY id"
+      ]
+    },
+    {
+      "id": "T068-2",
+      "verdict": "correct",
+      "reason": "Read per country, the answer is the countries where no channel plays a Todd Casey cartoon. Italy has one such channel (700) and the United Kingdom one (706), while the single channel of Poland plays none, so Poland alone is right.",
+      "evidence": [
+        "SELECT Country, count(*) AS channels, sum(id IN (SELECT Channel FROM Cartoon WHERE Written_by LIKE '%Todd Casey%')) AS channels_with_casey_cartoon FROM TV_Channel GROUP BY Country ORDER BY Country",
+        "SELECT t.id, t.series_name, t.Country, c.Title, c.Written_by FROM Cartoon c JOIN TV_Channel t ON t.id = c.Channel WHERE lower(c.Written_by) LIKE '%casey%'",
+        "SELECT Country FROM TV_Channel EXCEPT SELECT T1.Country FROM TV_Channel T1 JOIN Cartoon C ON T1.id = C.Channel WHERE C.Written_by = 'Todd Casey'"
+      ]
+    }
+  ]
+}

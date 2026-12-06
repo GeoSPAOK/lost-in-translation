@@ -1,0 +1,16 @@
+{
+  "qid": "T129",
+  "readings": ["Give the name and the capacity of the stadium whose stored average attendance (column Average) is the highest."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T129-1",
+      "verdict": "correct",
+      "reason": "Among the 9 stadiums the highest average attendance is 2106, held by one stadium only, Stark's Park with capacity 10104; the values are integers with no NULL and no tie. The candidate returns this name and capacity.",
+      "evidence": [
+        "SELECT Stadium_ID, Location, Name, Capacity, Highest, Lowest, Average FROM stadium ORDER BY Average DESC",
+        "SELECT count(*) AS stadiums, count(Average) AS with_average, max(Average) AS max_average, (SELECT count(*) FROM stadium WHERE Average = (SELECT max(Average) FROM stadium)) AS stadiums_at_max, (SELECT group_concat(DISTINCT typeof(Average)) FROM stadium) AS average_types FROM stadium"
+      ]
+    }
+  ]
+}

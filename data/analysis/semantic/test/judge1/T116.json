@@ -1,0 +1,17 @@
+{
+  "qid": "T116",
+  "readings": ["Give the name and location of every stadium that had at least one concert in 2014 and at least one concert in 2015."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T116-1",
+      "verdict": "correct",
+      "reason": "Only stadium 2, Somerset Park in Ayr United, has concerts in both years: Super bootcamp in 2014 and Home Visits in 2015. The other four stadiums with concerts have them in one of the two years only, and the years are stored as plain text without spaces. The result holds both asked items, the name and the location.",
+      "evidence": [
+        "SELECT s.Stadium_ID, s.Name, s.Location, group_concat(c.Year) AS years FROM stadium s JOIN concert c ON s.Stadium_ID = c.Stadium_ID GROUP BY s.Stadium_ID, s.Name, s.Location",
+        "SELECT c.concert_ID, c.concert_Name, c.Stadium_ID, '[' || c.Year || ']' AS year, typeof(c.Year) AS ty, s.Name, s.Location FROM concert c LEFT JOIN stadium s ON s.Stadium_ID = c.Stadium_ID ORDER BY c.Stadium_ID, c.Year",
+        "SELECT s.Name, s.Location FROM stadium s WHERE s.Stadium_ID IN (SELECT Stadium_ID FROM concert WHERE trim(Year) = '2014') AND s.Stadium_ID IN (SELECT Stadium_ID FROM concert WHERE trim(Year) = '2015')"
+      ]
+    }
+  ]
+}

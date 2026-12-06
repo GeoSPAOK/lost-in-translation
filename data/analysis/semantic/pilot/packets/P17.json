@@ -1,0 +1,17 @@
+{
+  "qid": "P17",
+  "db_id": "employee_hire_evaluation",
+  "question": "Which shops run with no employees? Find the shop names",
+  "schema": "CREATE TABLE \"employee\" (\n\"Employee_ID\" int,\n\"Name\" text,\n\"Age\" int,\n\"City\" text,\nPRIMARY KEY (\"Employee_ID\")\n)\n\nCREATE TABLE \"shop\" (\n\"Shop_ID\" int,\n\"Name\" text,\n\"Location\" text,\n\"District\" text,\n\"Number_products\" int,\n\"Manager_name\" text,\nPRIMARY KEY (\"Shop_ID\")\n)\n\nCREATE TABLE \"hiring\" (\n\"Shop_ID\" int,\n\"Employee_ID\" int,\n\"Start_from\" text,\n\"Is_full_time\" bool,\nPRIMARY KEY (\"Employee_ID\"),\nFOREIGN KEY (`Shop_ID`) REFERENCES `shop`(`Shop_ID`),\nFOREIGN KEY (`Employee_ID`) REFERENCES `employee`(`Employee_ID`)\n)\n\nCREATE TABLE \"evaluation\" (\n\"Employee_ID\" text,\n\"Year_awarded\" text,\n\"Bonus\" real,\nPRIMARY KEY (\"Employee_ID\",\"Year_awarded\"),\nFOREIGN KEY (`Employee_ID`) REFERENCES `employee`(`Employee_ID`)\n)",
+  "candidates": [
+    {
+      "id": "P17-1",
+      "statements": [
+        "SELECT name FROM shop WHERE shop_id NOT IN (SELECT shop_id FROM hiring)",
+        "SELECT Name FROM shop WHERE Shop_ID NOT IN (SELECT Shop_ID FROM hiring WHERE Shop_ID IS NOT NULL)"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 3\nName\nFC Honka\nKuPS\nIFK Mariehamn"
+    }
+  ]
+}

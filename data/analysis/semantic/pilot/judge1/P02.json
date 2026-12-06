@@ -1,0 +1,17 @@
+{
+  "qid": "P02",
+  "readings": ["The record company of every orchestra, listed from the latest to the earliest founding year of the orchestra."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P02-1",
+      "verdict": "correct",
+      "reason": "The table holds 12 orchestras, none with a NULL record company or founding year, and the result lists all 12 record companies from 2009 down to 2002. Orchestras founded in the same year (2008, 2003, 2002) tie, so their order is free, and Decca Records appears twice because two orchestras use it, which a list may keep.",
+      "evidence": [
+        "SELECT Orchestra_ID, Orchestra, '[' || Record_Company || ']' AS Record_Company, Year_of_Founded FROM orchestra ORDER BY Year_of_Founded DESC",
+        "SELECT count(*) AS n_rows, count(Record_Company) AS n_company, count(DISTINCT Record_Company) AS n_distinct_company, count(Year_of_Founded) AS n_year, count(DISTINCT Year_of_Founded) AS n_distinct_year FROM orchestra",
+        "SELECT Record_Company FROM orchestra ORDER BY Year_of_Founded DESC"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "qid": "T043",
+  "readings": ["Count the dogs in Dogs that have no row at all in Treatments."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T043-1",
+      "verdict": "correct",
+      "reason": "Dogs holds 15 different dogs and Treatments names 9 different dog ids, all of them present in Dogs and none NULL. That leaves 6 dogs without any treatment (ids 3, 5, 6, 8, 9, 11), which is the count the candidate returns.",
+      "evidence": [
+        "SELECT (SELECT count(*) FROM Dogs) AS dogs, (SELECT count(DISTINCT dog_id) FROM Dogs) AS distinct_dogs, (SELECT count(*) FROM Treatments) AS treatments, (SELECT count(DISTINCT dog_id) FROM Treatments) AS treated_dog_ids, (SELECT count(*) FROM Treatments WHERE dog_id IS NULL) AS null_dog_ids, (SELECT count(DISTINCT dog_id) FROM Treatments WHERE dog_id NOT IN (SELECT dog_id FROM Dogs)) AS treated_ids_not_in_dogs",
+        "SELECT d.dog_id, d.name, count(t.treatment_id) AS treatments FROM Dogs d LEFT JOIN Treatments t ON t.dog_id = d.dog_id GROUP BY d.dog_id ORDER BY d.dog_id"
+      ]
+    }
+  ]
+}

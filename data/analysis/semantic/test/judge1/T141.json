@@ -1,0 +1,27 @@
+{
+  "qid": "T141",
+  "readings": [
+    "Give the highest horsepower, as a number, among the cars with 3 cylinders, together with the make of the car that has it."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T141-1",
+      "verdict": "incorrect",
+      "reason": "Horsepower is stored as text, so the statement sorts it as text and returns 97 (mazda rx2 coupe). The four cars with 3 cylinders have 110, 100, 97 and 90 horsepower, so the largest amount is 110, not 97.",
+      "evidence": [
+        "SELECT c.Id, c.Horsepower, typeof(c.Horsepower) AS stored_as, n.Make FROM cars_data c JOIN car_names n ON c.Id = n.MakeId WHERE c.Cylinders = 3 ORDER BY CAST(c.Horsepower AS INTEGER) DESC",
+        "SELECT max(CAST(Horsepower AS INTEGER)) AS max_hp_number, max(Horsepower) AS max_hp_text, count(*) AS n FROM cars_data WHERE Cylinders = 3"
+      ]
+    },
+    {
+      "id": "T141-2",
+      "verdict": "correct",
+      "reason": "Among the four cars with 3 cylinders the highest horsepower is 110, and only one car has it: its make is mazda rx-4. The candidate returns exactly this pair.",
+      "evidence": [
+        "SELECT c.Id, c.Horsepower, typeof(c.Horsepower) AS stored_as, n.Make FROM cars_data c JOIN car_names n ON c.Id = n.MakeId WHERE c.Cylinders = 3 ORDER BY CAST(c.Horsepower AS INTEGER) DESC",
+        "SELECT max(CAST(Horsepower AS INTEGER)) AS max_hp_number, max(Horsepower) AS max_hp_text, count(*) AS n FROM cars_data WHERE Cylinders = 3"
+      ]
+    }
+  ]
+}

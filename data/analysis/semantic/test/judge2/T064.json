@@ -1,0 +1,18 @@
+{
+  "qid": "T064",
+  "readings": ["Give the contestant number and the name of every contestant who received two or more votes in the votes table."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T064-1",
+      "verdict": "correct",
+      "reason": "The votes table holds 4 votes: one for contestant 2, two for contestant 3 and one for contestant 5. Only contestant 3, Kelly Clauss, has at least two votes, and the two votes come from different phone numbers, so the single row with number and name is the full answer.",
+      "evidence": [
+        "SELECT * FROM VOTES ORDER BY vote_id",
+        "SELECT contestant_number, count(*) AS votes FROM VOTES GROUP BY contestant_number ORDER BY contestant_number",
+        "SELECT contestant_number, '[' || contestant_name || ']' AS name FROM CONTESTANTS ORDER BY contestant_number",
+        "SELECT count(*) FROM VOTES WHERE contestant_number NOT IN (SELECT contestant_number FROM CONTESTANTS)"
+      ]
+    }
+  ]
+}

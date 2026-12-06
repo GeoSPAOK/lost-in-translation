@@ -1,0 +1,16 @@
+{
+  "qid": "T045",
+  "readings": ["List the countries of the continent europe that have 3 or more rows in car_makers."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T045-1",
+      "verdict": "correct",
+      "reason": "The continent is stored as 'europe' and holds six countries: germany has 4 car makers, france 3, sweden 2, italy 1, uk 1 and russia 0. Each maker appears once, so exactly germany and france have at least 3, which are the two rows of the candidate.",
+      "evidence": [
+        "SELECT c.CountryId, '[' || c.CountryName || ']' AS country, ct.Continent, count(m.Id) AS makers, count(DISTINCT m.Maker) AS distinct_maker_names, group_concat(m.Maker, ', ') AS maker_names FROM countries c JOIN continents ct ON c.Continent = ct.ContId LEFT JOIN car_makers m ON trim(m.Country) = c.CountryId GROUP BY c.CountryId ORDER BY ct.Continent, makers DESC",
+        "SELECT ContId, '[' || Continent || ']' AS continent FROM continents"
+      ]
+    }
+  ]
+}

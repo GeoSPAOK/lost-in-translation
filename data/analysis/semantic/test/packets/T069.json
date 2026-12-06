@@ -1,0 +1,16 @@
+{
+  "qid": "T069",
+  "db_id": "singer",
+  "question": "What are the names of singers ordered by ascending net worth?",
+  "schema": "CREATE TABLE \"singer\" (\n\"Singer_ID\" int,\n\"Name\" text,\n\"Birth_Year\" real,\n\"Net_Worth_Millions\" real,\n\"Citizenship\" text,\nPRIMARY KEY (\"Singer_ID\")\n)\n\nCREATE TABLE \"song\" (\n\"Song_ID\" int,\n\"Title\" text,\n\"Singer_ID\" int,\n\"Sales\" real,\n\"Highest_Position\" real,\nPRIMARY KEY (\"Song_ID\"),\nFOREIGN KEY (\"Singer_ID\") REFERENCES `singer`(\"Singer_ID\")\n)",
+  "candidates": [
+    {
+      "id": "T069-1",
+      "statements": [
+        "SELECT Name FROM singer ORDER BY Net_Worth_Millions ASC"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 8\nName\nAbigail Johnson\nSusanne Klatten\nGina Rinehart\nIris Fontbona\nJacqueline Mars\nAlice Walton\nChristy Walton\nLiliane Bettencourt"
+    }
+  ]
+}

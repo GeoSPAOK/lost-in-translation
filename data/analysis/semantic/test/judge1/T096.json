@@ -1,0 +1,34 @@
+{
+  "qid": "T096",
+  "readings": [
+    "The name of the country with the highest number of languages listed in countrylanguage."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T096-1",
+      "verdict": "correct",
+      "reason": "Five countries tie for the highest number of languages, 12 each: Canada, China, India, Russian Federation and United States. The candidate names all five tied countries and no other, which the tie rule accepts.",
+      "evidence": [
+        "SELECT c.Code, c.Name, count(*) AS languages, count(DISTINCT l.Language) AS distinct_languages FROM country c JOIN countrylanguage l ON l.CountryCode=c.Code GROUP BY c.Code ORDER BY languages DESC, c.Name LIMIT 10"
+      ]
+    },
+    {
+      "id": "T096-2",
+      "verdict": "correct",
+      "reason": "Canada has 12 languages, the highest number in the database, tied with four other countries. One of the tied countries is an acceptable answer to a question that asks for one nation.",
+      "evidence": [
+        "SELECT c.Code, c.Name, count(*) AS languages, count(DISTINCT l.Language) AS distinct_languages FROM country c JOIN countrylanguage l ON l.CountryCode=c.Code GROUP BY c.Code ORDER BY languages DESC, c.Name LIMIT 10"
+      ]
+    },
+    {
+      "id": "T096-3",
+      "verdict": "correct",
+      "reason": "United States has 12 languages, the highest number in the database, tied with four other countries. One of the tied countries is an acceptable answer, and no two countries share a name, so counting per name counts per country.",
+      "evidence": [
+        "SELECT c.Code, c.Name, count(*) AS languages, count(DISTINCT l.Language) AS distinct_languages FROM country c JOIN countrylanguage l ON l.CountryCode=c.Code GROUP BY c.Code ORDER BY languages DESC, c.Name LIMIT 10",
+        "SELECT Name, count(*) AS codes FROM country GROUP BY Name HAVING count(*) > 1"
+      ]
+    }
+  ]
+}

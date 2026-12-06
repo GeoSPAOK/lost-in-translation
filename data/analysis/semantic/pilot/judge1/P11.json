@@ -1,0 +1,27 @@
+{
+  "qid": "P11",
+  "readings": [
+    "The semester with the most registrations, counting every row of Student_Enrolment, so a student enrolled twice in one semester counts twice.",
+    "The semester with the most different students registered, counting each student once per semester."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "P11-1",
+      "verdict": "correct",
+      "reason": "Semester 2 (summer 2010) has 4 enrolment rows, more than any other semester, and 3 different students, which ties for the most with semester 13. It is a true answer under both readings.",
+      "evidence": [
+        "SELECT s.semester_id, s.semester_name, COUNT(e.student_enrolment_id) AS enrolments, COUNT(DISTINCT e.student_id) AS students FROM Semesters s LEFT JOIN Student_Enrolment e ON s.semester_id = e.semester_id GROUP BY s.semester_id ORDER BY enrolments DESC, students DESC"
+      ]
+    },
+    {
+      "id": "P11-2",
+      "verdict": "correct",
+      "reason": "Semester 13 (fall 2018) has 3 different students (1, 4, 14), the same as semester 2, where student 7 is enrolled twice (students 5, 7, 9). Under the reading that counts different students the two semesters tie for the most, and one of the tied rows is acceptable. It is not the top by enrolment rows (3 against 4), so it is right under the second reading only.",
+      "evidence": [
+        "SELECT s.semester_id, s.semester_name, COUNT(e.student_enrolment_id) AS enrolments, COUNT(DISTINCT e.student_id) AS students FROM Semesters s LEFT JOIN Student_Enrolment e ON s.semester_id = e.semester_id GROUP BY s.semester_id ORDER BY enrolments DESC, students DESC",
+        "SELECT student_enrolment_id, degree_program_id, semester_id, student_id, other_details FROM Student_Enrolment ORDER BY semester_id, student_id"
+      ]
+    }
+  ]
+}

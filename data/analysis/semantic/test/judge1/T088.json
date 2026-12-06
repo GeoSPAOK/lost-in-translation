@@ -1,0 +1,19 @@
+{
+  "qid": "T088",
+  "readings": [
+    "List the names of the dogs whose treatments cost not more than 1000 in total, which includes the dogs that had no treatment at all."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T088-1",
+      "verdict": "correct",
+      "reason": "Three of the 15 dogs have a treatment total above 1000: Evangeline (1366), Troy (1343) and Lyric (1135). The other 12 dogs have totals from 147 to 945 or no treatment, and the full result of the candidate is exactly these 12 names. Every treatment has a cost and belongs to a dog in the table.",
+      "evidence": [
+        "SELECT d.dog_id, d.name, count(t.treatment_id) AS treatments, coalesce(sum(t.cost_of_treatment), 0) AS total_cost FROM Dogs d LEFT JOIN Treatments t ON t.dog_id = d.dog_id GROUP BY d.dog_id, d.name ORDER BY total_cost DESC, d.dog_id",
+        "SELECT name FROM Dogs WHERE dog_id NOT IN (SELECT dog_id FROM Treatments GROUP BY dog_id HAVING SUM(cost_of_treatment) > 1000)",
+        "SELECT count(*) AS treatments, count(cost_of_treatment) AS with_cost, max(cost_of_treatment) AS highest_single_cost, (SELECT count(*) FROM Treatments WHERE dog_id NOT IN (SELECT dog_id FROM Dogs)) AS treatments_without_dog FROM Treatments"
+      ]
+    }
+  ]
+}

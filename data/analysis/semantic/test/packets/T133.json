@@ -1,0 +1,17 @@
+{
+  "qid": "T133",
+  "db_id": "network_1",
+  "question": "Which grade has the most high schoolers?",
+  "schema": "CREATE TABLE Highschooler(\nID int primary key,\nname text,\ngrade int)\n\nCREATE TABLE Friend(\nstudent_id int,\nfriend_id int,\nprimary key (student_id,friend_id),\nforeign key(student_id) references Highschooler(ID),\nforeign key (friend_id) references Highschooler(ID)\n)\n\nCREATE TABLE Likes(\nstudent_id int,\nliked_id int,\nprimary key (student_id, liked_id),\nforeign key (liked_id) references Highschooler(ID),\nforeign key (student_id) references Highschooler(ID)\n)",
+  "candidates": [
+    {
+      "id": "T133-1",
+      "statements": [
+        "SELECT grade FROM Highschooler GROUP BY grade ORDER BY COUNT(*) DESC LIMIT 1",
+        "SELECT grade FROM Highschooler GROUP BY grade ORDER BY count(*) DESC LIMIT 1"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\ngrade\n12"
+    }
+  ]
+}

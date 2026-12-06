@@ -1,0 +1,28 @@
+{
+  "qid": "P14",
+  "readings": [
+    "The Other_Details value of every paragraph whose text is Korea, however the text is stored.",
+    "The whole record (id, document, text and other details) of every paragraph whose text is Korea."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "P14-1",
+      "verdict": "incorrect",
+      "reason": "Two paragraphs (ids 7 and 510442723) have the text Korea, stored as 'Korea' with 5 characters and no trailing space. The result is empty only because it compares with 'Korea ' exactly as the question writes it, so it misses both rows.",
+      "evidence": [
+        "SELECT Paragraph_ID, Document_ID, '[' || Paragraph_Text || ']' AS Paragraph_Text, length(Paragraph_Text) AS len, Other_Details, Other_Details IS NULL AS details_is_null FROM Paragraphs WHERE Paragraph_Text LIKE '%korea%'",
+        "SELECT count(*) AS paragraphs, count(Other_Details) AS with_other_details, sum(Paragraph_Text = 'Korea ') AS exact_with_space, sum(Paragraph_Text = 'Korea') AS exact_no_space FROM Paragraphs"
+      ]
+    },
+    {
+      "id": "P14-2",
+      "verdict": "correct",
+      "reason": "Exactly two paragraphs have the text Korea, and Other_Details is NULL for both, so two NULL rows are the true answer under the reading that paragraph details means the Other_Details column. No other paragraph text contains Korea. Under the whole record reading the id, document and text would be missing.",
+      "evidence": [
+        "SELECT Paragraph_ID, Document_ID, '[' || Paragraph_Text || ']' AS Paragraph_Text, length(Paragraph_Text) AS len, Other_Details, Other_Details IS NULL AS details_is_null FROM Paragraphs WHERE Paragraph_Text LIKE '%korea%'",
+        "SELECT Paragraph_ID, Document_ID, '[' || Paragraph_Text || ']' AS Paragraph_Text, length(Paragraph_Text) AS len, Other_Details FROM Paragraphs ORDER BY Paragraph_Text, Paragraph_ID"
+      ]
+    }
+  ]
+}

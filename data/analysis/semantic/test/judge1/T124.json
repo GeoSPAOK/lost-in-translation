@@ -1,0 +1,27 @@
+{
+  "qid": "T124",
+  "readings": ["For every dog that has an owner, list the first name and last name of the owner and the size of the dog, where the size may be given as its code or as its description."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T124-1",
+      "verdict": "correct",
+      "reason": "The 15 dogs all have an owner and a size, and the result holds one row for each of them with the owner's first name, last name and the size code of the dog. The size code (SML, MED, LGE) names the size as well as its description does. The 3 owners without a dog have no size to list.",
+      "evidence": [
+        "SELECT o.owner_id, o.first_name, o.last_name, d.dog_id, d.size_code, s.size_description FROM Owners o LEFT JOIN Dogs d ON d.owner_id = o.owner_id LEFT JOIN Sizes s ON s.size_code = d.size_code ORDER BY d.dog_id",
+        "SELECT (SELECT count(*) FROM Owners) AS owners, (SELECT count(*) FROM Dogs) AS dogs, (SELECT count(DISTINCT owner_id) FROM Dogs) AS owners_with_dogs, (SELECT count(*) FROM Dogs WHERE owner_id NOT IN (SELECT owner_id FROM Owners)) AS dogs_without_owner, (SELECT count(*) FROM Dogs WHERE size_code NOT IN (SELECT size_code FROM Sizes)) AS dogs_without_size",
+        "SELECT T1.first_name , T1.last_name , T2.size_code FROM Owners AS T1 JOIN Dogs AS T2 ON T1.owner_id = T2.owner_id"
+      ]
+    },
+    {
+      "id": "T124-2",
+      "verdict": "correct",
+      "reason": "The 15 dogs all have an owner and a size code that exists in Sizes, and the result holds one row for each of them with the owner's first name, last name and the size description (Small, Medium, Large) of the dog. The 3 owners without a dog have no size to list.",
+      "evidence": [
+        "SELECT o.owner_id, o.first_name, o.last_name, d.dog_id, d.size_code, s.size_description FROM Owners o LEFT JOIN Dogs d ON d.owner_id = o.owner_id LEFT JOIN Sizes s ON s.size_code = d.size_code ORDER BY d.dog_id",
+        "SELECT size_code, size_description FROM Sizes",
+        "SELECT o.first_name, o.last_name, s.size_description FROM Owners o JOIN Dogs d ON d.owner_id = o.owner_id JOIN Sizes s ON s.size_code = d.size_code"
+      ]
+    }
+  ]
+}

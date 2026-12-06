@@ -1,0 +1,16 @@
+{
+  "qid": "P05",
+  "readings": ["For each pet type in the Pets table, the highest weight of a pet of that type, shown with the type."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P05-1",
+      "verdict": "correct",
+      "reason": "The Pets table holds one cat of weight 12.0 and two dogs of weights 13.4 and 9.3, with no NULL weight and no other spelling of the types. The maximum is therefore 12.0 for cat and 13.4 for dog, and the result shows both the weight and the type.",
+      "evidence": [
+        "SELECT PetID, '[' || PetType || ']' AS PetType, pet_age, weight, typeof(weight) AS weight_type FROM Pets ORDER BY PetType, weight DESC",
+        "SELECT max(weight) AS max_weight, trim(lower(PetType)) AS pet_type, count(*) AS n_pets, count(weight) AS n_with_weight FROM Pets GROUP BY trim(lower(PetType))"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "qid": "T133",
+  "readings": [
+    "Return the grade that the largest number of high schoolers are in, where one of several tied grades or all of them is acceptable."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T133-1",
+      "verdict": "correct",
+      "reason": "The 16 high schoolers are spread evenly: grades 9, 10, 11 and 12 hold 4 each, with no NULL grade and no repeated ID. All four grades tie for the most, and grade 12 is one of the tied grades, which the tie rule accepts.",
+      "evidence": [
+        "SELECT grade, COUNT(*) AS n, COUNT(DISTINCT ID) AS ids FROM Highschooler GROUP BY grade ORDER BY n DESC, grade",
+        "SELECT COUNT(*) AS n, SUM(grade IS NULL) AS null_grades, COUNT(DISTINCT ID) AS ids FROM Highschooler"
+      ]
+    }
+  ]
+}

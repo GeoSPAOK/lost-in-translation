@@ -1,0 +1,28 @@
+{
+  "qid": "T035",
+  "readings": [
+    "Return the kind of program (degree summary name) with the largest number of enrolment records.",
+    "Return the kind of program (degree summary name) in which the largest number of different students are enrolled.",
+    "Return the kind of the single degree program that has the most students enrolled."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T035-1",
+      "verdict": "correct",
+      "reason": "Counting different students, Bachelor and Master tie with 5 students each, so Master is one of the tied top kinds and is acceptable under that reading. It is not the top kind when enrolment records are counted (Bachelor 8, Master 7), which is why the question is marked ambiguous.",
+      "evidence": [
+        "SELECT d.degree_summary_name, count(*) AS enrolments, count(DISTINCT e.student_id) AS students FROM Student_Enrolment e JOIN Degree_Programs d ON d.degree_program_id = e.degree_program_id GROUP BY d.degree_summary_name ORDER BY enrolments DESC"
+      ]
+    },
+    {
+      "id": "T035-2",
+      "verdict": "correct",
+      "reason": "Bachelor has the most enrolment records (8 against 7 for Master), ties for the most different students (5 each), and the single program with the most students, program 9 with 3, is also a Bachelor program. Bachelor is a true answer under every reading.",
+      "evidence": [
+        "SELECT d.degree_summary_name, count(*) AS enrolments, count(DISTINCT e.student_id) AS students FROM Student_Enrolment e JOIN Degree_Programs d ON d.degree_program_id = e.degree_program_id GROUP BY d.degree_summary_name ORDER BY enrolments DESC",
+        "SELECT e.degree_program_id, d.degree_summary_name, count(*) AS enrolments, count(DISTINCT e.student_id) AS students FROM Student_Enrolment e JOIN Degree_Programs d ON d.degree_program_id = e.degree_program_id GROUP BY e.degree_program_id, d.degree_summary_name ORDER BY enrolments DESC, students DESC"
+      ]
+    }
+  ]
+}

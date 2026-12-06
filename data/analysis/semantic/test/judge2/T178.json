@@ -1,0 +1,19 @@
+{
+  "qid": "T178",
+  "readings": [
+    "Return the year in which the largest number of matches was played."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T178-1",
+      "verdict": "correct",
+      "reason": "The matches table holds 158 matches in 2016, 108 in 2017 and 12 in 2013, with no tie at the top and no NULL year. The year column agrees with the year of tourney_date in every row, and no match row is repeated, so 2016 is the answer.",
+      "evidence": [
+        "SELECT year, count(*) AS n FROM matches GROUP BY year ORDER BY n DESC",
+        "SELECT year, substr(tourney_date, 1, 4) AS date_year, typeof(year) AS year_type, count(*) AS n FROM matches GROUP BY year, date_year, year_type ORDER BY n DESC",
+        "SELECT count(*) AS rows_, count(DISTINCT tourney_id || '-' || match_num) AS distinct_matches, sum(year IS NULL) AS null_years FROM matches"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "qid": "T022",
+  "readings": ["List each district that holds at least one shop with fewer than 3000 products and at least one shop with more than 10000 products."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T022-1",
+      "verdict": "correct",
+      "reason": "The 9 shops lie in 9 different districts, so no district has more than one shop and none can hold both a shop below 3000 and a shop above 10000 products. Number_products holds no NULL and is an integer in every row. The empty result is the true answer.",
+      "evidence": [
+        "SELECT lower(trim(District)) AS district, sum(Number_products < 3000) AS shops_below_3000, sum(Number_products > 10000) AS shops_above_10000 FROM shop GROUP BY lower(trim(District)) HAVING sum(Number_products < 3000) > 0 OR sum(Number_products > 10000) > 0",
+        "SELECT count(*) AS districts_with_more_than_one_shop FROM (SELECT lower(trim(District)) AS d FROM shop GROUP BY lower(trim(District)) HAVING count(*) > 1)",
+        "SELECT count(*) AS shops, sum(Number_products < 3000) AS below_3000, sum(Number_products > 10000) AS above_10000, sum(Number_products IS NULL) AS nulls FROM shop"
+      ]
+    }
+  ]
+}

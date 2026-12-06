@@ -1,0 +1,22 @@
+{
+  "qid": "T102",
+  "readings": [
+    "The average grade of the students who are listed in Friend as student_id, that is the students the table says have a friend.",
+    "The average grade of the students who take part in any friendship, as student_id or as friend_id, because a friendship is mutual and the table stores each pair in one direction only."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T102-1",
+      "verdict": "correct",
+      "reason": "14 different students appear as student_id in Friend and their grades sum to 146, so the average is 146 / 14 = 10.428571, the value shown. Each student is counted once. The other reading adds John (grade 12) and Brittany (grade 10), who appear only as friend_id, and gives 10.5, but the first reading follows the table as it is defined and is reasonable.",
+      "evidence": [
+        "SELECT AVG(grade) FROM Highschooler WHERE ID IN (SELECT student_id FROM Friend)",
+        "SELECT count(*) AS students_with_friend_as_student_id, sum(grade) AS grade_sum FROM Highschooler WHERE ID IN (SELECT student_id FROM Friend)",
+        "SELECT ID, name, grade FROM Highschooler WHERE ID NOT IN (SELECT student_id FROM Friend) AND ID IN (SELECT friend_id FROM Friend)",
+        "SELECT count(*) FROM Friend f WHERE NOT EXISTS (SELECT 1 FROM Friend g WHERE g.student_id = f.friend_id AND g.friend_id = f.student_id)",
+        "SELECT AVG(grade) FROM Highschooler WHERE ID IN (SELECT student_id FROM Friend) OR ID IN (SELECT friend_id FROM Friend)"
+      ]
+    }
+  ]
+}

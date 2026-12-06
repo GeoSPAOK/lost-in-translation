@@ -1,0 +1,18 @@
+{
+  "qid": "T172",
+  "readings": [
+    "List the distinct pairs of first name and age of the students who own at least one pet."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T172-1",
+      "verdict": "correct",
+      "reason": "Has_Pet holds 3 rows for 2 students, with no orphan and no NULL student id: Linda (18) with one pet and Tracy (19) with two. The candidate returns exactly these two pairs, each once.",
+      "evidence": [
+        "SELECT S.StuID, S.Fname, S.LName, S.Age, H.PetID, P.PetType FROM Has_Pet H LEFT JOIN Student S ON S.StuID = H.StuID LEFT JOIN Pets P ON P.PetID = H.PetID",
+        "SELECT count(*) AS has_pet_rows, count(DISTINCT StuID) AS students_with_pets, sum(StuID NOT IN (SELECT StuID FROM Student)) AS orphan_rows, sum(StuID IS NULL) AS null_students FROM Has_Pet"
+      ]
+    }
+  ]
+}

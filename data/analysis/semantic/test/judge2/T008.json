@@ -1,0 +1,16 @@
+{
+  "qid": "T008",
+  "readings": ["For each student_id that appears in the Likes table, count the likes (rows of Likes) recorded under that student id."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T008-1",
+      "verdict": "correct",
+      "reason": "Likes holds 10 rows with 10 different student_id values, so every student id that has likes has exactly 1. The candidate returns these 10 ids, each with the count 1, and both asked items (the student id and its number of likes) are there.",
+      "evidence": [
+        "SELECT student_id, liked_id FROM Likes ORDER BY student_id, liked_id",
+        "SELECT (SELECT count(*) FROM Likes) AS likes_rows, (SELECT count(DISTINCT student_id) FROM Likes) AS students_who_like, (SELECT count(DISTINCT liked_id) FROM Likes) AS students_who_are_liked, (SELECT count(*) FROM Highschooler) AS highschoolers, (SELECT count(*) FROM Highschooler WHERE ID NOT IN (SELECT student_id FROM Likes)) AS highschoolers_with_no_like_given"
+      ]
+    }
+  ]
+}

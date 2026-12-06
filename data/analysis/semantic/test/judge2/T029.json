@@ -1,0 +1,17 @@
+{
+  "qid": "T029",
+  "readings": ["Count the battles in which no ship with tonnage 225 was lost, including battles that lost no ship at all."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T029-1",
+      "verdict": "correct",
+      "reason": "There are 8 battles and only one ship has tonnage 225: HMS Atalanta, stored as '225' without spaces and lost in battle 8. No ship has a NULL battle. So 8 - 1 = 7 battles lost no ship with tonnage 225, as the candidate says.",
+      "evidence": [
+        "SELECT b.id, b.name, count(s.id) AS ships_lost, sum(trim(s.tonnage) = '225') AS ships_225 FROM battle b LEFT JOIN ship s ON s.lost_in_battle = b.id GROUP BY b.id ORDER BY b.id",
+        "SELECT count(*) AS battles, sum(NOT EXISTS (SELECT 1 FROM ship s WHERE s.lost_in_battle = b.id AND trim(s.tonnage) = '225')) AS battles_without_225_loss FROM battle b",
+        "SELECT id, lost_in_battle, name, '[' || tonnage || ']' AS tonnage FROM ship WHERE tonnage LIKE '%225%' OR lost_in_battle IS NULL"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "qid": "T138",
+  "readings": [
+    "Return every different combination of state and creation time found among all votes."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T138-1",
+      "verdict": "correct",
+      "reason": "The VOTES table has 4 votes with 4 different creation times and no NULL, so there are exactly 4 different pairs of state and creation time, and the result lists all four. The state of vote 5 is stored as NJ followed by a line feed, and the result shows it as the database stores it.",
+      "evidence": [
+        "SELECT vote_id, state, hex(state) AS hex_state, created FROM VOTES ORDER BY vote_id",
+        "SELECT COUNT(*) AS votes, COUNT(DISTINCT state) AS states, COUNT(DISTINCT created) AS create_times, (SELECT COUNT(*) FROM (SELECT DISTINCT state, created FROM VOTES)) AS distinct_pairs, SUM(state IS NULL) AS null_states, SUM(created IS NULL) AS null_created FROM VOTES"
+      ]
+    }
+  ]
+}

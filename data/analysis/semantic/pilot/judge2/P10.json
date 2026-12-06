@@ -1,0 +1,29 @@
+{
+  "qid": "P10",
+  "readings": [
+    "The airlines that have at least one flight whose source airport is APG and at least one flight whose source airport is CVO."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P10-1",
+      "verdict": "correct",
+      "reason": "The airport codes are stored in flights with a leading space (' APG' with 11 flights, ' CVO' with 18). Seven airlines have flights from both: United, US Airways, Delta, Southwest, Northwest, AirTran and Allegiant (uid 1, 2, 3, 4, 6, 10, 11), and the result lists exactly these seven.",
+      "evidence": [
+        "SELECT '[' || SourceAirport || ']' AS src, length(SourceAirport) AS len, count(*) AS n FROM flights WHERE trim(SourceAirport) IN ('APG','CVO') GROUP BY SourceAirport",
+        "SELECT a.uid, a.Airline FROM airlines a WHERE EXISTS (SELECT 1 FROM flights f WHERE f.Airline = a.uid AND trim(f.SourceAirport) = 'APG') AND EXISTS (SELECT 1 FROM flights f WHERE f.Airline = a.uid AND trim(f.SourceAirport) = 'CVO') ORDER BY a.uid",
+        "SELECT a.uid, a.Airline, sum(trim(f.SourceAirport) = 'APG') AS from_apg, sum(trim(f.SourceAirport) = 'CVO') AS from_cvo, sum(trim(f.DestAirport) = 'APG') AS to_apg, sum(trim(f.DestAirport) = 'CVO') AS to_cvo FROM airlines a LEFT JOIN flights f ON f.Airline = a.uid GROUP BY a.uid ORDER BY a.uid"
+      ]
+    },
+    {
+      "id": "P10-2",
+      "verdict": "incorrect",
+      "reason": "The result is empty only because it compares SourceAirport with 'APG' and 'CVO' exactly, while all 1200 flights store the code with a leading space, so no row matches. The database does hold seven airlines with flights from both airports, so an empty result is not a true answer.",
+      "evidence": [
+        "SELECT count(*) AS flights, sum(SourceAirport = 'APG') AS exact_apg, sum(SourceAirport = 'CVO') AS exact_cvo, sum(trim(SourceAirport) = 'APG') AS trim_apg, sum(trim(SourceAirport) = 'CVO') AS trim_cvo, sum(SourceAirport <> trim(SourceAirport)) AS src_with_space, count(DISTINCT Airline) AS airlines_in_flights FROM flights",
+        "SELECT a.uid, a.Airline FROM airlines a WHERE EXISTS (SELECT 1 FROM flights f WHERE f.Airline = a.uid AND trim(f.SourceAirport) = 'APG') AND EXISTS (SELECT 1 FROM flights f WHERE f.Airline = a.uid AND trim(f.SourceAirport) = 'CVO') ORDER BY a.uid",
+        "SELECT a.Airline FROM airlines a JOIN flights f ON a.uid = f.Airline WHERE f.SourceAirport = 'APG' INTERSECT SELECT a.Airline FROM airlines a JOIN flights f ON a.uid = f.Airline WHERE f.SourceAirport = 'CVO'"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "qid": "T065",
+  "readings": ["Count the players stored in the players table."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T065-1",
+      "verdict": "correct",
+      "reason": "The players table holds 20662 rows with 20662 different player ids and no NULL id, and no player is stored twice under two ids, so 20662 is the number of players.",
+      "evidence": [
+        "SELECT count(*), count(DISTINCT player_id), sum(player_id IS NULL) FROM players",
+        "SELECT count(*) FROM (SELECT first_name, last_name, birth_date, country_code, hand FROM players GROUP BY first_name, last_name, birth_date, country_code, hand HAVING count(*) > 1)"
+      ]
+    }
+  ]
+}

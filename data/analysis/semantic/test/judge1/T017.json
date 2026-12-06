@@ -1,0 +1,18 @@
+{
+  "qid": "T017",
+  "readings": [
+    "Give the region and the population of the country Angola."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T017-1",
+      "verdict": "correct",
+      "reason": "The table country holds exactly one row for Angola (code AGO), stored as 'Angola' without extra spaces, with Region Central Africa and Population 12878000. No city or district is named Angola, so nothing else can be meant. The candidate returns both asked items, 12878000 and Central Africa.",
+      "evidence": [
+        "SELECT Code, '[' || Name || ']' AS name, Continent, '[' || Region || ']' AS region, Population FROM country WHERE lower(Name) LIKE '%angola%' OR lower(LocalName) LIKE '%angola%'",
+        "SELECT ID, Name, CountryCode, District, Population FROM city WHERE lower(Name) LIKE '%angola%' OR lower(District) LIKE '%angola%'"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "qid": "T168",
+  "db_id": "museum_visit",
+  "question": "What are the opening year and staff number of the museum named Plaza Museum?",
+  "schema": "CREATE TABLE \"museum\" (\n\"Museum_ID\" int,\n\"Name\" text,\n\"Num_of_Staff\" int,\n\"Open_Year\" text,\nPRIMARY KEY (\"Museum_ID\")\n)\n\nCREATE TABLE \"visitor\" (\n\"ID\" int,\n\"Name\" text,\n\"Level_of_membership\" int,\n\"Age\" int,\nPRIMARY KEY (\"ID\")\n)\n\nCREATE TABLE \"visit\" (\n\"Museum_ID\" int,\n\"visitor_ID\" text,\n\"Num_of_Ticket\" int,\n\"Total_spent\" real,\nPRIMARY KEY (\"Museum_ID\",\"visitor_ID\"),\nFOREIGN KEY (\"Museum_ID\") REFERENCES `museum`(\"Museum_ID\"),\nFOREIGN KEY (\"visitor_ID\") REFERENCES `visitor`(\"ID\")\n)",
+  "candidates": [
+    {
+      "id": "T168-1",
+      "statements": [
+        "SELECT Num_of_Staff , Open_Year FROM museum WHERE name = 'Plaza Museum'",
+        "SELECT Open_Year, Num_of_Staff FROM museum WHERE Name = 'Plaza Museum'"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\nNum_of_Staff | Open_Year\n62 | 2000"
+    }
+  ]
+}

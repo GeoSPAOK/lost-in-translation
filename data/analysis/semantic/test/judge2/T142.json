@@ -1,0 +1,18 @@
+{
+  "qid": "T142",
+  "readings": [
+    "Give the document name and the template id of every document whose description contains the letter w."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T142-1",
+      "verdict": "correct",
+      "reason": "All 15 documents have a description, each a single letter, and exactly two of them hold a w (in either letter case): Data base with template 11 and How to read a book with template 4. The candidate returns these two rows with both asked items.",
+      "evidence": [
+        "SELECT Document_ID, Template_ID, Document_Name, Document_Description FROM Documents WHERE instr(Document_Description, 'w') > 0 OR instr(Document_Description, 'W') > 0",
+        "SELECT Document_Description, count(*) AS n FROM Documents GROUP BY Document_Description"
+      ]
+    }
+  ]
+}

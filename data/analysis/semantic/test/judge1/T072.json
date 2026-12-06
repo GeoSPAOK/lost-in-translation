@@ -1,0 +1,28 @@
+{
+  "qid": "T072",
+  "readings": ["List the flight numbers of all flights whose source airport lies in the city Aberdeen, however the database stores that city name and the airport codes."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T072-1",
+      "verdict": "incorrect",
+      "reason": "The database does hold flights from Aberdeen: the city is stored as 'Aberdeen ' with a trailing space for the airports APG and ABR, and flights stores the codes with a leading space (' APG', ' ABR'), 21 flights in all. The empty result comes only from comparing the text exactly, since no flight code matches an airport code without trimming, so the question is not answered.",
+      "evidence": [
+        "SELECT '[' || City || ']' AS city, '[' || AirportCode || ']' AS code, length(City) AS city_len, length(AirportCode) AS code_len FROM airports WHERE City LIKE '%Aberdeen%'",
+        "SELECT '[' || SourceAirport || ']' AS src, length(SourceAirport) AS len, count(*) AS n FROM flights WHERE TRIM(SourceAirport) IN ('APG', 'ABR') GROUP BY SourceAirport",
+        "SELECT count(*) AS exact_matches FROM flights f JOIN airports a ON f.SourceAirport = a.AirportCode",
+        "SELECT count(*) FROM flights f JOIN airports a ON f.SourceAirport = a.AirportCode WHERE a.City = 'Aberdeen '"
+      ]
+    },
+    {
+      "id": "T072-2",
+      "verdict": "correct",
+      "reason": "Aberdeen has two airports, APG and ABR, and 21 flights leave from them (11 from APG, 10 from ABR) once the stored spaces are trimmed. The candidate returns exactly these 21 flight numbers, none missing and none extra.",
+      "evidence": [
+        "SELECT f.FlightNo, f.Airline, '[' || f.SourceAirport || ']' AS src FROM flights f JOIN airports a ON TRIM(f.SourceAirport) = TRIM(a.AirportCode) WHERE TRIM(a.City) = 'Aberdeen'",
+        "SELECT count(*) AS flights_from_aberdeen FROM flights WHERE TRIM(SourceAirport) IN ('APG', 'ABR')",
+        "SELECT '[' || City || ']' AS city, '[' || AirportCode || ']' AS code FROM airports WHERE City LIKE '%Aberdeen%'"
+      ]
+    }
+  ]
+}

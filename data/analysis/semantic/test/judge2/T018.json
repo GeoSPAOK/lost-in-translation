@@ -1,0 +1,36 @@
+{
+  "qid": "T018",
+  "readings": [
+    "Show the name of the course that has the most rows in Student_Enrolment_Courses, that is the most enrolments."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T018-1",
+      "verdict": "correct",
+      "reason": "Five courses tie for the most enrolments with 2 each: math, la, ml, rs and pl, and no course has more. math is one of the tied courses, and one of the tied rows is an acceptable answer.",
+      "evidence": [
+        "SELECT c.course_id, c.course_name, count(*) AS enrolments, count(DISTINCT se.student_id) AS students FROM Courses c JOIN Student_Enrolment_Courses sec ON c.course_id = sec.course_id LEFT JOIN Student_Enrolment se ON se.student_enrolment_id = sec.student_enrolment_id GROUP BY c.course_id HAVING count(*) = (SELECT max(n) FROM (SELECT count(*) AS n FROM Student_Enrolment_Courses GROUP BY course_id)) ORDER BY c.course_id",
+        "SELECT c.course_id, c.course_name, count(sec.student_course_id) AS enrolments, count(DISTINCT sec.student_enrolment_id) AS distinct_enrolments FROM Courses c LEFT JOIN Student_Enrolment_Courses sec ON c.course_id = sec.course_id GROUP BY c.course_id ORDER BY enrolments DESC, c.course_id"
+      ]
+    },
+    {
+      "id": "T018-2",
+      "verdict": "correct",
+      "reason": "Five courses tie for the most enrolments with 2 each: math, la, ml, rs and pl, and no course has more. pl is one of the tied courses, and one of the tied rows is an acceptable answer.",
+      "evidence": [
+        "SELECT c.course_id, c.course_name, count(*) AS enrolments, count(DISTINCT se.student_id) AS students FROM Courses c JOIN Student_Enrolment_Courses sec ON c.course_id = sec.course_id LEFT JOIN Student_Enrolment se ON se.student_enrolment_id = sec.student_enrolment_id GROUP BY c.course_id HAVING count(*) = (SELECT max(n) FROM (SELECT count(*) AS n FROM Student_Enrolment_Courses GROUP BY course_id)) ORDER BY c.course_id",
+        "SELECT c.course_id, c.course_name, count(sec.student_course_id) AS enrolments, count(DISTINCT sec.student_enrolment_id) AS distinct_enrolments FROM Courses c LEFT JOIN Student_Enrolment_Courses sec ON c.course_id = sec.course_id GROUP BY c.course_id ORDER BY enrolments DESC, c.course_id"
+      ]
+    },
+    {
+      "id": "T018-3",
+      "verdict": "correct",
+      "reason": "Five courses tie for the most enrolments with 2 each: math, la, ml, rs and pl, and no course has more. rs is one of the tied courses, and one of the tied rows is an acceptable answer. No course name is used by two courses, so grouping by name does not merge courses.",
+      "evidence": [
+        "SELECT c.course_id, c.course_name, count(*) AS enrolments, count(DISTINCT se.student_id) AS students FROM Courses c JOIN Student_Enrolment_Courses sec ON c.course_id = sec.course_id LEFT JOIN Student_Enrolment se ON se.student_enrolment_id = sec.student_enrolment_id GROUP BY c.course_id HAVING count(*) = (SELECT max(n) FROM (SELECT count(*) AS n FROM Student_Enrolment_Courses GROUP BY course_id)) ORDER BY c.course_id",
+        "SELECT course_name, count(*) AS courses_with_name FROM Courses GROUP BY course_name HAVING count(*) > 1"
+      ]
+    }
+  ]
+}

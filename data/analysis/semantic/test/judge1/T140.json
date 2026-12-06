@@ -1,0 +1,20 @@
+{
+  "qid": "T140",
+  "readings": ["List the country codes that more than 50 players of the players table belong to."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T140-1",
+      "verdict": "correct",
+      "reason": "Counting the 20662 players per country code gives 65 codes with more than 50 players, the same 65 as in the result, which starts with ALG, ARG, AUS. The smallest listed code has 56 players and the largest code left out has 48, so no code sits at the limit of 50. Every player has a three-letter code and a distinct player id, and merging codes by letter case or spaces still gives 65.",
+      "evidence": [
+        "SELECT count(*) AS countries_over_50 FROM (SELECT country_code FROM players GROUP BY country_code HAVING count(*) > 50)",
+        "SELECT min(n) AS smallest_listed, max(n) AS largest_listed, count(*) AS listed FROM (SELECT country_code, count(*) AS n FROM players GROUP BY country_code HAVING count(*) > 50)",
+        "SELECT max(n) AS largest_not_listed, count(*) AS not_listed FROM (SELECT country_code, count(*) AS n FROM players GROUP BY country_code HAVING count(*) <= 50)",
+        "SELECT count(*) AS countries_over_50_normalised FROM (SELECT upper(trim(country_code)) AS c FROM players GROUP BY c HAVING count(*) > 50)",
+        "SELECT count(*) AS players, count(DISTINCT player_id) AS ids, count(country_code) AS with_code, count(DISTINCT country_code) AS codes FROM players",
+        "SELECT country_code, count(*) AS n FROM players GROUP BY country_code HAVING count(*) > 50 ORDER BY country_code LIMIT 30"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "qid": "T003",
+  "db_id": "poker_player",
+  "question": "Return the names of poker players sorted by their earnings descending.",
+  "schema": "CREATE TABLE \"poker_player\" (\n\"Poker_Player_ID\" int,\n\"People_ID\" int,\n\"Final_Table_Made\" real,\n\"Best_Finish\" real,\n\"Money_Rank\" real,\n\"Earnings\" real,\nPRIMARY KEY (\"Poker_Player_ID\"),\nFOREIGN KEY (\"People_ID\") REFERENCES `people`(\"People_ID\")\n)\n\nCREATE TABLE \"people\" (\n\"People_ID\" int,\n\"Nationality\" text,\n\"Name\" text,\n\"Birth_Date\" text,\n\"Height\" real,\nPRIMARY KEY (\"People_ID\")\n)",
+  "candidates": [
+    {
+      "id": "T003-1",
+      "statements": [
+        "SELECT p.Name FROM poker_player pp JOIN people p ON pp.People_ID = p.People_ID ORDER BY pp.Earnings DESC",
+        "SELECT T1.Name FROM people AS T1 JOIN poker_player AS T2 ON T1.People_ID = T2.People_ID ORDER BY T2.Earnings DESC"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 5\nName\nMaksim Botin\nAleksey Ostapenko\nTeodor Salparov\nSemen Poltavskiy\nYevgeni Sivozhelez"
+    }
+  ]
+}

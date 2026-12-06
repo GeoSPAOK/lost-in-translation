@@ -1,0 +1,25 @@
+{
+  "qid": "T046",
+  "readings": ["Give one number: how many countries have Spanish as the language with the highest percentage of speakers among the languages of that country."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T046-1",
+      "verdict": "correct",
+      "reason": "Spanish is listed for 28 countries, and in 21 of them its percentage is the highest of the country, with no other language tied at the top. In the other 7 (Belize, U.S. Virgin Islands, United States, Aruba, Canada, Sweden, France) another language has a higher percentage. The candidate returns 21.",
+      "evidence": [
+        "SELECT cl.CountryCode, c.Name, cl.IsOfficial, cl.Percentage, (SELECT max(Percentage) FROM countrylanguage x WHERE x.CountryCode = cl.CountryCode) AS top_pct, (SELECT count(*) FROM countrylanguage x WHERE x.CountryCode = cl.CountryCode AND x.Percentage = (SELECT max(Percentage) FROM countrylanguage y WHERE y.CountryCode = cl.CountryCode)) AS languages_at_top FROM countrylanguage cl LEFT JOIN country c ON c.Code = cl.CountryCode WHERE cl.Language = 'Spanish' ORDER BY cl.Percentage DESC",
+        "SELECT count(*) AS spanish_rows, sum(Percentage = (SELECT max(Percentage) FROM countrylanguage x WHERE x.CountryCode = cl.CountryCode)) AS spanish_is_top, sum(Percentage > 50) AS spanish_over_half, sum(IsOfficial = 'T') AS spanish_official, sum(CountryCode NOT IN (SELECT Code FROM country)) AS codes_not_in_country FROM countrylanguage cl WHERE Language = 'Spanish'"
+      ]
+    },
+    {
+      "id": "T046-2",
+      "verdict": "incorrect",
+      "reason": "The question asks for one count of countries, but the candidate returns 28 rows, one per country where Spanish is spoken at all, each holding the number 1 and the Spanish percentage. It never gives the number of countries, and its 28 rows include 7 countries where another language has a higher percentage than Spanish, so it does not select the predominant language either.",
+      "evidence": [
+        "SELECT count(*) , max(Percentage) FROM countrylanguage WHERE LANGUAGE = \"Spanish\" GROUP BY CountryCode",
+        "SELECT count(*) AS spanish_rows, sum(Percentage = (SELECT max(Percentage) FROM countrylanguage x WHERE x.CountryCode = cl.CountryCode)) AS spanish_is_top, sum(Percentage > 50) AS spanish_over_half, sum(IsOfficial = 'T') AS spanish_official, sum(CountryCode NOT IN (SELECT Code FROM country)) AS codes_not_in_country FROM countrylanguage cl WHERE Language = 'Spanish'"
+      ]
+    }
+  ]
+}

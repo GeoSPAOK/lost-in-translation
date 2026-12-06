@@ -1,0 +1,18 @@
+{
+  "qid": "T012",
+  "db_id": "tvshow",
+  "question": "List top 3 highest Rating  TV series. List the TV series's Episode and Rating.",
+  "schema": "CREATE TABLE \"TV_Channel\" (\n\"id\" text,\n\"series_name\" text,\n\"Country\" text,\n\"Language\" text,\n\"Content\" text,\n\"Pixel_aspect_ratio_PAR\" text,\n\"Hight_definition_TV\" text,\n\"Pay_per_view_PPV\" text,\n\"Package_Option\" text,\nPRIMARY KEY (\"id\")\n)\n\nCREATE TABLE \"TV_series\" (\n\"id\" real,\n\"Episode\" text,\n\"Air_Date\" text,\n\"Rating\" text,\n\"Share\" real,\n\"18_49_Rating_Share\" text,\n\"Viewers_m\" text,\n\"Weekly_Rank\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`Channel`) REFERENCES `TV_Channel`(`id`)\n)\n\nCREATE TABLE \"Cartoon\" (\n\"id\" real,\n\"Title\" text,\n\"Directed_by\" text,\n\"Written_by\" text,\n\"Original_air_date\" text,\n\"Production_code\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`Channel`) REFERENCES `TV_Channel`(`id`)\n)",
+  "candidates": [
+    {
+      "id": "T012-1",
+      "statements": [
+        "SELECT Episode, Rating FROM TV_series ORDER BY CAST(Rating AS REAL) DESC LIMIT 3",
+        "SELECT Episode, Rating FROM TV_series ORDER BY Rating DESC LIMIT 3",
+        "SELECT Episode , Rating FROM TV_series ORDER BY Rating DESC LIMIT 3"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 3\nEpisode | Rating\nA Love of a Lifetime | 5.8\nFriendly Skies | 5.3\nGame Three | 4.4"
+    }
+  ]
+}

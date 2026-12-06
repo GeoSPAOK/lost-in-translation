@@ -1,0 +1,20 @@
+{
+  "qid": "T109",
+  "readings": [
+    "List the names of the employees who have no row in the evaluation table, that is who were never awarded."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T109-1",
+      "verdict": "correct",
+      "reason": "The evaluation table holds 6 awards for the employees 1, 2, 4, 7 and 10, each with a year and a bonus. The other five of the 10 employees, ids 3, 5, 6, 8 and 9, are Mark Regan, Tim Payne, Andrew Sheridan, Phil Vickery and Steve Borthwick, exactly the rows shown. The ids are stored as text in evaluation and as integers in employee, and a comparison after a cast gives the same five names.",
+      "evidence": [
+        "SELECT e.Employee_ID, e.Name, count(v.Employee_ID) AS awards FROM employee e LEFT JOIN evaluation v ON CAST(v.Employee_ID AS INTEGER) = e.Employee_ID GROUP BY e.Employee_ID, e.Name ORDER BY e.Employee_ID",
+        "SELECT '[' || Employee_ID || ']' AS employee, typeof(Employee_ID), Year_awarded, Bonus FROM evaluation ORDER BY Employee_ID",
+        "SELECT Name FROM employee WHERE Employee_ID NOT IN (SELECT CAST(Employee_ID AS INTEGER) FROM evaluation)",
+        "SELECT Name FROM employee WHERE Employee_ID NOT IN (SELECT Employee_ID FROM evaluation)"
+      ]
+    }
+  ]
+}

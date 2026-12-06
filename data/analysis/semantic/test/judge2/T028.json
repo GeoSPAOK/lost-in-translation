@@ -1,0 +1,16 @@
+{
+  "qid": "T028",
+  "readings": ["Name the language that is listed for the highest number of countries in countrylanguage."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T028-1",
+      "verdict": "correct",
+      "reason": "English is listed for 60 different countries, far ahead of Arabic with 33 and Spanish with 28, so there is no tie. English also leads when only official languages (44) or only rows with a percentage above zero (34) are counted. The candidate returns English.",
+      "evidence": [
+        "SELECT Language, count(*) AS n_rows, count(DISTINCT CountryCode) AS countries, sum(IsOfficial = 'T') AS official_in, sum(Percentage > 0) AS with_speakers FROM countrylanguage GROUP BY Language ORDER BY countries DESC LIMIT 8",
+        "SELECT lower(trim(Language)) AS language, count(DISTINCT CountryCode) AS countries FROM countrylanguage GROUP BY lower(trim(Language)) ORDER BY countries DESC LIMIT 5"
+      ]
+    }
+  ]
+}

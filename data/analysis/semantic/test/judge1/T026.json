@@ -1,0 +1,17 @@
+{
+  "qid": "T026",
+  "readings": ["For each TV channel whose language is not English, give its pixel aspect ratio and its country."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T026-1",
+      "verdict": "correct",
+      "reason": "Of the 15 channels 3 are stored as 'English' and 12 as 'Italian', with no NULL language and no other spelling of English. The candidate returns the pixel aspect ratio and country of exactly these 12 channels, all in Italy: six with 4:3, three with 16:9 and three with 4:3 / 16:9.",
+      "evidence": [
+        "SELECT count(*) AS channels, sum(Language IS NULL) AS null_language, sum(lower(trim(Language)) = 'english') AS english, sum(lower(trim(Language)) <> 'english') AS not_english, sum(Language <> 'English') AS matched_by_candidate FROM TV_Channel",
+        "SELECT id, series_name, Country, Language, Pixel_aspect_ratio_PAR FROM TV_Channel ORDER BY Language, id",
+        "SELECT Pixel_aspect_ratio_PAR, Country, count(*) AS channels FROM TV_Channel WHERE lower(trim(Language)) <> 'english' OR Language IS NULL GROUP BY Pixel_aspect_ratio_PAR, Country"
+      ]
+    }
+  ]
+}

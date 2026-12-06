@@ -1,0 +1,20 @@
+{
+  "qid": "T074",
+  "readings": [
+    "List each nationality that at least two rows of the people table share.",
+    "List each nationality that at least two people who are poker players share."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T074-1",
+      "verdict": "correct",
+      "reason": "The people table holds 7 people: 6 from Russia and 1 from Bulgaria, with no NULL and no spelling variants of a nationality. Russia is the only nationality with two or more people, and it stays the only one when only poker players are counted (4 against 1).",
+      "evidence": [
+        "SELECT '[' || Nationality || ']' AS nationality, count(*) AS people FROM people GROUP BY Nationality ORDER BY people DESC",
+        "SELECT count(*), count(Nationality), count(DISTINCT People_ID) FROM people",
+        "SELECT p.Nationality, count(*) AS players FROM poker_player pp JOIN people p ON p.People_ID = pp.People_ID GROUP BY p.Nationality ORDER BY players DESC"
+      ]
+    }
+  ]
+}

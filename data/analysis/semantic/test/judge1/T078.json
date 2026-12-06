@@ -1,0 +1,38 @@
+{
+  "qid": "T078",
+  "readings": [
+    "Give the last name of the owner of the dog with the lowest value in the age column.",
+    "Give the last name of the owner of the dog with the latest date of birth."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T078-1",
+      "verdict": "incorrect",
+      "reason": "Feil, Fisher and Rippin own the three dogs of age 9, the highest age in Dogs, so these are the oldest dogs by the age column, not the youngest. They are not the youngest by date of birth either: their dogs were born in 2013, 2015 and 2012, while the latest birth is 2018-03-17.",
+      "evidence": [
+        "SELECT d.dog_id, d.age, d.date_of_birth, o.last_name FROM Dogs d JOIN Owners o ON o.owner_id = d.owner_id WHERE d.age = (SELECT max(age) FROM Dogs)",
+        "SELECT CAST(age AS INTEGER) AS age, count(*) AS dogs FROM Dogs GROUP BY CAST(age AS INTEGER) ORDER BY age",
+        "SELECT d.dog_id, d.age, d.date_of_birth, o.last_name FROM Dogs d JOIN Owners o ON o.owner_id = d.owner_id ORDER BY d.date_of_birth DESC LIMIT 3"
+      ]
+    },
+    {
+      "id": "T078-2",
+      "verdict": "correct",
+      "reason": "By the age column the youngest dog is dog 15 with age 1, the only dog of that age, and its owner has the last name Nicolas. That is the candidate's result under the reading that takes the stored age.",
+      "evidence": [
+        "SELECT d.dog_id, d.age, d.date_of_birth, o.last_name FROM Dogs d JOIN Owners o ON o.owner_id = d.owner_id ORDER BY CAST(d.age AS INTEGER) ASC, d.dog_id LIMIT 3",
+        "SELECT CAST(age AS INTEGER) AS age, count(*) AS dogs FROM Dogs GROUP BY CAST(age AS INTEGER) ORDER BY age"
+      ]
+    },
+    {
+      "id": "T078-3",
+      "verdict": "correct",
+      "reason": "By date of birth the youngest dog is dog 5, born 2018-03-17, with no tie, and its owner has the last name Mertz. The age column disagrees with the birth dates in this database (dog 5 has age 4), so this reading gives another answer than the age reading, and both are reasonable.",
+      "evidence": [
+        "SELECT d.dog_id, d.age, d.date_of_birth, o.last_name FROM Dogs d JOIN Owners o ON o.owner_id = d.owner_id ORDER BY d.date_of_birth DESC LIMIT 3",
+        "SELECT count(*) AS dogs, sum(age IS NULL) AS null_age, sum(date_of_birth IS NULL) AS null_dob FROM Dogs"
+      ]
+    }
+  ]
+}

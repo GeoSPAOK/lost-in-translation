@@ -1,0 +1,30 @@
+{
+  "qid": "P20",
+  "readings": [
+    "The airports that appear in no flight at all, neither as source nor as destination.",
+    "The airports that lack departing flights or lack arriving flights, that is miss at least one of the two."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P20-1",
+      "verdict": "correct",
+      "reason": "The flights table stores every airport code with a leading space (' APG', 4 characters), while airports stores 'APG'. Once the space is ignored, all 100 airports have departing flights and all 100 have arriving flights, so no airport is without flights and the empty result is true under both readings.",
+      "evidence": [
+        "SELECT count(*) AS airports, sum(TRIM(AirportCode) IN (SELECT TRIM(SourceAirport) FROM flights)) AS with_departures, sum(TRIM(AirportCode) IN (SELECT TRIM(DestAirport) FROM flights)) AS with_arrivals, sum(TRIM(AirportCode) NOT IN (SELECT TRIM(SourceAirport) FROM flights) AND TRIM(AirportCode) NOT IN (SELECT TRIM(DestAirport) FROM flights)) AS with_neither, sum(AirportCode IN (SELECT SourceAirport FROM flights) OR AirportCode IN (SELECT DestAirport FROM flights)) AS matched_without_trim FROM airports",
+        "SELECT a.AirportCode, a.AirportName, (SELECT count(*) FROM flights f WHERE TRIM(f.SourceAirport) = a.AirportCode) AS departures, (SELECT count(*) FROM flights f WHERE TRIM(f.DestAirport) = a.AirportCode) AS arrivals FROM airports a ORDER BY departures + arrivals, a.AirportCode LIMIT 10"
+      ]
+    },
+    {
+      "id": "P20-2",
+      "verdict": "incorrect",
+      "reason": "The result lists all 100 airports, but every one of them has flights: the airport with the fewest, AID, has 3 departures and 3 arrivals. The 100 rows arise only because all 1200 flights store the code with a leading space (' APG'), so an exact comparison with airports.AirportCode ('APG') matches nothing. The 100 trimmed codes in flights are exactly the 100 airport codes.",
+      "evidence": [
+        "SELECT (SELECT count(*) FROM airports) AS airports, (SELECT count(*) FROM airports WHERE AirportCode <> TRIM(AirportCode)) AS airport_codes_with_space, (SELECT count(*) FROM flights) AS flights, (SELECT count(*) FROM flights WHERE SourceAirport <> TRIM(SourceAirport)) AS source_with_space, (SELECT count(*) FROM flights WHERE DestAirport <> TRIM(DestAirport)) AS dest_with_space, (SELECT count(*) FROM flights WHERE SourceAirport IS NULL OR DestAirport IS NULL) AS null_airports",
+        "SELECT Airline, FlightNo, '[' || SourceAirport || ']' AS SourceAirport, length(SourceAirport) AS src_len, '[' || DestAirport || ']' AS DestAirport, length(DestAirport) AS dest_len FROM flights ORDER BY Airline, FlightNo LIMIT 8",
+        "SELECT a.AirportCode, a.AirportName, (SELECT count(*) FROM flights f WHERE TRIM(f.SourceAirport) = a.AirportCode) AS departures, (SELECT count(*) FROM flights f WHERE TRIM(f.DestAirport) = a.AirportCode) AS arrivals FROM airports a ORDER BY departures + arrivals, a.AirportCode LIMIT 10",
+        "SELECT count(DISTINCT TRIM(SourceAirport)) AS distinct_sources, count(DISTINCT TRIM(DestAirport)) AS distinct_dests, (SELECT count(*) FROM (SELECT TRIM(SourceAirport) AS c FROM flights UNION SELECT TRIM(DestAirport) FROM flights)) AS distinct_codes_in_flights, (SELECT count(*) FROM (SELECT TRIM(SourceAirport) AS c FROM flights UNION SELECT TRIM(DestAirport) FROM flights) WHERE c NOT IN (SELECT AirportCode FROM airports)) AS flight_codes_unknown_to_airports FROM flights"
+      ]
+    }
+  ]
+}

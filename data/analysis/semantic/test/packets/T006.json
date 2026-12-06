@@ -1,0 +1,27 @@
+{
+  "qid": "T006",
+  "db_id": "car_1",
+  "question": "Find the model of the car whose weight is below the average weight.",
+  "schema": "CREATE TABLE \"continents\" (\n\"ContId\" INTEGER PRIMARY KEY,\n\"Continent\" TEXT\n)\n\nCREATE TABLE \"countries\" (\n\"CountryId\" INTEGER PRIMARY KEY,\n\"CountryName\" TEXT,\n\"Continent\" INTEGER,\nFOREIGN KEY (Continent) REFERENCES continents(ContId)\n)\n\nCREATE TABLE \"car_makers\" (\n\"Id\" INTEGER PRIMARY KEY,\n\"Maker\" TEXT,\n\"FullName\" TEXT,\n\"Country\" TEXT,\nFOREIGN KEY (Country) REFERENCES countries(CountryId)\n)\n\nCREATE TABLE \"model_list\" (\n\"ModelId\" INTEGER PRIMARY KEY,\n\"Maker\" INTEGER,\n\"Model\" TEXT UNIQUE,\nFOREIGN KEY (Maker) REFERENCES car_makers (Id)\n)\n\nCREATE TABLE \"car_names\" (\n\"MakeId\" INTEGER PRIMARY KEY,\n\"Model\" TEXT,\n\"Make\" TEXT,\nFOREIGN KEY (Model) REFERENCES model_list (Model)\n)\n\nCREATE TABLE \"cars_data\" (\n\"Id\" INTEGER PRIMARY KEY,\n\"MPG\" TEXT,\n\"Cylinders\" INTEGER,\n\"Edispl\" REAL,\n\"Horsepower\" TEXT,\n\"Weight\" INTEGER,\n\"Accelerate\" REAL,\n\"Year\" INTEGER,\nFOREIGN KEY (Id) REFERENCES car_names (MakeId)\n)",
+  "candidates": [
+    {
+      "id": "T006-1",
+      "statements": [
+        "SELECT DISTINCT T1.Model FROM car_names AS T1 JOIN cars_data AS T2 ON T1.MakeId = T2.Id WHERE T2.Weight < (SELECT AVG(Weight) FROM cars_data)",
+        "SELECT DISTINCT cn.Model FROM cars_data cd JOIN car_names cn ON cd.Id = cn.MakeId WHERE cd.Weight < (SELECT AVG(Weight) FROM cars_data)"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 28 (first 10 shown)\nModel\ntoyota\nplymouth\namc\nford\ndatsun\nvolkswagen\npeugeot\naudi\nsaab\nbmw"
+    },
+    {
+      "id": "T006-2",
+      "statements": [
+        "SELECT T1.model FROM CAR_NAMES AS T1 JOIN CARS_DATA AS T2 ON T1.MakeId = T2.Id WHERE T2.Weight < (SELECT avg(Weight) FROM CARS_DATA)",
+        "SELECT T1.Model FROM car_names AS T1 JOIN cars_data AS T2 ON T1.MakeId = T2.Id WHERE T2.Weight < (SELECT AVG(Weight) FROM cars_data)",
+        "SELECT T1.Model FROM car_names T1 JOIN cars_data T2 ON T1.MakeId = T2.Id WHERE T2.Weight < (SELECT AVG(Weight) FROM cars_data)"
+      ],
+      "more_statements": 1,
+      "result": "Rows: 230 (first 10 shown)\nModel\ntoyota\nplymouth\namc\nford\ndatsun\nvolkswagen\npeugeot\naudi\nsaab\nbmw"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "qid": "T171",
+  "db_id": "world_1",
+  "question": "Which countries have either English or Dutch as an official language?",
+  "schema": "CREATE TABLE `city` (\n`ID` integer NOT NULL PRIMARY KEY AUTOINCREMENT\n,  `Name` char(35) NOT NULL DEFAULT ''\n,  `CountryCode` char(3) NOT NULL DEFAULT ''\n,  `District` char(20) NOT NULL DEFAULT ''\n,  `Population` integer NOT NULL DEFAULT '0'\n,  CONSTRAINT `city_ibfk_1` FOREIGN KEY (`CountryCode`) REFERENCES `country` (`Code`)\n)\n\nCREATE TABLE `country` (\n`Code` char(3) NOT NULL DEFAULT ''\n,  `Name` char(52) NOT NULL DEFAULT ''\n,  `Continent` text  NOT NULL DEFAULT 'Asia'\n,  `Region` char(26) NOT NULL DEFAULT ''\n,  `SurfaceArea` float(10,2) NOT NULL DEFAULT '0.00'\n,  `IndepYear` integer DEFAULT NULL\n,  `Population` integer NOT NULL DEFAULT '0'\n,  `LifeExpectancy` float(3,1) DEFAULT NULL\n,  `GNP` float(10,2) DEFAULT NULL\n,  `GNPOld` float(10,2) DEFAULT NULL\n,  `LocalName` char(45) NOT NULL DEFAULT ''\n,  `GovernmentForm` char(45) NOT NULL DEFAULT ''\n,  `HeadOfState` char(60) DEFAULT NULL\n,  `Capital` integer DEFAULT NULL\n,  `Code2` char(2) NOT NULL DEFAULT ''\n,  PRIMARY KEY (`Code`)\n)\n\nCREATE TABLE `countrylanguage` (\n`CountryCode` char(3) NOT NULL DEFAULT ''\n,  `Language` char(30) NOT NULL DEFAULT ''\n,  `IsOfficial` text  NOT NULL DEFAULT 'F'\n,  `Percentage` float(4,1) NOT NULL DEFAULT '0.0'\n,  PRIMARY KEY (`CountryCode`,`Language`)\n,  CONSTRAINT `countryLanguage_ibfk_1` FOREIGN KEY (`CountryCode`) REFERENCES `country` (`Code`)\n)",
+  "candidates": [
+    {
+      "id": "T171-1",
+      "statements": [
+        "SELECT DISTINCT c.Name FROM country c JOIN countrylanguage l ON l.CountryCode = c.Code WHERE l.IsOfficial = 'T' AND l.Language IN ('English','Dutch')",
+        "SELECT DISTINCT c.Name FROM country c JOIN countrylanguage l ON l.CountryCode=c.Code WHERE l.IsOfficial='T' AND l.Language IN ('English','Dutch')"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 48 (first 10 shown)\nName\nAruba\nAnguilla\nNetherlands Antilles\nAmerican Samoa\nAntigua and Barbuda\nAustralia\nBelgium\nBelize\nBermuda\nBarbados"
+    },
+    {
+      "id": "T171-2",
+      "statements": [
+        "SELECT * FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T2.Language = \"English\" AND IsOfficial = \"T\" UNION SELECT * FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T2.Language = \"Dutch\" AND IsOfficial = \"T\""
+      ],
+      "more_statements": 0,
+      "result": "Rows: 48 (first 10 shown)\nCode | Name | Continent | Region | SurfaceArea | IndepYear | Population | LifeExpectancy | GNP | GNPOld | LocalName | GovernmentForm | HeadOfState | Capital | Code2 | CountryCode | Language | IsOfficial | Percentage\nABW | Aruba | North America | Caribbean | 193.0 | NULL | 103000 | 78.4 | 828.0 | 793.0 | Aruba | Nonmetropolitan Territory of The Netherlands | Beatrix | 129 | AW | ABW | Dutch | T | 5.3\nAIA | Anguilla | North America | Caribbean | 96.0 | NULL | 8000 | 76.1 | 63.2 | NULL | Anguilla | Dependent Territory of the UK | Elisabeth II | 62 | AI | AIA | English | T | 0.0\nANT | Netherlands Antilles | North America | Caribbean | 800.0 | NULL | 217000 | 74.7 | 1941.0 | NULL | Nederlandse Antillen | Nonmetropolitan Territory of The Netherlands | Beatrix | 33 | AN | ANT | Dutch | T | 0.0\nASM | American Samoa | Oceania | Polynesia | 199.0 | NULL | 68000 | 75.1 | 334.0 | NULL | Amerika Samoa | US Territory | George W. Bush | 54 | AS | ASM | English | T | 3.1\nATG | Antigua and Barbuda | North America | Caribbean | 442.0 | 1981 | 68000 | 70.5 | 612.0 | 584.0 | Antigua and Barbuda | Constitutional Monarchy | Elisabeth II | 63 | AG | ATG | English | T | 0.0\nAUS | Australia | Oceania | Australia and New Zealand | 7741220.0 | 1901 | 18886000 | 79.8 | 351182.0 | 392911.0 | Australia | Constitutional Monarchy, Federation | Elisabeth II | 135 | AU | AUS | English | T | 81.2\nBEL | Belgium | Europe | Western Europe | 30518.0 | 1830 | 10239000 | 77.8 | 249704.0 | 243948.0 | België/Belgique | Constitutional Monarchy, Federation | Albert II | 179 | BE | BEL | Dutch | T | 59.2\nBLZ | Belize | North America | Central America | 22696.0 | 1981 | 241000 | 70.9 | 630.0 | 616.0 | Belize | Constitutional Monarchy | Elisabeth II | 185 | BZ | BLZ | English | T | 50.8\nBMU | Bermuda | North America | North America | 53.0 | NULL | 65000 | 76.9 | 2328.0 | 2190.0 | Bermuda | Dependent Territory of the UK | Elisabeth II | 191 | BM | BMU | English | T | 100.0\nBRB | Barbados | North America | Caribbean | 430.0 | 1966 | 270000 | 73.0 | 2223.0 | 2186.0 | Barbados | Constitutional Monarchy | Elisabeth II | 174 | BB | BRB | English | T | 0.0"
+    }
+  ]
+}

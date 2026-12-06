@@ -1,0 +1,18 @@
+{
+  "qid": "T167",
+  "db_id": "flight_2",
+  "question": "Return the name of the airport with code 'AKO'.",
+  "schema": "CREATE TABLE 'airlines' (\nuid INTEGER PRIMARY KEY,\nAirline TEXT,\nAbbreviation TEXT,\nCountry TEXT\n)\n\nCREATE TABLE 'airports' (\nCity TEXT,\nAirportCode TEXT PRIMARY KEY,\nAirportName TEXT,\nCountry TEXT,\nCountryAbbrev TEXT\n)\n\nCREATE TABLE 'flights' (\nAirline INTEGER,\nFlightNo INTEGER,\nSourceAirport TEXT,\nDestAirport TEXT,\nPRIMARY KEY(Airline, FlightNo),\nFOREIGN KEY (SourceAirport) REFERENCES airports(AirportCode),\nFOREIGN KEY (DestAirport) REFERENCES airports(AirportCode)\n)",
+  "candidates": [
+    {
+      "id": "T167-1",
+      "statements": [
+        "SELECT AirportName FROM airports WHERE AirportCode = 'AKO'",
+        "SELECT AirportName FROM AIRPORTS WHERE AirportCode = \"AKO\"",
+        "SELECT AirportName FROM airports WHERE TRIM(AirportCode) = 'AKO'"
+      ],
+      "more_statements": 1,
+      "result": "Rows: 1\nAirportName\nColorado Plains Regional Airport "
+    }
+  ]
+}

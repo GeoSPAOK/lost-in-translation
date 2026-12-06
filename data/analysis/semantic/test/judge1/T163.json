@@ -1,0 +1,16 @@
+{
+  "qid": "T163",
+  "readings": ["Give the name of the breed that the largest number of dogs in the Dogs table belong to."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T163-1",
+      "verdict": "correct",
+      "reason": "Of the 15 dogs, 7 have breed code BUL (Bulldog), 4 are Eskimo and 4 are Husky, so Bulldog is the single most common breed with no tie at the top. Every dog has a breed code that exists in Breeds, so no dog is lost in the join.",
+      "evidence": [
+        "SELECT d.breed_code, b.breed_name, count(*) AS dogs FROM Dogs d LEFT JOIN Breeds b ON b.breed_code = d.breed_code GROUP BY d.breed_code, b.breed_name ORDER BY dogs DESC",
+        "SELECT count(*) AS dogs, count(DISTINCT dog_id) AS distinct_dogs, sum(breed_code IS NULL) AS null_breed, sum(breed_code NOT IN (SELECT breed_code FROM Breeds)) AS unknown_breed FROM Dogs"
+      ]
+    }
+  ]
+}

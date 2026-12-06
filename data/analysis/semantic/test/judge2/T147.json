@@ -1,0 +1,20 @@
+{
+  "qid": "T147",
+  "readings": [
+    "List each different model (the Model name) that has at least one car with a weight below 3500 and whose maker is not the Ford Motor Company."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T147-1",
+      "verdict": "correct",
+      "reason": "Run in full, the candidate returns 26 different models, and my own count per model gives the same 26: every model with at least one car under 3500 whose maker is not Ford Motor Company. The models left out are capri, ford and mercury (built by Ford Motor Company) and cadillac, hi and mercedes (no car under 3500). The one car stored as ' volkswagen' with a leading space belongs to volkswagen, which is already in the list, and no car weighs exactly 3500.",
+      "evidence": [
+        "SELECT m.Model, k.FullName, count(*) AS cars, sum(d.Weight < 3500) AS cars_lighter_than_3500 FROM model_list m JOIN car_names n ON trim(n.Model) = m.Model JOIN cars_data d ON d.Id = n.MakeId LEFT JOIN car_makers k ON k.Id = m.Maker GROUP BY m.Model HAVING sum(d.Weight < 3500) > 0 AND (k.FullName IS NULL OR k.FullName <> 'Ford Motor Company') ORDER BY m.Model",
+        "SELECT m.Model, k.FullName, count(*) AS cars, sum(d.Weight < 3500) AS cars_lighter_than_3500 FROM model_list m JOIN car_names n ON trim(n.Model) = m.Model JOIN cars_data d ON d.Id = n.MakeId LEFT JOIN car_makers k ON k.Id = m.Maker GROUP BY m.Model HAVING sum(d.Weight < 3500) = 0 OR k.FullName = 'Ford Motor Company' ORDER BY m.Model",
+        "SELECT DISTINCT T1.Model FROM model_list T1 JOIN car_names T2 ON T1.Model = T2.Model JOIN cars_data T3 ON T2.MakeId = T3.Id JOIN car_makers T4 ON T1.Maker = T4.Id WHERE T3.Weight < 3500 AND T4.FullName != 'Ford Motor Company' ORDER BY 1",
+        "SELECT n.MakeId, '[' || n.Model || ']' AS model_in_brackets, n.Make, d.Weight FROM car_names n JOIN cars_data d ON d.Id = n.MakeId WHERE n.Model NOT IN (SELECT Model FROM model_list)"
+      ]
+    }
+  ]
+}

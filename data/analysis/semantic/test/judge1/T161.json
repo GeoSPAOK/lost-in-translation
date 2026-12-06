@@ -1,0 +1,17 @@
+{
+  "qid": "T161",
+  "readings": ["For every director named in Cartoon.Directed_by, give the number of cartoons in the Cartoon table that the person directed."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T161-1",
+      "verdict": "correct",
+      "reason": "The Cartoon table holds 12 cartoons with 12 different titles and ids, no NULL director, and exactly three director values with no spelling or spacing variants. Each of Ben Jones, Brandon Vietti and Michael Chang directed 4 cartoons, which is what the candidate returns with the director next to each count.",
+      "evidence": [
+        "SELECT Directed_by, count(*) FROM Cartoon GROUP BY Directed_by",
+        "SELECT count(*) AS total, count(Directed_by) AS non_null, count(DISTINCT Directed_by) AS distinct_dirs, count(DISTINCT lower(trim(Directed_by))) AS distinct_norm, count(DISTINCT Title) AS distinct_titles, count(DISTINCT id) AS distinct_ids FROM Cartoon",
+        "SELECT id, Title, Directed_by, '[' || Directed_by || ']' AS bracketed, length(Directed_by) FROM Cartoon ORDER BY id"
+      ]
+    }
+  ]
+}

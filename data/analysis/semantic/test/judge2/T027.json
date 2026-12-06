@@ -1,0 +1,21 @@
+{
+  "qid": "T027",
+  "readings": [
+    "Give the first name, country code and birth date of the winner of the match with the highest winner rank points of all matches.",
+    "Give the first name, country code and birth date of the winner whose winner rank points, added up over all matches won, are the highest."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T027-1",
+      "verdict": "correct",
+      "reason": "The highest winner_rank_points of the 278 matches is 12040 and only winner 200033, Serena Williams, holds it. She also has the highest total (137050) and the highest average over all her wins, so both readings name the same player. The players table stores her as Serena, USA, 19810926, which is what the candidate returns.",
+      "evidence": [
+        "SELECT winner_id, winner_name, count(*) AS wins, max(winner_rank_points) AS max_points, sum(winner_rank_points) AS total_points, avg(winner_rank_points) AS avg_points FROM matches GROUP BY winner_id ORDER BY total_points DESC LIMIT 8",
+        "SELECT count(DISTINCT winner_id) AS winners_with_max, max(winner_rank_points) AS max_points FROM matches WHERE winner_rank_points = (SELECT max(winner_rank_points) FROM matches)",
+        "SELECT player_id, first_name, last_name, country_code, birth_date FROM players WHERE player_id = 200033",
+        "SELECT count(*) AS matches, sum(winner_rank_points IS NULL) AS null_points, max(winner_rank_points) AS max_points FROM matches"
+      ]
+    }
+  ]
+}

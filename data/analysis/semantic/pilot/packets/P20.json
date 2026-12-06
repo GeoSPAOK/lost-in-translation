@@ -1,0 +1,27 @@
+{
+  "qid": "P20",
+  "db_id": "flight_2",
+  "question": "Which airports do not have departing or arriving flights?",
+  "schema": "CREATE TABLE 'airlines' (\nuid INTEGER PRIMARY KEY,\nAirline TEXT,\nAbbreviation TEXT,\nCountry TEXT\n)\n\nCREATE TABLE 'airports' (\nCity TEXT,\nAirportCode TEXT PRIMARY KEY,\nAirportName TEXT,\nCountry TEXT,\nCountryAbbrev TEXT\n)\n\nCREATE TABLE 'flights' (\nAirline INTEGER,\nFlightNo INTEGER,\nSourceAirport TEXT,\nDestAirport TEXT,\nPRIMARY KEY(Airline, FlightNo),\nFOREIGN KEY (SourceAirport) REFERENCES airports(AirportCode),\nFOREIGN KEY (DestAirport) REFERENCES airports(AirportCode)\n)",
+  "candidates": [
+    {
+      "id": "P20-1",
+      "statements": [
+        "SELECT AirportName FROM airports a WHERE NOT EXISTS (SELECT 1 FROM flights f WHERE TRIM(f.SourceAirport)=TRIM(a.AirportCode) OR TRIM(f.DestAirport)=TRIM(a.AirportCode))",
+        "SELECT AirportName FROM airports WHERE TRIM(AirportCode) NOT IN (SELECT TRIM(SourceAirport) FROM flights WHERE SourceAirport IS NOT NULL) AND TRIM(AirportCode) NOT IN (SELECT TRIM(DestAirport) FROM flights WHERE DestAirport IS NOT NULL)"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 0"
+    },
+    {
+      "id": "P20-2",
+      "statements": [
+        "SELECT AirportName FROM airports WHERE AirportCode NOT IN (SELECT SourceAirport FROM flights WHERE SourceAirport IS NOT NULL) AND AirportCode NOT IN (SELECT DestAirport FROM flights WHERE DestAirport IS NOT NULL)",
+        "SELECT AirportName FROM Airports WHERE AirportCode NOT IN (SELECT SourceAirport FROM Flights UNION SELECT DestAirport FROM Flights)",
+        "SELECT AirportName FROM airports WHERE AirportCode NOT IN (SELECT SourceAirport FROM flights WHERE SourceAirport IS NOT NULL UNION SELECT DestAirport FROM flights WHERE DestAirport IS NOT NULL)"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 100 (first 10 shown)\nAirportName\nPhillips AAF \nMunicipal \nDyess AFB \nMunicipal \nVirginia Highlands \nAda \nAdak Island Ns \nLenawee County \nMunicipal \nMunicipal "
+    }
+  ]
+}

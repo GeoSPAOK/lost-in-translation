@@ -1,0 +1,19 @@
+{
+  "qid": "T033",
+  "readings": [
+    "Return the first, middle and last name of every student who has at least one enrolment in a degree program whose kind is Bachelor."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T033-1",
+      "verdict": "correct",
+      "reason": "The kind is stored exactly as 'Bachelor' for 7 programs, with no spaces or other letter case. The 8 enrolments in those programs belong to 5 students, ids 4, 5, 6, 7 and 9: Jarvis Aaliyah Carroll, Milton Vaughn Christiansen, Stanford Mona Rogahn, Frida Aisha Huel and Reva Golda Osinski. The result lists exactly these five with all three names, and no two students share a full name, so nothing is lost by removing repeats.",
+      "evidence": [
+        "SELECT s.student_id, s.first_name, s.middle_name, s.last_name, COUNT(*) AS bachelor_enrolments FROM Students s JOIN Student_Enrolment e ON e.student_id = s.student_id JOIN Degree_Programs d ON d.degree_program_id = e.degree_program_id WHERE lower(trim(d.degree_summary_name)) LIKE '%bachelor%' GROUP BY s.student_id ORDER BY s.student_id",
+        "SELECT degree_program_id, department_id, '[' || degree_summary_name || ']' AS name_raw, degree_summary_description FROM Degree_Programs ORDER BY degree_program_id",
+        "SELECT count(*) AS students, count(DISTINCT first_name || '|' || middle_name || '|' || last_name) AS different_full_names FROM Students"
+      ]
+    }
+  ]
+}

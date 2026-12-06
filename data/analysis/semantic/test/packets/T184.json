@@ -1,0 +1,16 @@
+{
+  "qid": "T184",
+  "db_id": "singer",
+  "question": "What are the citizenships that are shared by singers with a birth year before 1945 and after 1955?",
+  "schema": "CREATE TABLE \"singer\" (\n\"Singer_ID\" int,\n\"Name\" text,\n\"Birth_Year\" real,\n\"Net_Worth_Millions\" real,\n\"Citizenship\" text,\nPRIMARY KEY (\"Singer_ID\")\n)\n\nCREATE TABLE \"song\" (\n\"Song_ID\" int,\n\"Title\" text,\n\"Singer_ID\" int,\n\"Sales\" real,\n\"Highest_Position\" real,\nPRIMARY KEY (\"Song_ID\"),\nFOREIGN KEY (\"Singer_ID\") REFERENCES `singer`(\"Singer_ID\")\n)",
+  "candidates": [
+    {
+      "id": "T184-1",
+      "statements": [
+        "SELECT Citizenship FROM singer WHERE Birth_Year < 1945 INTERSECT SELECT Citizenship FROM singer WHERE Birth_Year > 1955"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\nCitizenship\nUnited States"
+    }
+  ]
+}

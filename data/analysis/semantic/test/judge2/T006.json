@@ -1,0 +1,25 @@
+{
+  "qid": "T006",
+  "readings": ["List the model of every car whose weight is below the average weight of all cars; the question does not say whether a model shared by several such cars is listed once or once per car."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T006-1",
+      "verdict": "correct",
+      "reason": "The average weight of the 406 cars is about 2979.41, no weight is NULL, and 230 cars lie below it. Their models are 28 different stored values, which is the candidate's list of 28 rows. The question asks for a list without saying whether repeats are wanted, so a list without repeats is acceptable.",
+      "evidence": [
+        "SELECT (SELECT avg(Weight) FROM cars_data) AS average_weight, (SELECT count(*) FROM cars_data WHERE Weight IS NULL) AS null_weights, (SELECT count(*) FROM cars_data WHERE Weight < (SELECT avg(Weight) FROM cars_data)) AS cars_below_average, (SELECT count(DISTINCT cn.Model) FROM car_names cn JOIN cars_data cd ON cd.Id = cn.MakeId WHERE cd.Weight < (SELECT avg(Weight) FROM cars_data)) AS distinct_models_below_average",
+        "SELECT '[' || cn.Model || ']' AS model_in_brackets, count(*) AS cars_below_average FROM car_names cn JOIN cars_data cd ON cd.Id = cn.MakeId WHERE cd.Weight < (SELECT avg(Weight) FROM cars_data) GROUP BY cn.Model ORDER BY cn.Model"
+      ]
+    },
+    {
+      "id": "T006-2",
+      "verdict": "correct",
+      "reason": "230 cars weigh less than the average of about 2979.41, and every one of them has a row in car_names, so one model per such car gives 230 rows, which is the candidate's result. The question asks for a list without saying whether repeats are wanted, so a list with one row per car is acceptable.",
+      "evidence": [
+        "SELECT (SELECT avg(Weight) FROM cars_data) AS average_weight, (SELECT count(*) FROM cars_data WHERE Weight < (SELECT avg(Weight) FROM cars_data)) AS cars_below_average, (SELECT count(*) FROM car_names cn JOIN cars_data cd ON cd.Id = cn.MakeId WHERE cd.Weight < (SELECT avg(Weight) FROM cars_data)) AS cars_below_average_with_name",
+        "SELECT '[' || cn.Model || ']' AS model_in_brackets, count(*) AS cars_below_average FROM car_names cn JOIN cars_data cd ON cd.Id = cn.MakeId WHERE cd.Weight < (SELECT avg(Weight) FROM cars_data) GROUP BY cn.Model ORDER BY cn.Model"
+      ]
+    }
+  ]
+}

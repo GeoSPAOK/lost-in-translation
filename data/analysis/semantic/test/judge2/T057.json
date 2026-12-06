@@ -1,0 +1,17 @@
+{
+  "qid": "T057",
+  "readings": ["Give the number of rows of the flights table that belong to the airline named 'JetBlue Airways'."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T057-1",
+      "verdict": "correct",
+      "reason": "The airline name is stored cleanly as 'JetBlue Airways' with uid 8, and it is the only airline with JetBlue in its name. The flights table holds 100 flights with airline 8, all with different flight numbers, so the count is 100.",
+      "evidence": [
+        "SELECT uid, '[' || Airline || ']' AS airline, '[' || Abbreviation || ']' AS abbr, '[' || Country || ']' AS country FROM airlines ORDER BY uid",
+        "SELECT f.Airline AS airline_uid, typeof(f.Airline) AS t, count(*) AS flights, count(DISTINCT f.FlightNo) AS flight_nos FROM flights f GROUP BY f.Airline ORDER BY f.Airline",
+        "SELECT count(*) AS jetblue_flights FROM flights WHERE Airline IN (SELECT uid FROM airlines WHERE lower(trim(Airline)) LIKE '%jetblue%')"
+      ]
+    }
+  ]
+}

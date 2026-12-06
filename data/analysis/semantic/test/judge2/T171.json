@@ -1,0 +1,29 @@
+{
+  "qid": "T171",
+  "readings": [
+    "List the countries where English or Dutch (one of them or both) is marked as an official language.",
+    "List the countries where exactly one of English and Dutch is marked as an official language (exclusive or); no country has both as official, so this gives the same 48 countries."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T171-1",
+      "verdict": "correct",
+      "reason": "The database holds 48 official-language rows for English (44) or Dutch (4), for 48 different countries with 48 different names and no orphan codes. The candidate returns exactly these 48 country names, none missing and none extra.",
+      "evidence": [
+        "SELECT Language, IsOfficial, count(*) FROM countrylanguage WHERE lower(trim(Language)) LIKE '%english%' OR lower(trim(Language)) LIKE '%dutch%' GROUP BY Language, IsOfficial",
+        "SELECT count(DISTINCT c.Code) AS countries, count(*) AS joined_rows, count(DISTINCT c.Name) AS names FROM country c JOIN countrylanguage l ON l.CountryCode = c.Code WHERE l.IsOfficial = 'T' AND l.Language IN ('English','Dutch')",
+        "SELECT count(*) AS official_rows, count(DISTINCT CountryCode) AS codes, sum(CountryCode NOT IN (SELECT Code FROM country)) AS orphan_rows FROM countrylanguage WHERE IsOfficial = 'T' AND Language IN ('English','Dutch')"
+      ]
+    },
+    {
+      "id": "T171-2",
+      "verdict": "correct",
+      "reason": "The result has 48 rows for 48 different countries, the same 48 countries that have English or Dutch as an official language, each once because no country has both. It holds the country code and name plus further columns, which do not make it wrong.",
+      "evidence": [
+        "SELECT count(*) AS rows_, count(DISTINCT Code) AS codes FROM (SELECT * FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T2.Language = \"English\" AND IsOfficial = \"T\" UNION SELECT * FROM country AS T1 JOIN countrylanguage AS T2 ON T1.Code = T2.CountryCode WHERE T2.Language = \"Dutch\" AND IsOfficial = \"T\")",
+        "SELECT count(DISTINCT c.Code) AS countries, count(*) AS joined_rows, count(DISTINCT c.Name) AS names FROM country c JOIN countrylanguage l ON l.CountryCode = c.Code WHERE l.IsOfficial = 'T' AND l.Language IN ('English','Dutch')"
+      ]
+    }
+  ]
+}

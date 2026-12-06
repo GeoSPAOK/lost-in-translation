@@ -1,0 +1,17 @@
+{
+  "qid": "T123",
+  "readings": ["List the id, last name and cell phone of every professional who lives in the state of Indiana or who has carried out more than 2 treatments (more than 2 rows in Treatments)."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T123-1",
+      "verdict": "correct",
+      "reason": "Two professionals have the state Indiana, stored exactly as 'Indiana' with no other spelling (ids 1 Braun and 8 Hyatt), and exactly one professional has more than 2 treatments (id 9 Kshlerin with 3). The candidate returns these three with id, last name and cell number, none missing and none extra.",
+      "evidence": [
+        "SELECT p.professional_id, p.last_name, p.cell_number, '[' || p.state || ']' AS state_stored, count(t.treatment_id) AS treatments FROM Professionals p LEFT JOIN Treatments t ON t.professional_id = p.professional_id GROUP BY p.professional_id ORDER BY p.professional_id",
+        "SELECT professional_id, last_name, cell_number, '[' || state || ']' AS state_stored FROM Professionals WHERE lower(trim(state)) LIKE '%indiana%' OR lower(state) LIKE 'in' ORDER BY professional_id",
+        "SELECT professional_id, count(*) AS treatments FROM Treatments GROUP BY professional_id HAVING count(*) > 2"
+      ]
+    }
+  ]
+}

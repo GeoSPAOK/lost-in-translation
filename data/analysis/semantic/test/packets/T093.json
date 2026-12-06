@@ -1,0 +1,18 @@
+{
+  "qid": "T093",
+  "db_id": "network_1",
+  "question": "What are the ids of students who both have friends and are liked?",
+  "schema": "CREATE TABLE Highschooler(\nID int primary key,\nname text,\ngrade int)\n\nCREATE TABLE Friend(\nstudent_id int,\nfriend_id int,\nprimary key (student_id,friend_id),\nforeign key(student_id) references Highschooler(ID),\nforeign key (friend_id) references Highschooler(ID)\n)\n\nCREATE TABLE Likes(\nstudent_id int,\nliked_id int,\nprimary key (student_id, liked_id),\nforeign key (liked_id) references Highschooler(ID),\nforeign key (student_id) references Highschooler(ID)\n)",
+  "candidates": [
+    {
+      "id": "T093-1",
+      "statements": [
+        "SELECT student_id FROM Friend INTERSECT SELECT liked_id FROM Likes",
+        "SELECT DISTINCT student_id FROM Friend WHERE student_id IN (SELECT liked_id FROM Likes)",
+        "SELECT DISTINCT student_id FROM Friend INTERSECT SELECT DISTINCT liked_id FROM Likes"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 8\nstudent_id\n1101\n1247\n1304\n1468\n1501\n1689\n1709\n1934"
+    }
+  ]
+}

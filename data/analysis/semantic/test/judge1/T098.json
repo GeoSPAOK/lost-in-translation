@@ -1,0 +1,18 @@
+{
+  "qid": "T098",
+  "readings": [
+    "The names of the singers who have no row in the song table."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T098-1",
+      "verdict": "correct",
+      "reason": "Of the 8 singers, exactly two have no song: Alice Walton (id 3) and Abigail Johnson (id 8). The other six have one or two songs each, and no song has a NULL or unknown singer. The candidate names exactly these two.",
+      "evidence": [
+        "SELECT s.Singer_ID, s.Name, count(g.Song_ID) AS songs FROM singer s LEFT JOIN song g ON g.Singer_ID=s.Singer_ID GROUP BY s.Singer_ID ORDER BY s.Singer_ID",
+        "SELECT (SELECT count(*) FROM song WHERE Singer_ID IS NULL) AS null_singer, (SELECT count(*) FROM song WHERE Singer_ID NOT IN (SELECT Singer_ID FROM singer)) AS unknown_singer, (SELECT count(*) FROM singer) AS singers, (SELECT count(DISTINCT Name) FROM singer) AS distinct_names"
+      ]
+    }
+  ]
+}

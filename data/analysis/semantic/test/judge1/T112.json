@@ -1,0 +1,22 @@
+{
+  "qid": "T112",
+  "readings": [
+    "List the names of the players who won at least one match in 2013 and at least one match in 2016.",
+    "List the names of the players who have won a match and who took part in matches, as winner or as loser, in both 2013 and 2016."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T112-1",
+      "verdict": "correct",
+      "reason": "Under the first reading exactly five players won a match in 2013 and a match in 2016, and the candidate lists these five names with none missing and none extra. Each name belongs to one player id, so matching on names loses nothing. The second reading would add Agnieszka Radwanska and Jelena Jankovic, who only lost in one of the two years, so the question is ambiguous, but the result is a true answer under the first reading.",
+      "evidence": [
+        "SELECT winner_name FROM matches WHERE year = 2013 INTERSECT SELECT winner_name FROM matches WHERE year = 2016",
+        "SELECT winner_id FROM matches WHERE year = 2013 INTERSECT SELECT winner_id FROM matches WHERE year = 2016",
+        "SELECT winner_name, count(DISTINCT winner_id) AS ids FROM matches GROUP BY winner_name HAVING count(DISTINCT winner_id) > 1",
+        "SELECT name FROM (SELECT winner_name AS name FROM matches WHERE year = 2013 UNION SELECT loser_name FROM matches WHERE year = 2013) INTERSECT SELECT name FROM (SELECT winner_name AS name FROM matches WHERE year = 2016 UNION SELECT loser_name FROM matches WHERE year = 2016) INTERSECT SELECT winner_name FROM matches",
+        "SELECT year, count(*) AS matches, count(DISTINCT winner_name) AS winner_names FROM matches GROUP BY year ORDER BY year"
+      ]
+    }
+  ]
+}

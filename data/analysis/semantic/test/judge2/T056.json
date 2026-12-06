@@ -1,0 +1,36 @@
+{
+  "qid": "T056",
+  "readings": ["Name the city, as given in the City column of the airports, whose airports are the destination of the largest number of flights."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T056-1",
+      "verdict": "correct",
+      "reason": "DestAirport is stored with a leading space (' ASY', 4 characters) and AirportCode without, so the codes only meet after trimming, and then all 1200 flights find their airport. Counted per city, Albany receives 57 arriving flights, clearly ahead of Anchorage with 36, so there is no tie and Albany is the answer.",
+      "evidence": [
+        "SELECT trim(a.City) AS city, count(*) AS arrivals FROM flights f JOIN airports a ON trim(f.DestAirport) = trim(a.AirportCode) GROUP BY trim(a.City) ORDER BY arrivals DESC, city LIMIT 10",
+        "SELECT count(*) AS trimmed_join FROM flights f JOIN airports a ON trim(f.DestAirport) = trim(a.AirportCode)",
+        "SELECT '[' || DestAirport || ']' AS dest, length(DestAirport) AS len FROM flights LIMIT 5"
+      ]
+    },
+    {
+      "id": "T056-2",
+      "verdict": "incorrect",
+      "reason": "The result is empty, but the database holds 1200 flights that all arrive at a known airport. The statement finds nothing only because it compares DestAirport, stored with a leading space, exactly with AirportCode, stored without one: the exact join matches 0 rows and the trimmed join 1200.",
+      "evidence": [
+        "SELECT count(*) AS exact_join FROM flights f JOIN airports a ON f.DestAirport = a.AirportCode",
+        "SELECT count(*) AS trimmed_join FROM flights f JOIN airports a ON trim(f.DestAirport) = trim(a.AirportCode)",
+        "SELECT '[' || City || ']' AS city, '[' || AirportCode || ']' AS code, length(AirportCode) AS len FROM airports LIMIT 5"
+      ]
+    },
+    {
+      "id": "T056-3",
+      "verdict": "correct",
+      "reason": "The result 'Albany ' is the city Albany in its stored form with a trailing space. Grouped by the stored City value, with the airport codes joined after trimming, 'Albany ' has 57 arriving flights and the next city, 'Anchorage ', has 36, so Albany is the single top city.",
+      "evidence": [
+        "SELECT '[' || a.City || ']' AS city_stored, count(*) AS arrivals FROM flights f JOIN airports a ON trim(f.DestAirport) = trim(a.AirportCode) GROUP BY a.City ORDER BY arrivals DESC, a.City LIMIT 5",
+        "SELECT '[' || City || ']' AS city, '[' || AirportCode || ']' AS code, AirportName, Country, CountryAbbrev FROM airports WHERE trim(City) LIKE 'Albany%'"
+      ]
+    }
+  ]
+}

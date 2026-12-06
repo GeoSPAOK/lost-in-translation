@@ -1,0 +1,27 @@
+{
+  "qid": "T185",
+  "readings": [
+    "Return the airline (name or id) whose number of rows in flights is the highest; if several airlines tie for the highest count, any one of them or all of them is acceptable."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T185-1",
+      "verdict": "correct",
+      "reason": "All 12 airlines have exactly 100 flights each, so every airline ties for the maximum. Virgin America (uid 12) is one of the tied airlines, and returning one tied row is acceptable.",
+      "evidence": [
+        "SELECT a.uid, a.Airline, COUNT(f.FlightNo) AS n FROM airlines a LEFT JOIN flights f ON f.Airline = a.uid GROUP BY a.uid ORDER BY n DESC",
+        "SELECT Airline, COUNT(*) c FROM airlines GROUP BY Airline HAVING c>1"
+      ]
+    },
+    {
+      "id": "T185-2",
+      "verdict": "correct",
+      "reason": "All 12 airlines have exactly 100 flights each, so every airline ties for the maximum. United Airlines (uid 1) is one of the tied airlines, and returning one tied row is acceptable.",
+      "evidence": [
+        "SELECT a.uid, a.Airline, COUNT(f.FlightNo) AS n FROM airlines a LEFT JOIN flights f ON f.Airline = a.uid GROUP BY a.uid ORDER BY n DESC",
+        "SELECT Airline, COUNT(*) FROM flights GROUP BY Airline ORDER BY 2 DESC"
+      ]
+    }
+  ]
+}

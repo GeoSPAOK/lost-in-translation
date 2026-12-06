@@ -1,0 +1,19 @@
+{
+  "qid": "T075",
+  "readings": [
+    "For each ranking date, give the sum of the tours column over all ranking rows of that date."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T075-1",
+      "verdict": "correct",
+      "reason": "The rankings table holds 1504 different ranking dates with no NULL date and no NULL tours value, and the result gives one row per date with the sum of tours and the date. The early dates really sum to 0 because their single ranking row stores 0 tours, while later dates sum to thousands.",
+      "evidence": [
+        "SELECT count(*) AS rows_, count(DISTINCT ranking_date) AS dates, sum(ranking_date IS NULL) AS null_dates, sum(tours IS NULL) AS null_tours, min(tours), max(tours), sum(tours) FROM rankings",
+        "SELECT ranking_date, sum(tours) AS total_tours, count(*) AS players, max(tours) AS max_tours FROM rankings GROUP BY ranking_date ORDER BY ranking_date LIMIT 10",
+        "SELECT sum(s = 0) AS zero_dates, sum(s > 0) AS positive_dates, sum(s IS NULL) AS null_sums, min(s), max(s) FROM (SELECT ranking_date, sum(tours) AS s FROM rankings GROUP BY ranking_date)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "qid": "P14",
+  "readings": [
+    "Show the Other_Details column of the paragraphs whose text is Korea, however the text is stored.",
+    "Show everything stored about the paragraphs whose text is Korea, that is the whole row with id, document, text and other details."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "P14-1",
+      "verdict": "incorrect",
+      "reason": "Two paragraphs (ids 7 and 510442723) hold the text Korea, stored with 5 characters and no trailing space. The candidate returns no rows only because it compares with 'Korea ' including the space exactly as the question writes it.",
+      "evidence": [
+        "SELECT sum(Paragraph_Text = 'Korea ') AS equal_with_trailing_space, sum(Paragraph_Text = 'Korea') AS equal_without_space, sum(trim(Paragraph_Text) = 'Korea') AS equal_after_trim FROM Paragraphs",
+        "SELECT Paragraph_ID, Document_ID, '[' || Paragraph_Text || ']' AS text_in_brackets, length(Paragraph_Text) AS len, Other_Details FROM Paragraphs WHERE Paragraph_Text LIKE '%korea%'"
+      ]
+    },
+    {
+      "id": "P14-2",
+      "verdict": "correct",
+      "reason": "Exactly two paragraphs hold the text Korea (ids 7 and 510442723, both in document 2394) and Other_Details is NULL for both, as it is for all 15 paragraphs. The result gives the Other_Details of these two paragraphs, which is a true answer under the first reading. It lacks the id, document and text that the whole-row reading would want.",
+      "evidence": [
+        "SELECT Paragraph_ID, Document_ID, Paragraph_Text, Other_Details FROM Paragraphs WHERE trim(lower(Paragraph_Text)) = 'korea'",
+        "SELECT count(*) AS n, sum(Other_Details IS NULL) AS null_details, count(DISTINCT Other_Details) AS distinct_details FROM Paragraphs"
+      ]
+    }
+  ]
+}

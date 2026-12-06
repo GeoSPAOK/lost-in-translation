@@ -1,0 +1,16 @@
+{
+  "qid": "T041",
+  "readings": ["Return the template type description stored in Ref_Template_Types for the template type code AD."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T041-1",
+      "verdict": "correct",
+      "reason": "Ref_Template_Types holds five codes, and exactly one row has the code AD, stored as two letters without spaces. Its description is Advertisement, which is the single row the candidate returns.",
+      "evidence": [
+        "SELECT Template_Type_Code, '[' || Template_Type_Code || ']' AS bracketed, length(Template_Type_Code) AS len, Template_Type_Description FROM Ref_Template_Types",
+        "SELECT Template_Type_Description FROM Ref_Template_Types WHERE upper(trim(Template_Type_Code)) = 'AD'"
+      ]
+    }
+  ]
+}

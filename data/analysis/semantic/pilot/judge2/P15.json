@@ -1,0 +1,19 @@
+{
+  "qid": "P15",
+  "readings": [
+    "The names of the stadiums that did not host a concert in the year 2014."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P15-1",
+      "verdict": "correct",
+      "reason": "Of the 9 stadiums, three hosted a concert in 2014: Stark's Park (1), Somerset Park (2) and Glebe Park (10). The result holds exactly the other six names, including the stadiums with no concert at all and those with concerts only in 2015. No stadium name repeats, and Year is stored as the text '2014' without spaces.",
+      "evidence": [
+        "SELECT s.Stadium_ID, '[' || s.Name || ']' AS name, s.Location, c.concert_ID, c.concert_Name, '[' || c.Year || ']' AS year, typeof(c.Year) AS year_type, typeof(c.Stadium_ID) AS sid_type FROM stadium s LEFT JOIN concert c ON c.Stadium_ID = s.Stadium_ID ORDER BY s.Stadium_ID, c.Year",
+        "SELECT Name FROM stadium WHERE Stadium_ID NOT IN (SELECT CAST(Stadium_ID AS INTEGER) FROM concert WHERE trim(Year) = '2014') ORDER BY Name",
+        "SELECT Name, count(*) FROM stadium GROUP BY Name HAVING count(*) > 1"
+      ]
+    }
+  ]
+}

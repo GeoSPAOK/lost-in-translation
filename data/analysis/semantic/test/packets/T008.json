@@ -1,0 +1,17 @@
+{
+  "qid": "T008",
+  "db_id": "network_1",
+  "question": "How many likes correspond to each student id?",
+  "schema": "CREATE TABLE Highschooler(\nID int primary key,\nname text,\ngrade int)\n\nCREATE TABLE Friend(\nstudent_id int,\nfriend_id int,\nprimary key (student_id,friend_id),\nforeign key(student_id) references Highschooler(ID),\nforeign key (friend_id) references Highschooler(ID)\n)\n\nCREATE TABLE Likes(\nstudent_id int,\nliked_id int,\nprimary key (student_id, liked_id),\nforeign key (liked_id) references Highschooler(ID),\nforeign key (student_id) references Highschooler(ID)\n)",
+  "candidates": [
+    {
+      "id": "T008-1",
+      "statements": [
+        "SELECT student_id , count(*) FROM Likes GROUP BY student_id",
+        "SELECT student_id, COUNT(*) FROM Likes GROUP BY student_id"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 10\nstudent_id | count(*)\n1025 | 1\n1247 | 1\n1316 | 1\n1501 | 1\n1641 | 1\n1689 | 1\n1709 | 1\n1782 | 1\n1911 | 1\n1934 | 1"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "qid": "T091",
+  "readings": [
+    "The city with the largest population among the cities of countries where English is listed as a spoken language.",
+    "The city with the largest population among the cities of countries where English is an official language."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T091-1",
+      "verdict": "correct",
+      "reason": "Languages are stored per country, so an English-speaking city is a city of a country that lists English. New York (USA, 8008278) is the largest such city, with no tie, and English is also official in the USA, so both readings give New York. The nine larger cities all lie in countries with no English entry.",
+      "evidence": [
+        "SELECT c.ID, c.Name, c.CountryCode, c.Population, l.Language, l.IsOfficial, l.Percentage FROM city c JOIN countrylanguage l ON l.CountryCode=c.CountryCode WHERE l.Language='English' ORDER BY c.Population DESC LIMIT 8",
+        "SELECT c.Name, c.CountryCode, c.Population, (SELECT group_concat(l.Language) FROM countrylanguage l WHERE l.CountryCode=c.CountryCode AND lower(l.Language) LIKE '%english%') AS english_like FROM city c WHERE c.Population >= 8008278 ORDER BY c.Population DESC",
+        "SELECT c.Name, c.CountryCode, c.Population, l.IsOfficial, l.Percentage FROM city c JOIN countrylanguage l ON l.CountryCode=c.CountryCode WHERE l.Language='English' AND l.IsOfficial='T' ORDER BY c.Population DESC LIMIT 3"
+      ]
+    },
+    {
+      "id": "T091-2",
+      "verdict": "correct",
+      "reason": "It names New York, the largest city of a country that lists English (8008278, no tie), which is also the answer when English must be official. The population is a further column and does no harm.",
+      "evidence": [
+        "SELECT c.ID, c.Name, c.CountryCode, c.Population, l.Language, l.IsOfficial, l.Percentage FROM city c JOIN countrylanguage l ON l.CountryCode=c.CountryCode WHERE l.Language='English' ORDER BY c.Population DESC LIMIT 8",
+        "SELECT c.Name, c.CountryCode, c.Population, (SELECT group_concat(l.Language) FROM countrylanguage l WHERE l.CountryCode=c.CountryCode AND lower(l.Language) LIKE '%english%') AS english_like FROM city c WHERE c.Population >= 8008278 ORDER BY c.Population DESC"
+      ]
+    }
+  ]
+}

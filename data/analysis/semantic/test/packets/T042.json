@@ -1,0 +1,28 @@
+{
+  "qid": "T042",
+  "db_id": "car_1",
+  "question": "What are the names and ids of all makers with more than 3 models?",
+  "schema": "CREATE TABLE \"continents\" (\n\"ContId\" INTEGER PRIMARY KEY,\n\"Continent\" TEXT\n)\n\nCREATE TABLE \"countries\" (\n\"CountryId\" INTEGER PRIMARY KEY,\n\"CountryName\" TEXT,\n\"Continent\" INTEGER,\nFOREIGN KEY (Continent) REFERENCES continents(ContId)\n)\n\nCREATE TABLE \"car_makers\" (\n\"Id\" INTEGER PRIMARY KEY,\n\"Maker\" TEXT,\n\"FullName\" TEXT,\n\"Country\" TEXT,\nFOREIGN KEY (Country) REFERENCES countries(CountryId)\n)\n\nCREATE TABLE \"model_list\" (\n\"ModelId\" INTEGER PRIMARY KEY,\n\"Maker\" INTEGER,\n\"Model\" TEXT UNIQUE,\nFOREIGN KEY (Maker) REFERENCES car_makers (Id)\n)\n\nCREATE TABLE \"car_names\" (\n\"MakeId\" INTEGER PRIMARY KEY,\n\"Model\" TEXT,\n\"Make\" TEXT,\nFOREIGN KEY (Model) REFERENCES model_list (Model)\n)\n\nCREATE TABLE \"cars_data\" (\n\"Id\" INTEGER PRIMARY KEY,\n\"MPG\" TEXT,\n\"Cylinders\" INTEGER,\n\"Edispl\" REAL,\n\"Horsepower\" TEXT,\n\"Weight\" INTEGER,\n\"Accelerate\" REAL,\n\"Year\" INTEGER,\nFOREIGN KEY (Id) REFERENCES car_names (MakeId)\n)",
+  "candidates": [
+    {
+      "id": "T042-1",
+      "statements": [
+        "SELECT T1.FullName , T1.Id FROM CAR_MAKERS AS T1 JOIN MODEL_LIST AS T2 ON T1.Id = T2.Maker GROUP BY T1.Id HAVING count(*) > 3",
+        "SELECT T1.FullName, T1.Id FROM car_makers T1 JOIN model_list T2 ON T1.Id = T2.Maker GROUP BY T1.Id HAVING COUNT(*) > 3",
+        "SELECT T1.Id, T1.FullName FROM car_makers T1 JOIN model_list T2 ON T1.Id = T2.Maker GROUP BY T1.Id HAVING COUNT(*) > 3"
+      ],
+      "more_statements": 2,
+      "result": "Rows: 2\nFullName | Id\nGeneral Motors | 4\nChrysler | 6"
+    },
+    {
+      "id": "T042-2",
+      "statements": [
+        "SELECT T1.Maker, T1.Id FROM car_makers T1 JOIN model_list T2 ON T1.Id = T2.Maker GROUP BY T1.Id HAVING COUNT(*) > 3",
+        "SELECT T1.Id, T1.Maker FROM car_makers T1 JOIN model_list T2 ON T1.Id = T2.Maker GROUP BY T1.Id HAVING COUNT(*) > 3",
+        "SELECT c.Maker, c.Id FROM car_makers c JOIN model_list m ON c.Id = m.Maker GROUP BY c.Id HAVING COUNT(*) > 3"
+      ],
+      "more_statements": 1,
+      "result": "Rows: 2\nId | Maker\n4 | gm\n6 | chrysler"
+    }
+  ]
+}

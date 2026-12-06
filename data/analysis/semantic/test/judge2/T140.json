@@ -1,0 +1,20 @@
+{
+  "qid": "T140",
+  "readings": [
+    "Return the country codes that more than 50 players of the players table carry."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T140-1",
+      "verdict": "correct",
+      "reason": "The players table has 20662 players with 20662 different ids and 153 country codes, with no NULL and no padded code. Exactly 65 codes have more than 50 players, also after trimming and upper-casing, and no code sits at the limit: the largest count at or below 50 is 48 and the smallest above it is 56. The result has these 65 codes.",
+      "evidence": [
+        "SELECT COUNT(*) AS codes_over_50 FROM (SELECT country_code FROM players GROUP BY country_code HAVING COUNT(*) > 50)",
+        "SELECT COUNT(*) AS codes_over_50_normalised FROM (SELECT upper(trim(country_code)) AS c FROM players GROUP BY upper(trim(country_code)) HAVING COUNT(DISTINCT player_id) > 50)",
+        "SELECT MAX(n) AS largest_at_or_below_50, (SELECT MIN(n) FROM (SELECT COUNT(*) AS n FROM players GROUP BY country_code) WHERE n > 50) AS smallest_above_50 FROM (SELECT COUNT(*) AS n FROM players GROUP BY country_code) WHERE n <= 50",
+        "SELECT COUNT(*) AS players, COUNT(DISTINCT player_id) AS ids, COUNT(DISTINCT country_code) AS codes, SUM(country_code IS NULL) AS null_codes, SUM(country_code <> trim(country_code)) AS padded FROM players"
+      ]
+    }
+  ]
+}

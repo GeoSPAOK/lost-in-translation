@@ -1,0 +1,35 @@
+{
+  "qid": "T036",
+  "db_id": "network_1",
+  "question": "Give the name of the student with the most likes.",
+  "schema": "CREATE TABLE Highschooler(\nID int primary key,\nname text,\ngrade int)\n\nCREATE TABLE Friend(\nstudent_id int,\nfriend_id int,\nprimary key (student_id,friend_id),\nforeign key(student_id) references Highschooler(ID),\nforeign key (friend_id) references Highschooler(ID)\n)\n\nCREATE TABLE Likes(\nstudent_id int,\nliked_id int,\nprimary key (student_id, liked_id),\nforeign key (liked_id) references Highschooler(ID),\nforeign key (student_id) references Highschooler(ID)\n)",
+  "candidates": [
+    {
+      "id": "T036-1",
+      "statements": [
+        "SELECT T2.name FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id = T2.id GROUP BY T1.student_id ORDER BY count(*) DESC LIMIT 1"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\nname\nJohn"
+    },
+    {
+      "id": "T036-2",
+      "statements": [
+        "SELECT h.name FROM Highschooler h JOIN Likes l ON l.liked_id = h.ID GROUP BY h.ID, h.name HAVING COUNT(*) = (SELECT MAX(c) FROM (SELECT COUNT(*) AS c FROM Likes GROUP BY liked_id))",
+        "SELECT h.name FROM Highschooler h JOIN Likes l ON h.ID = l.liked_id GROUP BY h.ID, h.name HAVING COUNT(*) = (SELECT MAX(c) FROM (SELECT COUNT(*) c FROM Likes GROUP BY liked_id))",
+        "SELECT h.name FROM Highschooler h JOIN Likes l ON l.liked_id = h.ID GROUP BY h.ID, h.name HAVING COUNT(*) = (SELECT MAX(c) FROM (SELECT COUNT(*) c FROM Likes GROUP BY liked_id))"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 2\nname\nKris\nCassandra"
+    },
+    {
+      "id": "T036-3",
+      "statements": [
+        "SELECT h.name FROM Highschooler h JOIN Likes l ON h.ID = l.liked_id GROUP BY h.ID ORDER BY COUNT(*) DESC LIMIT 1",
+        "SELECT h.name FROM Likes l JOIN Highschooler h ON h.ID = l.liked_id GROUP BY l.liked_id ORDER BY COUNT(*) DESC LIMIT 1"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\nname\nCassandra"
+    }
+  ]
+}

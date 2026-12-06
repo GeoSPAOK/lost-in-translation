@@ -1,0 +1,30 @@
+{
+  "qid": "T068",
+  "readings": [
+    "Give the countries in which no TV channel plays a cartoon written by Todd Casey.",
+    "Give the country of each TV channel that plays no cartoon written by Todd Casey, so a country counts as soon as one of its channels plays none."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T068-1",
+      "verdict": "correct",
+      "reason": "Only channels 700 (Italy) and 706 (United Kingdom) play a cartoon written by Todd Casey. The result gives the country of each of the other 13 channels (Italy 11 times, United Kingdom once for channel 707, Poland once), which answers the reading that asks for the countries of the channels that play no such cartoon; the question does not say whether repeats are wanted.",
+      "evidence": [
+        "SELECT t.id, t.Country, sum(c.Written_by = 'Todd Casey') AS todd_casey_cartoons, count(c.id) AS cartoons FROM TV_Channel t LEFT JOIN Cartoon c ON c.Channel = t.id GROUP BY t.id, t.Country ORDER BY t.Country, t.id",
+        "SELECT Country, count(*) AS n FROM (SELECT Country FROM TV_Channel WHERE id NOT IN (SELECT Channel FROM Cartoon WHERE Written_by = 'Todd Casey' AND Channel IS NOT NULL)) GROUP BY Country",
+        "SELECT id, Title, Written_by, Channel FROM Cartoon WHERE lower(Written_by) LIKE '%todd%' OR lower(Written_by) LIKE '%casey%'"
+      ]
+    },
+    {
+      "id": "T068-2",
+      "verdict": "correct",
+      "reason": "The channels are in three countries. Italy (channel 700) and the United Kingdom (channel 706) each have a channel that plays a cartoon written by Todd Casey, and Poland's one channel 709 plays none, so Poland is the only country none of whose channels plays such a cartoon.",
+      "evidence": [
+        "SELECT t.Country, count(DISTINCT t.id) AS channels, count(DISTINCT CASE WHEN c.Written_by = 'Todd Casey' THEN t.id END) AS channels_with_todd_casey FROM TV_Channel t LEFT JOIN Cartoon c ON c.Channel = t.id GROUP BY t.Country ORDER BY t.Country",
+        "SELECT t.id, t.series_name, t.Country FROM TV_Channel t WHERE t.id IN (SELECT Channel FROM Cartoon WHERE Written_by = 'Todd Casey')",
+        "SELECT id, Title, Written_by, Channel FROM Cartoon WHERE lower(Written_by) LIKE '%todd%' OR lower(Written_by) LIKE '%casey%'"
+      ]
+    }
+  ]
+}

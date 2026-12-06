@@ -1,0 +1,18 @@
+{
+  "qid": "T054",
+  "readings": ["List the states in which at least one owner lives and at least one professional lives."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T054-1",
+      "verdict": "correct",
+      "reason": "Owners live in 14 states and professionals in 13, all stored without surrounding spaces and none NULL or empty. Three states appear in both tables, also when compared without letter case and spaces: Indiana, Mississippi and Wisconsin, which is exactly the candidate's result.",
+      "evidence": [
+        "SELECT '[' || state || ']' AS state, count(*) AS n FROM Owners GROUP BY state ORDER BY state",
+        "SELECT '[' || state || ']' AS state, count(*) AS n FROM Professionals GROUP BY state ORDER BY state",
+        "SELECT DISTINCT lower(trim(o.state)) AS state FROM Owners o JOIN Professionals p ON lower(trim(o.state)) = lower(trim(p.state)) ORDER BY 1",
+        "SELECT (SELECT count(*) FROM Owners WHERE state IS NULL OR trim(state) = '') AS owners_no_state, (SELECT count(*) FROM Professionals WHERE state IS NULL OR trim(state) = '') AS prof_no_state"
+      ]
+    }
+  ]
+}

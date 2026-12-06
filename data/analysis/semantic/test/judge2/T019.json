@@ -1,0 +1,18 @@
+{
+  "qid": "T019",
+  "readings": [
+    "Show every country that is the home of at least one singer older than 40 and also of at least one singer younger than 30."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T019-1",
+      "verdict": "correct",
+      "reason": "The singer table holds three countries. France has two singers above 40 (ages 41 and 43) and two below 30 (ages 25 and 29), Netherlands has one singer above 40 and none below 30, and United States has neither (age 32). France is the only country with both, and the candidate returns exactly France.",
+      "evidence": [
+        "SELECT Country, sum(Age > 40) AS above_40, sum(Age < 30) AS below_30, count(*) AS singers FROM singer GROUP BY Country ORDER BY Country",
+        "SELECT Singer_ID, Name, Country, length(Country) AS len, Age, typeof(Age) AS t FROM singer ORDER BY Country, Age"
+      ]
+    }
+  ]
+}

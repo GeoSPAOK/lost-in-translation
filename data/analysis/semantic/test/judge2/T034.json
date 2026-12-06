@@ -1,0 +1,18 @@
+{
+  "qid": "T034",
+  "readings": [
+    "Return the name of every conductor whose nationality is not USA."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T034-1",
+      "verdict": "correct",
+      "reason": "Of the 12 conductors, six are stored with the nationality USA (three characters, no stray spaces or other letter case) and none has a NULL nationality. The other six, four from the UK and two from France, are exactly the six names of the result.",
+      "evidence": [
+        "SELECT Conductor_ID, Name, Nationality, length(Nationality) AS len FROM conductor ORDER BY Conductor_ID",
+        "SELECT Name FROM conductor WHERE Nationality IS NULL OR upper(trim(Nationality)) NOT IN ('USA', 'US', 'UNITED STATES', 'U.S.A.', 'AMERICAN')"
+      ]
+    }
+  ]
+}

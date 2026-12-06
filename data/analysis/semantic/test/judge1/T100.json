@@ -1,0 +1,29 @@
+{
+  "qid": "T100",
+  "readings": [
+    "The first and last name of every player, in order of birth date from the earliest to the latest."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T100-1",
+      "verdict": "correct",
+      "reason": "It returns one full name for each of the 20662 players and none is NULL. The 20144 known birth dates are stored as whole numbers in the form YYYYMMDD, so sorting by the column runs from the earliest (19181014, Thelma Long) to the latest (20030620), and the 518 players with an empty birth date come last. The question does not say where players without a date belong.",
+      "evidence": [
+        "SELECT typeof(birth_date) AS stored_as, count(*) AS n, min(birth_date) AS lowest, max(birth_date) AS highest, min(length(birth_date)) AS shortest, max(length(birth_date)) AS longest FROM players GROUP BY typeof(birth_date)",
+        "SELECT pos, first_name, last_name, birth_date, typeof(birth_date) AS stored_as FROM (SELECT row_number() OVER (ORDER BY birth_date) AS pos, first_name, last_name, birth_date FROM players) WHERE pos IN (1, 2, 3, 20143, 20144, 20145, 20146, 20662)",
+        "SELECT count(*) AS rows_out, sum(full_name IS NULL) AS null_names FROM (SELECT first_name || ' ' || last_name AS full_name FROM players ORDER BY birth_date)"
+      ]
+    },
+    {
+      "id": "T100-2",
+      "verdict": "correct",
+      "reason": "It returns the first name and the last name of each of the 20662 players, which together are the full name. The order follows the birth date column, stored as YYYYMMDD numbers, from the earliest (19181014) to the latest (20030620), with the 518 players without a date at the end.",
+      "evidence": [
+        "SELECT typeof(birth_date) AS stored_as, count(*) AS n, min(birth_date) AS lowest, max(birth_date) AS highest, min(length(birth_date)) AS shortest, max(length(birth_date)) AS longest FROM players GROUP BY typeof(birth_date)",
+        "SELECT pos, first_name, last_name, birth_date, typeof(birth_date) AS stored_as FROM (SELECT row_number() OVER (ORDER BY birth_date) AS pos, first_name, last_name, birth_date FROM players) WHERE pos IN (1, 2, 3, 20143, 20144, 20145, 20146, 20662)",
+        "SELECT count(*) AS players, sum(birth_date IS NULL) AS null_birth, sum(birth_date = '') AS empty_birth, sum(first_name IS NULL) AS null_first, sum(last_name IS NULL) AS null_last, sum(first_name = '') AS empty_first, sum(last_name = '') AS empty_last FROM players"
+      ]
+    }
+  ]
+}

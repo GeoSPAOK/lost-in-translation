@@ -1,0 +1,17 @@
+{
+  "qid": "T002",
+  "readings": ["Count the rows of cars_data, one per car, whose Cylinders value is greater than 4."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T002-1",
+      "verdict": "correct",
+      "reason": "Cylinders is stored as an integer with no NULL, and the cars with 5, 6 and 8 cylinders number 3 + 84 + 108 = 195. cars_data has one row per car (406 rows, 406 different ids, all matching car_names), so 195 is the number of cars with more than 4 cylinders.",
+      "evidence": [
+        "SELECT Cylinders, typeof(Cylinders) AS stored_type, count(*) AS cars FROM cars_data GROUP BY Cylinders, typeof(Cylinders) ORDER BY Cylinders",
+        "SELECT count(*) AS all_rows, count(DISTINCT Id) AS distinct_ids, sum(Cylinders IS NULL) AS null_cylinders, sum(Cylinders > 4) AS more_than_4 FROM cars_data",
+        "SELECT (SELECT count(*) FROM car_names) AS car_names_rows, (SELECT count(*) FROM cars_data) AS cars_data_rows, (SELECT count(*) FROM car_names n JOIN cars_data d ON d.Id = n.MakeId) AS joined_rows, (SELECT count(*) FROM car_names n JOIN cars_data d ON d.Id = n.MakeId WHERE d.Cylinders > 4) AS joined_more_than_4"
+      ]
+    }
+  ]
+}

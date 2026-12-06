@@ -1,0 +1,18 @@
+{
+  "qid": "T092",
+  "readings": [
+    "The description of the treatment type whose treatments have the smallest summed cost."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T092-1",
+      "verdict": "correct",
+      "reason": "The summed cost per treatment type is WALK 2392, EXAM 2429 and VAC 2540, so WALK, described as Take for a Walk, is the single lowest with no tie. All three types have treatments, all 15 costs are stored as integers and none is NULL, so no type is left out.",
+      "evidence": [
+        "SELECT tt.treatment_type_code, tt.treatment_type_description, count(t.treatment_id) AS n, sum(t.cost_of_treatment) AS total, min(t.cost_of_treatment) AS mn, avg(t.cost_of_treatment) AS av, sum(t.cost_of_treatment IS NULL) AS nulls FROM Treatment_Types tt LEFT JOIN Treatments t ON t.treatment_type_code=tt.treatment_type_code GROUP BY tt.treatment_type_code ORDER BY total",
+        "SELECT treatment_id, treatment_type_code, cost_of_treatment, typeof(cost_of_treatment) FROM Treatments ORDER BY treatment_type_code, cost_of_treatment"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "qid": "P08",
+  "readings": ["The name of the employee who received the largest single bonus in the evaluation table."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P08-1",
+      "verdict": "correct",
+      "reason": "The largest single bonus is 4000.0, awarded in 2016 to employee 10, whose name is Louis Deacon. No bonus is NULL and only one row holds 4000.0, so there is no tie. George Chuter has the highest sum of bonuses (5900.0), but the question asks for a one time bonus.",
+      "evidence": [
+        "SELECT v.Employee_ID, typeof(v.Employee_ID) AS id_type, v.Year_awarded, v.Bonus, e.Name FROM evaluation v LEFT JOIN employee e ON e.Employee_ID = v.Employee_ID ORDER BY v.Bonus DESC",
+        "SELECT count(*) AS n_evaluations, count(Bonus) AS n_with_bonus, max(Bonus) AS highest_bonus, sum(Bonus = (SELECT max(Bonus) FROM evaluation)) AS rows_with_highest FROM evaluation",
+        "SELECT v.Employee_ID, e.Name, count(*) AS awards, max(v.Bonus) AS highest_single_bonus, sum(v.Bonus) AS total_bonus FROM evaluation v LEFT JOIN employee e ON e.Employee_ID = v.Employee_ID GROUP BY v.Employee_ID ORDER BY highest_single_bonus DESC"
+      ]
+    }
+  ]
+}

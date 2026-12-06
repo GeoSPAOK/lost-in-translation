@@ -1,0 +1,17 @@
+{
+  "qid": "T009",
+  "readings": ["Give the country_code that the largest number of players have."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T009-1",
+      "verdict": "correct",
+      "reason": "The players table holds 20662 players, one row per player_id, none without a country code. USA has 2217 players, far ahead of the next code ITA with 866, so there is no tie, and the result is the same when letter case and spaces are ignored. The candidate returns USA.",
+      "evidence": [
+        "SELECT '[' || country_code || ']' AS code_in_brackets, count(*) AS players FROM players GROUP BY country_code ORDER BY count(*) DESC, country_code LIMIT 8",
+        "SELECT upper(trim(country_code)) AS code_normalised, count(*) AS players FROM players GROUP BY upper(trim(country_code)) ORDER BY count(*) DESC LIMIT 5",
+        "SELECT (SELECT count(*) FROM players) AS players, (SELECT count(DISTINCT player_id) FROM players) AS distinct_player_ids, (SELECT count(*) FROM players WHERE country_code IS NULL OR trim(country_code) = '') AS players_without_code"
+      ]
+    }
+  ]
+}

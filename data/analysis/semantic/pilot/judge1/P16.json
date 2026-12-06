@@ -1,0 +1,18 @@
+{
+  "qid": "P16",
+  "readings": [
+    "The number of TV channels whose language is English."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P16-1",
+      "verdict": "correct",
+      "reason": "Of the 15 channels, 3 have the language English (ids 706, 707 and 709) and 12 have Italian. The value is stored as 'English' with 7 characters and no spaces, and no other spelling of it exists, so the count 3 is true.",
+      "evidence": [
+        "SELECT '[' || Language || ']' AS Language, length(Language) AS len, count(*) AS channels FROM TV_Channel GROUP BY Language ORDER BY channels DESC",
+        "SELECT count(*) AS channels, sum(TRIM(Language) LIKE 'english') AS english_any_case, sum(Language = 'English') AS english_exact, sum(Language LIKE '%english%') AS contains_english FROM TV_Channel"
+      ]
+    }
+  ]
+}

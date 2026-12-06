@@ -1,0 +1,22 @@
+{
+  "qid": "T134",
+  "readings": [
+    "List the area codes of the states in which there are votes for both 'Tabatha Gehling' and 'Kelly Clauss', linking a vote to area codes through its state as the foreign key of the schema does.",
+    "List the area codes of the voters' own phone numbers (the first three digits) that occur among the votes for both 'Tabatha Gehling' and 'Kelly Clauss'."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T134-1",
+      "verdict": "correct",
+      "reason": "The only vote for Tabatha Gehling is from NY, and Kelly Clauss has votes from NY and CA, so NY is the one state with votes for both. The result is exactly the 14 area codes stored for NY, which answers the first reading with none missing and none extra. Under the second reading the result would be empty, because the phone numbers start with 718 for Tabatha Gehling and with 714 and 620 for Kelly Clauss, so the question is ambiguous on this database.",
+      "evidence": [
+        "SELECT v.vote_id, c.contestant_name, trim(v.state) AS vote_state, v.phone_number, v.phone_number / 10000000 AS phone_area_code FROM VOTES v JOIN CONTESTANTS c ON c.contestant_number = v.contestant_number ORDER BY v.vote_id",
+        "SELECT trim(v.state) AS state, count(DISTINCT c.contestant_name) AS of_the_two FROM VOTES v JOIN CONTESTANTS c ON c.contestant_number = v.contestant_number WHERE c.contestant_name IN ('Tabatha Gehling', 'Kelly Clauss') GROUP BY trim(v.state)",
+        "SELECT area_code, state FROM AREA_CODE_STATE WHERE trim(state) = 'NY' ORDER BY area_code",
+        "SELECT T3.area_code FROM contestants AS T1 JOIN votes AS T2 ON T1.contestant_number = T2.contestant_number JOIN area_code_state AS T3 ON T2.state = T3.state WHERE T1.contestant_name = 'Tabatha Gehling' INTERSECT SELECT T3.area_code FROM contestants AS T1 JOIN votes AS T2 ON T1.contestant_number = T2.contestant_number JOIN area_code_state AS T3 ON T2.state = T3.state WHERE T1.contestant_name = 'Kelly Clauss'",
+        "SELECT v.phone_number / 10000000 AS phone_area_code FROM VOTES v JOIN CONTESTANTS c ON c.contestant_number = v.contestant_number WHERE c.contestant_name = 'Tabatha Gehling' INTERSECT SELECT v.phone_number / 10000000 FROM VOTES v JOIN CONTESTANTS c ON c.contestant_number = v.contestant_number WHERE c.contestant_name = 'Kelly Clauss'"
+      ]
+    }
+  ]
+}

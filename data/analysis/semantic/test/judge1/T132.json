@@ -1,0 +1,21 @@
+{
+  "qid": "T132",
+  "readings": [
+    "For the breed with the fewest dogs, list each treatment of a dog of that breed as the dog's name with the date of the treatment.",
+    "For the breed with the fewest dogs, list the name of every dog of that breed with its treatment dates, keeping a dog that was never treated with an empty date."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T132-1",
+      "verdict": "correct",
+      "reason": "Eskimo (ESK) and Husky (HUS) tie as the rarest breed with 4 dogs each, against 7 Bulldogs, so taking ESK is acceptable by the ties rule. The ESK dogs have exactly 5 treatments: Lyric three, Houston one and Kacey one, and the 5 rows give these names and dates with none missing and none extra. The fourth ESK dog, George, has no treatment and so no treatment date, which fits the first reading.",
+      "evidence": [
+        "SELECT d.breed_code, b.breed_name, count(*) AS n FROM Dogs d LEFT JOIN Breeds b ON b.breed_code = d.breed_code GROUP BY d.breed_code ORDER BY n",
+        "SELECT d.dog_id, d.name, d.breed_code, t.date_of_treatment FROM Dogs d LEFT JOIN Treatments t ON t.dog_id = d.dog_id WHERE d.breed_code = 'ESK' ORDER BY d.dog_id, t.date_of_treatment",
+        "SELECT d.name, t.date_of_treatment FROM Dogs d JOIN Treatments t ON d.dog_id = t.dog_id WHERE d.breed_code = (SELECT breed_code FROM Dogs GROUP BY breed_code ORDER BY COUNT(*) ASC LIMIT 1)",
+        "SELECT b.breed_code, b.breed_name, (SELECT count(*) FROM Dogs d WHERE d.breed_code = b.breed_code) AS n FROM Breeds b"
+      ]
+    }
+  ]
+}

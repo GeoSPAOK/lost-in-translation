@@ -1,0 +1,17 @@
+{
+  "qid": "T014",
+  "db_id": "museum_visit",
+  "question": "How many visitors below age 30 are there?",
+  "schema": "CREATE TABLE \"museum\" (\n\"Museum_ID\" int,\n\"Name\" text,\n\"Num_of_Staff\" int,\n\"Open_Year\" text,\nPRIMARY KEY (\"Museum_ID\")\n)\n\nCREATE TABLE \"visitor\" (\n\"ID\" int,\n\"Name\" text,\n\"Level_of_membership\" int,\n\"Age\" int,\nPRIMARY KEY (\"ID\")\n)\n\nCREATE TABLE \"visit\" (\n\"Museum_ID\" int,\n\"visitor_ID\" text,\n\"Num_of_Ticket\" int,\n\"Total_spent\" real,\nPRIMARY KEY (\"Museum_ID\",\"visitor_ID\"),\nFOREIGN KEY (\"Museum_ID\") REFERENCES `museum`(\"Museum_ID\"),\nFOREIGN KEY (\"visitor_ID\") REFERENCES `visitor`(\"ID\")\n)",
+  "candidates": [
+    {
+      "id": "T014-1",
+      "statements": [
+        "SELECT COUNT(*) FROM visitor WHERE Age < 30",
+        "SELECT count(*) FROM visitor WHERE age < 30"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\ncount(*)\n3"
+    }
+  ]
+}

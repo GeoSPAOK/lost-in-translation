@@ -1,0 +1,27 @@
+{
+  "qid": "T115",
+  "readings": [
+    "Give the owner id and last name of the owner whose dogs received the largest number of treatments."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T115-1",
+      "verdict": "incorrect",
+      "reason": "The question asks for the owner with the most treatments, a count. Owner 3 Stoltenberg has only 2 treatments on his dogs, fewer than owner 14 Funk with 4 and owner 6 Rippin with 3. Stoltenberg is first only by the summed cost (1601), which answers who paid the most money, not who paid for the most treatments.",
+      "evidence": [
+        "SELECT o.owner_id, o.last_name, count(*) AS n_treatments, count(DISTINCT d.dog_id) AS n_dogs, sum(t.cost_of_treatment) AS total_cost FROM Owners o JOIN Dogs d ON o.owner_id = d.owner_id JOIN Treatments t ON d.dog_id = t.dog_id GROUP BY o.owner_id ORDER BY n_treatments DESC, total_cost DESC",
+        "SELECT t.treatment_id, t.dog_id, d.owner_id, t.treatment_type_code, t.cost_of_treatment FROM Treatments t LEFT JOIN Dogs d ON d.dog_id = t.dog_id ORDER BY d.owner_id, t.treatment_id"
+      ]
+    },
+    {
+      "id": "T115-2",
+      "verdict": "correct",
+      "reason": "Owner 14 Funk has 4 treatments on his or her dogs, more than any other owner (the next is owner 6 Rippin with 3), so there is no tie. All 15 treatments belong to a dog with a known owner, and the candidate gives both the owner id and the last name.",
+      "evidence": [
+        "SELECT o.owner_id, o.last_name, count(*) AS n_treatments, count(DISTINCT d.dog_id) AS n_dogs, sum(t.cost_of_treatment) AS total_cost FROM Owners o JOIN Dogs d ON o.owner_id = d.owner_id JOIN Treatments t ON d.dog_id = t.dog_id GROUP BY o.owner_id ORDER BY n_treatments DESC, total_cost DESC",
+        "SELECT (SELECT count(*) FROM Treatments) AS n_treat, (SELECT count(*) FROM Treatments t WHERE NOT EXISTS (SELECT 1 FROM Dogs d WHERE d.dog_id = t.dog_id)) AS orphan_treat, (SELECT count(*) FROM Dogs d WHERE NOT EXISTS (SELECT 1 FROM Owners o WHERE o.owner_id = d.owner_id)) AS orphan_dogs"
+      ]
+    }
+  ]
+}

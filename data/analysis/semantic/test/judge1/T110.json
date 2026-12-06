@@ -1,0 +1,19 @@
+{
+  "qid": "T110",
+  "readings": [
+    "For every template whose version number is greater than 5, give its version number and its template type code."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T110-1",
+      "verdict": "correct",
+      "reason": "Of the 20 templates, 9 have a version number above 5 (three with 9, two with 8, two with 7, two with 6), 4 have exactly 5 and 7 are below. The candidate returns one row per each of these 9 templates with the right type code: 9 PP, 9 CV, 9 AD, 8 PPT, 8 PP, 7 AD twice and 6 BK twice, and none of the templates with version 5 or less.",
+      "evidence": [
+        "SELECT Template_ID, Version_Number, typeof(Version_Number) AS vtype, Template_Type_Code FROM Templates ORDER BY Version_Number DESC, Template_ID",
+        "SELECT count(*) AS templates, sum(Version_Number > 5) AS later_than_5, sum(Version_Number = 5) AS exactly_5, sum(Version_Number < 5) AS below_5, sum(Version_Number IS NULL) AS null_versions FROM Templates",
+        "SELECT Version_Number, Template_Type_Code FROM Templates WHERE Version_Number > 5"
+      ]
+    }
+  ]
+}

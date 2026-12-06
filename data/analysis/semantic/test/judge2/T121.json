@@ -1,0 +1,16 @@
+{
+  "qid": "T121",
+  "readings": ["Give the birth date of the one poker player whose earnings are the smallest of all poker players."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T121-1",
+      "verdict": "correct",
+      "reason": "The lowest earnings among the 5 poker players are 104871.0, held by one player only (Yevgeni Sivozhelez, People_ID 5), with no NULL earnings and no tie. His stored birth date is August 8, 1986, which is the one row the candidate returns.",
+      "evidence": [
+        "SELECT pp.Poker_Player_ID, pp.People_ID, pp.Earnings, p.Name, p.Birth_Date FROM poker_player pp LEFT JOIN people p ON pp.People_ID = p.People_ID ORDER BY pp.Earnings ASC",
+        "SELECT count(*) AS players, count(Earnings) AS with_earnings, min(Earnings) AS min_earnings, (SELECT count(*) FROM poker_player WHERE Earnings = (SELECT min(Earnings) FROM poker_player)) AS players_at_min FROM poker_player"
+      ]
+    }
+  ]
+}

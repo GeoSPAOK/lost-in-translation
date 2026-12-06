@@ -1,0 +1,29 @@
+{
+  "qid": "T091",
+  "readings": [
+    "The city with the largest population among the cities of countries where English is listed as a spoken language.",
+    "The city with the largest population among the cities of countries where English is an official language."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T091-1",
+      "verdict": "correct",
+      "reason": "New York (USA, 8008278) is the single most populous city among cities of countries with the language English, ahead of Tokyo (7980230) and London (7285000), with no tie at the top. It is also the top city when only countries with English as official language are taken, so both readings give New York.",
+      "evidence": [
+        "SELECT c.ID, c.Name, c.CountryCode, c.Population, l.Language, l.IsOfficial, l.Percentage FROM city c JOIN countrylanguage l ON l.CountryCode=c.CountryCode WHERE l.Language='English' ORDER BY c.Population DESC LIMIT 8",
+        "SELECT c.ID, c.Name, c.CountryCode, c.Population, l.IsOfficial, l.Percentage FROM city c JOIN countrylanguage l ON l.CountryCode=c.CountryCode WHERE l.Language='English' AND l.IsOfficial='T' ORDER BY c.Population DESC LIMIT 5",
+        "SELECT count(*) FROM city c JOIN countrylanguage l ON l.CountryCode=c.CountryCode WHERE l.Language='English' AND c.Population = (SELECT max(c2.Population) FROM city c2 JOIN countrylanguage l2 ON l2.CountryCode=c2.CountryCode WHERE l2.Language='English')"
+      ]
+    },
+    {
+      "id": "T091-2",
+      "verdict": "correct",
+      "reason": "It names New York, the single most populous city among cities of countries with the language English (8008278, no tie), and the same city leads when English must be official. The added population column is a further column and does not change the answer.",
+      "evidence": [
+        "SELECT c.ID, c.Name, c.CountryCode, c.Population, l.Language, l.IsOfficial, l.Percentage FROM city c JOIN countrylanguage l ON l.CountryCode=c.CountryCode WHERE l.Language='English' ORDER BY c.Population DESC LIMIT 8",
+        "SELECT c.ID, c.Name, c.CountryCode, c.Population, l.IsOfficial, l.Percentage FROM city c JOIN countrylanguage l ON l.CountryCode=c.CountryCode WHERE l.Language='English' AND l.IsOfficial='T' ORDER BY c.Population DESC LIMIT 5"
+      ]
+    }
+  ]
+}

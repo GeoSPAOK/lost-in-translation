@@ -1,0 +1,29 @@
+{
+  "qid": "T099",
+  "readings": [
+    "The name and id of every course whose number of sections is 2 or fewer, where a course with no section counts as having zero sections.",
+    "The name and id of every course that has sections, one or two of them, so courses without any section are left out."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T099-1",
+      "verdict": "correct",
+      "reason": "Eleven courses have one or two sections (ids 1, 2, 4, 5, 6, 7, 8, 9, 10, 12, 14) and the result lists exactly these with their names. This is the true answer under the reading that the courses asked for have sections, and it leaves out the four courses with no section (3, 11, 13, 15).",
+      "evidence": [
+        "SELECT c.course_id, c.course_name, count(s.section_id) AS sections FROM Courses c LEFT JOIN Sections s ON s.course_id=c.course_id GROUP BY c.course_id ORDER BY c.course_id",
+        "SELECT T1.course_name , T1.course_id FROM Courses AS T1 JOIN Sections AS T2 ON T1.course_id = T2.course_id GROUP BY T1.course_id HAVING count(*) <= 2"
+      ]
+    },
+    {
+      "id": "T099-2",
+      "verdict": "correct",
+      "reason": "No course has more than two sections: eleven have one or two and four (ids 3, 11, 13, 15) have none. Zero is at most 2, so under the literal reading all 15 courses qualify, and the result lists all 15 with their names and ids.",
+      "evidence": [
+        "SELECT c.course_id, c.course_name, count(s.section_id) AS sections FROM Courses c LEFT JOIN Sections s ON s.course_id=c.course_id GROUP BY c.course_id ORDER BY c.course_id",
+        "SELECT c.course_name, c.course_id FROM Courses c LEFT JOIN Sections s ON c.course_id = s.course_id GROUP BY c.course_id, c.course_name HAVING COUNT(s.section_id) <= 2",
+        "SELECT (SELECT count(*) FROM Courses) AS courses, (SELECT count(*) FROM Sections) AS sections, (SELECT count(DISTINCT course_id) FROM Sections) AS courses_with_sections, (SELECT count(*) FROM Sections WHERE course_id NOT IN (SELECT course_id FROM Courses)) AS orphan_sections"
+      ]
+    }
+  ]
+}

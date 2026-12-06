@@ -1,0 +1,39 @@
+{
+  "qid": "T059",
+  "readings": [
+    "Give the largest capacity and the average capacity over all stadiums.",
+    "Give the largest capacity and, over all stadiums, the average of the column named Average, which sits beside Highest and Lowest in the stadium table.",
+    "List for every stadium its capacity, in the sense of the maximum number of people it holds, and its value in the column Average."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T059-1",
+      "verdict": "incorrect",
+      "reason": "52500 is the largest capacity, but 730 is only the Average value of the one stadium that has this capacity, Hampden Park. It is not an average of all stadiums under any reading: the mean capacity of the 9 stadiums is 10621.67 and the mean of their Average column is 917.89, and a list for every stadium would need 9 rows.",
+      "evidence": [
+        "SELECT Name, Capacity, Average FROM stadium WHERE Capacity = (SELECT max(Capacity) FROM stadium)",
+        "SELECT count(*) AS n, max(Capacity) AS max_capacity, avg(Capacity) AS avg_capacity, avg(Average) AS avg_of_average_column, count(Capacity) AS cap_non_null, count(Average) AS avg_non_null FROM stadium",
+        "SELECT Stadium_ID, Location, Name, Capacity, Highest, Lowest, Average FROM stadium ORDER BY Stadium_ID"
+      ]
+    },
+    {
+      "id": "T059-2",
+      "verdict": "correct",
+      "reason": "The stadium table has a column named Average, so 'the average of all stadiums' can reasonably mean that figure taken over all stadiums. The largest capacity is 52500 and the mean of the Average column over the 9 stadiums, none NULL, is 917.8888888888889, as the candidate gives.",
+      "evidence": [
+        "SELECT count(*) AS n, max(Capacity) AS max_capacity, avg(Average) AS avg_of_average_column, sum(Average) AS sum_of_average_column, count(Average) AS avg_non_null FROM stadium",
+        "SELECT Stadium_ID, Location, Name, Capacity, Highest, Lowest, Average FROM stadium ORDER BY Stadium_ID"
+      ]
+    },
+    {
+      "id": "T059-3",
+      "verdict": "correct",
+      "reason": "Under the reading 'maximum capacity and average capacity of all stadiums' the 9 stadiums, none with a NULL capacity, have a largest capacity of 52500 and a mean capacity of 95595 / 9 = 10621.666666666666, as the candidate gives.",
+      "evidence": [
+        "SELECT count(*) AS n, count(Capacity) AS cap_non_null, max(Capacity) AS max_capacity, sum(Capacity) AS sum_capacity, avg(Capacity) AS avg_capacity FROM stadium",
+        "SELECT Stadium_ID, Location, Name, Capacity, Highest, Lowest, Average FROM stadium ORDER BY Stadium_ID"
+      ]
+    }
+  ]
+}

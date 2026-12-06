@@ -1,0 +1,18 @@
+{
+  "qid": "T089",
+  "readings": [
+    "List the names of the people who have no row in the poker_player table."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T089-1",
+      "verdict": "correct",
+      "reason": "The people table holds 7 people and the poker_player table 5 rows for 5 different people, with no NULL and no unknown People_ID. The two people without a poker player row are Roman Bragin (3) and Sergey Grankin (4), exactly the two names of the result.",
+      "evidence": [
+        "SELECT p.People_ID, p.Name, pp.Poker_Player_ID FROM people p LEFT JOIN poker_player pp ON pp.People_ID = p.People_ID ORDER BY p.People_ID",
+        "SELECT (SELECT count(*) FROM people) AS people, (SELECT count(*) FROM poker_player) AS poker_players, (SELECT count(*) FROM poker_player WHERE People_ID IS NULL) AS null_people_id, (SELECT count(*) FROM poker_player WHERE People_ID NOT IN (SELECT People_ID FROM people)) AS unknown_people_id, (SELECT count(DISTINCT People_ID) FROM poker_player) AS distinct_people_in_poker"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "qid": "T014",
+  "readings": [
+    "Count the visitors, that is the rows of the table visitor, whose age is below 30."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T014-1",
+      "verdict": "correct",
+      "reason": "The table visitor holds 6 visitors with integer ages and no NULL. Three of them are below 30: Rafael van der Vaart (25), Arjen Robben (27) and Guti Midfielder (28), the next is 35. The candidate returns 3.",
+      "evidence": [
+        "SELECT ID, Name, Level_of_membership, Age, typeof(Age) AS t FROM visitor ORDER BY Age",
+        "SELECT count(*) AS below_30 FROM visitor WHERE Age < 30"
+      ]
+    }
+  ]
+}

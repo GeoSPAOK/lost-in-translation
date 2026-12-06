@@ -1,0 +1,20 @@
+{
+  "qid": "T132",
+  "readings": [
+    "For each treatment given to a dog of the breed with the fewest dogs, list the name of the dog and the date of the treatment, so a dog without any treatment does not appear.",
+    "List every dog of the breed with the fewest dogs by name together with its treatment dates, so a dog without any treatment still appears with no date."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T132-1",
+      "verdict": "correct",
+      "reason": "Eskimo (ESK) and Husky (HUS) tie as the rarest breed with 4 dogs each, and the tie rule accepts the rows of one tied breed. The 5 rows are exactly the treatments of the Eskimo dogs: Lyric three times, Houston once and Kacey once. The fourth Eskimo dog, George, has no treatment and so no treatment date, which fits the reading that lists name and date pairs.",
+      "evidence": [
+        "SELECT d.breed_code, b.breed_name, COUNT(*) AS n FROM Dogs d LEFT JOIN Breeds b ON b.breed_code = d.breed_code GROUP BY d.breed_code ORDER BY n",
+        "SELECT d.breed_code, d.dog_id, d.name, t.date_of_treatment FROM Dogs d LEFT JOIN Treatments t ON t.dog_id = d.dog_id WHERE d.breed_code IN ('ESK', 'HUS') ORDER BY d.breed_code, d.dog_id, t.date_of_treatment",
+        "SELECT d.name, t.date_of_treatment FROM Dogs d JOIN Treatments t ON d.dog_id = t.dog_id WHERE d.breed_code = (SELECT breed_code FROM Dogs GROUP BY breed_code ORDER BY COUNT(*) ASC LIMIT 1)"
+      ]
+    }
+  ]
+}

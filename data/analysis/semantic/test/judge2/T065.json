@@ -1,0 +1,16 @@
+{
+  "qid": "T065",
+  "readings": ["Count the players stored in the players table."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T065-1",
+      "verdict": "correct",
+      "reason": "The players table holds 20662 rows with 20662 different player ids, none NULL, and no two rows repeat the same person data. So there are 20662 players.",
+      "evidence": [
+        "SELECT count(*) AS player_rows, count(player_id) AS ids_not_null, count(DISTINCT player_id) AS different_ids FROM players",
+        "SELECT count(*) AS full_duplicates FROM (SELECT first_name, last_name, hand, birth_date, country_code FROM players GROUP BY first_name, last_name, hand, birth_date, country_code HAVING count(*) > 1)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "qid": "T139",
+  "readings": [
+    "Among the documents that have paragraphs, return the id of the document with the fewest paragraphs, where one of several tied documents or all of them is acceptable.",
+    "Among all documents, including those without any paragraph, return the id of the document with the fewest paragraphs."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T139-1",
+      "verdict": "correct",
+      "reason": "Among the 10 documents that have paragraphs, six tie at the lowest count of 1 paragraph (3, 3830, 33930, 50123, 3540024 and 385906526), and document 3 is one of them, which the tie rule accepts. Under the other reading the answer would be one of the 5 documents with no paragraph at all (0, 1, 76, 82 and 801801), so the question is ambiguous.",
+      "evidence": [
+        "SELECT Document_ID, COUNT(*) AS paragraphs FROM Paragraphs GROUP BY Document_ID ORDER BY paragraphs, Document_ID",
+        "SELECT d.Document_ID, d.Document_Name, COUNT(p.Paragraph_ID) AS paragraphs FROM Documents d LEFT JOIN Paragraphs p ON p.Document_ID = d.Document_ID GROUP BY d.Document_ID ORDER BY paragraphs, d.Document_ID"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "qid": "T101",
+  "db_id": "cre_Doc_Template_Mgt",
+  "question": "Show all template type codes and number of templates for each.",
+  "schema": "CREATE TABLE Ref_Template_Types (\nTemplate_Type_Code CHAR(15) NOT NULL,\nTemplate_Type_Description VARCHAR(255) NOT NULL,\nPRIMARY KEY (Template_Type_Code)\n)\n\nCREATE TABLE Templates (\nTemplate_ID INTEGER NOT NULL,\nVersion_Number INTEGER NOT NULL,\nTemplate_Type_Code CHAR(15) NOT NULL,\nDate_Effective_From DATETIME,\nDate_Effective_To DATETIME,\nTemplate_Details VARCHAR(255) NOT NULL,\nPRIMARY KEY (Template_ID),\nFOREIGN KEY (Template_Type_Code) REFERENCES Ref_Template_Types (Template_Type_Code)\n)\n\nCREATE TABLE Documents (\nDocument_ID INTEGER NOT NULL,\nTemplate_ID INTEGER,\nDocument_Name VARCHAR(255),\nDocument_Description VARCHAR(255),\nOther_Details VARCHAR(255),\nPRIMARY KEY (Document_ID),\nFOREIGN KEY (Template_ID) REFERENCES Templates (Template_ID)\n)\n\nCREATE TABLE Paragraphs (\nParagraph_ID INTEGER NOT NULL,\nDocument_ID INTEGER NOT NULL,\nParagraph_Text VARCHAR(255),\nOther_Details VARCHAR(255),\nPRIMARY KEY (Paragraph_ID),\nFOREIGN KEY (Document_ID) REFERENCES Documents (Document_ID)\n)",
+  "candidates": [
+    {
+      "id": "T101-1",
+      "statements": [
+        "SELECT r.Template_Type_Code, COUNT(t.Template_ID) AS template_count FROM Ref_Template_Types r LEFT JOIN Templates t ON t.Template_Type_Code = r.Template_Type_Code GROUP BY r.Template_Type_Code",
+        "SELECT Template_Type_Code, COUNT(*) FROM Templates GROUP BY Template_Type_Code",
+        "SELECT r.Template_Type_Code, COUNT(t.Template_ID) AS template_count FROM Ref_Template_Types r LEFT JOIN Templates t ON r.Template_Type_Code = t.Template_Type_Code GROUP BY r.Template_Type_Code"
+      ],
+      "more_statements": 1,
+      "result": "Rows: 5\nTemplate_Type_Code | count(*)\nAD | 3\nBK | 6\nCV | 2\nPP | 6\nPPT | 3"
+    }
+  ]
+}

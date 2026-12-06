@@ -1,0 +1,30 @@
+{
+  "qid": "T119",
+  "readings": [
+    "Which countries of Africa have a population smaller than that of every country in Asia, that is below the smallest Asian population?",
+    "Which countries of Africa have a population smaller than that of at least one country in Asia, that is below the largest Asian population (any in the sense of the SQL operator ANY)?"
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T119-1",
+      "verdict": "correct",
+      "reason": "The smallest Asian population is 286000 (Maldives). Exactly five African countries lie below it: British Indian Ocean Territory (0), Saint Helena (6000), Seychelles (77000), Sao Tome and Principe (147000) and Mayotte (149000), and the next one, Western Sahara with 293000, is above it. The candidate lists exactly these five, which is the true answer when any means every.",
+      "evidence": [
+        "SELECT Name, Population FROM country WHERE Continent = 'Africa' AND Population < (SELECT min(Population) FROM country WHERE Continent = 'Asia') ORDER BY Name",
+        "SELECT Name, Population FROM country WHERE Continent = 'Asia' ORDER BY Population ASC LIMIT 5",
+        "SELECT Name, Population FROM country WHERE Continent = 'Africa' ORDER BY Population ASC LIMIT 8"
+      ]
+    },
+    {
+      "id": "T119-2",
+      "verdict": "correct",
+      "reason": "When any means at least one, an African country qualifies if some Asian country has a larger population. The largest Asian population is 1277558000 and the largest African one is 111506000 (Nigeria), so all 58 African countries qualify, and the candidate returns exactly these 58 rows. This is a true answer under the second reading only, which is why the question is marked ambiguous.",
+      "evidence": [
+        "SELECT count(*) AS below_some_asian FROM country a WHERE a.Continent = 'Africa' AND EXISTS (SELECT 1 FROM country b WHERE b.Continent = 'Asia' AND a.Population < b.Population)",
+        "SELECT Continent, count(*) AS countries, min(Population) AS min_pop, max(Population) AS max_pop FROM country WHERE Continent IN ('Africa', 'Asia') GROUP BY Continent",
+        "SELECT count(*) AS n FROM country WHERE Continent = 'Africa' AND Population < (SELECT max(Population) FROM country WHERE Continent = 'Asia')"
+      ]
+    }
+  ]
+}

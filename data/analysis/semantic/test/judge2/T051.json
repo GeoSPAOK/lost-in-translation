@@ -1,0 +1,17 @@
+{
+  "qid": "T051",
+  "readings": ["List the Template_ID of every template whose template type has the description 'Presentation'."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T051-1",
+      "verdict": "correct",
+      "reason": "The description 'Presentation' is stored cleanly (12 characters, no spaces) for the type code PPT, and exactly three templates carry the code PPT: 6, 7 and 10. The candidate returns exactly these three ids.",
+      "evidence": [
+        "SELECT Template_Type_Code, '[' || Template_Type_Description || ']' AS descr, length(Template_Type_Description) AS len FROM Ref_Template_Types",
+        "SELECT '[' || Template_Type_Code || ']' AS code, count(*) AS n FROM Templates GROUP BY Template_Type_Code",
+        "SELECT Template_ID, '[' || Template_Type_Code || ']' AS code FROM Templates WHERE upper(trim(Template_Type_Code)) IN (SELECT upper(trim(Template_Type_Code)) FROM Ref_Template_Types WHERE lower(trim(Template_Type_Description)) LIKE '%presentation%') ORDER BY Template_ID"
+      ]
+    }
+  ]
+}

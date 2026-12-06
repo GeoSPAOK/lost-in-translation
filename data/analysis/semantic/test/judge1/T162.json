@@ -1,0 +1,17 @@
+{
+  "qid": "T162",
+  "readings": ["Give the number of singers stored in the singer table."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T162-1",
+      "verdict": "correct",
+      "reason": "The singer table holds 6 rows with 6 different ids and 6 different names, so no singer is stored twice and the total number of singers is 6. No concert row points to a singer outside this table.",
+      "evidence": [
+        "SELECT count(*) AS total_rows, count(DISTINCT Singer_ID) AS distinct_ids, count(DISTINCT Name) AS distinct_names, count(DISTINCT lower(trim(Name))) AS distinct_norm_names FROM singer",
+        "SELECT Singer_ID, Name, Country, Song_Name, Age, Is_male FROM singer ORDER BY Singer_ID",
+        "SELECT count(DISTINCT Singer_ID) AS singers_in_concerts, (SELECT count(*) FROM singer_in_concert WHERE Singer_ID NOT IN (SELECT Singer_ID FROM singer)) AS rows_with_unknown_singer FROM singer_in_concert"
+      ]
+    }
+  ]
+}

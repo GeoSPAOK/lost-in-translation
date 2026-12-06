@@ -1,0 +1,18 @@
+{
+  "qid": "T197",
+  "db_id": "car_1",
+  "question": "What is the count of the car models produced in the United States?",
+  "schema": "CREATE TABLE \"continents\" (\n\"ContId\" INTEGER PRIMARY KEY,\n\"Continent\" TEXT\n)\n\nCREATE TABLE \"countries\" (\n\"CountryId\" INTEGER PRIMARY KEY,\n\"CountryName\" TEXT,\n\"Continent\" INTEGER,\nFOREIGN KEY (Continent) REFERENCES continents(ContId)\n)\n\nCREATE TABLE \"car_makers\" (\n\"Id\" INTEGER PRIMARY KEY,\n\"Maker\" TEXT,\n\"FullName\" TEXT,\n\"Country\" TEXT,\nFOREIGN KEY (Country) REFERENCES countries(CountryId)\n)\n\nCREATE TABLE \"model_list\" (\n\"ModelId\" INTEGER PRIMARY KEY,\n\"Maker\" INTEGER,\n\"Model\" TEXT UNIQUE,\nFOREIGN KEY (Maker) REFERENCES car_makers (Id)\n)\n\nCREATE TABLE \"car_names\" (\n\"MakeId\" INTEGER PRIMARY KEY,\n\"Model\" TEXT,\n\"Make\" TEXT,\nFOREIGN KEY (Model) REFERENCES model_list (Model)\n)\n\nCREATE TABLE \"cars_data\" (\n\"Id\" INTEGER PRIMARY KEY,\n\"MPG\" TEXT,\n\"Cylinders\" INTEGER,\n\"Edispl\" REAL,\n\"Horsepower\" TEXT,\n\"Weight\" INTEGER,\n\"Accelerate\" REAL,\n\"Year\" INTEGER,\nFOREIGN KEY (Id) REFERENCES car_names (MakeId)\n)",
+  "candidates": [
+    {
+      "id": "T197-1",
+      "statements": [
+        "SELECT COUNT(*) FROM model_list ml JOIN car_makers cm ON ml.Maker = cm.Id JOIN countries c ON CAST(cm.Country AS INTEGER) = c.CountryId WHERE lower(c.CountryName) IN ('usa','united states','us','united states of america')",
+        "SELECT count(*) FROM MODEL_LIST AS T1 JOIN CAR_MAKERS AS T2 ON T1.Maker = T2.Id JOIN COUNTRIES AS T3 ON T2.Country = T3.CountryId WHERE T3.CountryName = 'usa'",
+        "SELECT count(*) FROM model_list m JOIN car_makers k ON m.Maker = k.Id JOIN countries c ON k.Country = c.CountryId WHERE c.CountryName = 'usa'"
+      ],
+      "more_statements": 7,
+      "result": "Rows: 1\ncount(*)\n13"
+    }
+  ]
+}

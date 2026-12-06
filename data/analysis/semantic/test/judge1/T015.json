@@ -1,0 +1,18 @@
+{
+  "qid": "T015",
+  "readings": [
+    "For every concert give its name, its theme and the number of singers that take part in it."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T015-1",
+      "verdict": "correct",
+      "reason": "The table concert holds 6 concerts and each has at least one row in singer_in_concert, so none is left out. The counts per concert are 3, 2, 1, 1, 2 and 1, and the 10 rows of singer_in_concert all point to an existing singer and concert without repeats. The candidate returns exactly these six rows with name, theme and count, and keeps the two concerts named Week 1 apart.",
+      "evidence": [
+        "SELECT c.concert_ID, c.concert_Name, c.Theme, c.Stadium_ID, c.Year, count(sic.Singer_ID) AS singers, group_concat(sic.Singer_ID, ',') AS singer_ids FROM concert c LEFT JOIN singer_in_concert sic ON c.concert_ID = sic.concert_ID GROUP BY c.concert_ID ORDER BY c.concert_ID",
+        "SELECT sic.concert_ID, sic.Singer_ID, typeof(sic.Singer_ID) AS t, s.Name, c.concert_Name FROM singer_in_concert sic LEFT JOIN singer s ON s.Singer_ID = sic.Singer_ID LEFT JOIN concert c ON c.concert_ID = sic.concert_ID ORDER BY sic.concert_ID"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "qid": "T082",
+  "readings": [
+    "Give the name of the player with the most match wins and the rank points recorded for her at her most recent win, as her rank points changed from match to match.",
+    "Give the name of the player with the most match wins and every rank points value recorded for her as a winner.",
+    "Give the name of the player with the most match wins and her latest ranking points in the rankings table."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T082-1",
+      "verdict": "uncertain",
+      "reason": "The name is right: Angelique Kerber has the most wins, 22, with no tie (next is 21). But her 22 wins carry 12 different winner_rank_points from 3590 to 8000, and 3715 is the value of her earliest win of October 2013 only, the one row her statement happens to pick. The question names no date or match, so it cannot be decided whether one arbitrary value of the 12 counts as her rank points.",
+      "evidence": [
+        "SELECT winner_id, winner_name, count(*) AS wins, min(winner_rank_points) AS min_pts, max(winner_rank_points) AS max_pts, count(DISTINCT winner_rank_points) AS distinct_pts FROM matches GROUP BY winner_id, winner_name ORDER BY wins DESC LIMIT 3",
+        "SELECT tourney_date, tourney_name, match_num, round, winner_rank_points FROM matches WHERE winner_id = 201493 ORDER BY tourney_date, match_num",
+        "SELECT winner_name , winner_rank_points FROM matches GROUP BY winner_name ORDER BY count(*) DESC LIMIT 1"
+      ]
+    },
+    {
+      "id": "T082-2",
+      "verdict": "correct",
+      "reason": "Angelique Kerber has the most wins, 22, with no tie, and 7340 is the rank points recorded at her most recent win (Monterrey, tourney_date 20170403), the only win on that latest date. That is a true answer under the reading that takes her latest rank points as a winner.",
+      "evidence": [
+        "SELECT winner_id, winner_name, count(*) AS wins FROM matches GROUP BY winner_id, winner_name ORDER BY wins DESC LIMIT 3",
+        "SELECT tourney_date, tourney_name, match_num, round, winner_rank_points FROM matches WHERE winner_id = 201493 ORDER BY tourney_date DESC, match_num DESC LIMIT 3",
+        "SELECT winner_name, winner_rank_points FROM matches WHERE winner_id = (SELECT winner_id FROM matches GROUP BY winner_id ORDER BY COUNT(*) DESC LIMIT 1) ORDER BY tourney_date DESC, match_num DESC LIMIT 1"
+      ]
+    }
+  ]
+}

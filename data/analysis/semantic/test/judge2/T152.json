@@ -1,0 +1,17 @@
+{
+  "qid": "T152",
+  "readings": ["Count the different languages that the database lists as spoken in any country of the world."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T152-1",
+      "verdict": "correct",
+      "reason": "The countrylanguage table holds 984 rows with 457 different language names, and the count stays 457 after trimming spaces and ignoring letter case, with no empty names. The 10 languages listed only with a share of 0.0 are real small languages such as Ainu and Saame whose share is rounded down, so they are still spoken languages and belong in the count.",
+      "evidence": [
+        "SELECT count(DISTINCT Language) FROM countrylanguage",
+        "SELECT count(*) AS all_rows, count(DISTINCT Language) AS distinct_languages, count(DISTINCT lower(trim(Language))) AS distinct_normalised, sum(CASE WHEN Language IS NULL OR trim(Language) = '' THEN 1 ELSE 0 END) AS empty_names FROM countrylanguage",
+        "SELECT Language, count(*) AS countries, max(Percentage) AS max_pct FROM countrylanguage GROUP BY Language HAVING max(Percentage) = 0 ORDER BY Language"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "qid": "T030",
+  "readings": ["List the document ids of the documents that have at least two rows in Paragraphs."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T030-1",
+      "verdict": "correct",
+      "reason": "Counting paragraphs per document gives 3 for document 2394 and 2 each for 80, 651512 and 16514113, while the other six documents with paragraphs have 1. The candidate returns exactly these four ids, none missing and none extra.",
+      "evidence": [
+        "SELECT Document_ID, count(*) AS paragraphs FROM Paragraphs GROUP BY Document_ID ORDER BY paragraphs DESC, Document_ID",
+        "SELECT Paragraph_ID, Document_ID, Paragraph_Text FROM Paragraphs WHERE Document_ID IN (80, 2394, 651512, 16514113) ORDER BY Document_ID, Paragraph_ID",
+        "SELECT count(*) AS paragraphs, count(DISTINCT Paragraph_ID) AS paragraph_ids, count(DISTINCT Document_ID) AS documents_with_paragraphs FROM Paragraphs"
+      ]
+    }
+  ]
+}

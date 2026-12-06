@@ -1,0 +1,28 @@
+{
+  "qid": "P06",
+  "readings": [
+    "The student with the largest number of enrolment rows in Student_Enrolment over all programs, shown with first, middle and last name, student id and that number."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P06-1",
+      "verdict": "correct",
+      "reason": "Students 6 (Stanford Mona Rogahn) and 7 (Frida Aisha Huel) tie at 3 enrolment rows, the highest count; the 15 enrolment rows have 15 different ids and no unknown student. The result gives one of the tied students, student 7, with all five asked items and the count 3, and one tied row is acceptable.",
+      "evidence": [
+        "SELECT s.student_id, s.first_name, s.middle_name, s.last_name, count(*) AS enrolments FROM Students s JOIN Student_Enrolment e ON e.student_id = s.student_id GROUP BY s.student_id ORDER BY enrolments DESC, s.student_id",
+        "SELECT count(*) AS enrolment_rows, count(DISTINCT student_enrolment_id) AS distinct_ids, sum(student_id NOT IN (SELECT student_id FROM Students)) AS unknown_students, sum(degree_program_id NOT IN (SELECT degree_program_id FROM Degree_Programs)) AS unknown_programs FROM Student_Enrolment",
+        "SELECT s.first_name, s.middle_name, s.last_name, s.student_id, COUNT(*) AS num_enrollments FROM Students s JOIN Student_Enrolment e ON s.student_id = e.student_id GROUP BY s.student_id ORDER BY COUNT(*) DESC LIMIT 1"
+      ]
+    },
+    {
+      "id": "P06-2",
+      "verdict": "correct",
+      "reason": "The row holds id 7, the names Frida, Aisha and Huel and the count 3, and student 7 does have 3 enrolment rows, the highest count, tied with student 6. One of the tied students is acceptable, all five asked items are present, and the repeated student_id column changes nothing.",
+      "evidence": [
+        "SELECT s.student_id, s.first_name, s.middle_name, s.last_name, count(*) AS enrolments FROM Students s JOIN Student_Enrolment e ON e.student_id = s.student_id GROUP BY s.student_id ORDER BY enrolments DESC, s.student_id",
+        "SELECT T1.student_id , T1.first_name , T1.middle_name , T1.last_name , count(*) , T1.student_id FROM Students AS T1 JOIN Student_Enrolment AS T2 ON T1.student_id = T2.student_id GROUP BY T1.student_id ORDER BY count(*) DESC LIMIT 1"
+      ]
+    }
+  ]
+}

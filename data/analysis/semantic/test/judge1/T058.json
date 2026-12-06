@@ -1,0 +1,16 @@
+{
+  "qid": "T058",
+  "readings": ["Give the average of the injured figure over all recorded death events, where each row of the death table is one time."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T058-1",
+      "verdict": "correct",
+      "reason": "The death table holds 13 events, each with an integer injured value and no NULL, and they sum to 14 injured. 14 divided by 13 is 1.0769230769230769, the value of the candidate.",
+      "evidence": [
+        "SELECT count(*) AS n, count(injured) AS with_injured, sum(injured) AS total, avg(injured) AS mean, count(DISTINCT caused_by_ship_id) AS ships FROM death",
+        "SELECT id, caused_by_ship_id, note, killed, injured, typeof(injured) AS t FROM death ORDER BY id"
+      ]
+    }
+  ]
+}

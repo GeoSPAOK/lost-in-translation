@@ -1,0 +1,25 @@
+{
+  "qid": "T181",
+  "db_id": "singer",
+  "question": "What are the names of the singers who are not French citizens?",
+  "schema": "CREATE TABLE \"singer\" (\n\"Singer_ID\" int,\n\"Name\" text,\n\"Birth_Year\" real,\n\"Net_Worth_Millions\" real,\n\"Citizenship\" text,\nPRIMARY KEY (\"Singer_ID\")\n)\n\nCREATE TABLE \"song\" (\n\"Song_ID\" int,\n\"Title\" text,\n\"Singer_ID\" int,\n\"Sales\" real,\n\"Highest_Position\" real,\nPRIMARY KEY (\"Song_ID\"),\nFOREIGN KEY (\"Singer_ID\") REFERENCES `singer`(\"Singer_ID\")\n)",
+  "candidates": [
+    {
+      "id": "T181-1",
+      "statements": [
+        "SELECT Name FROM singer WHERE Citizenship != 'French'"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 8\nName\nLiliane Bettencourt\nChristy Walton\nAlice Walton\nIris Fontbona\nJacqueline Mars\nGina Rinehart\nSusanne Klatten\nAbigail Johnson"
+    },
+    {
+      "id": "T181-2",
+      "statements": [
+        "SELECT Name FROM singer WHERE Citizenship != \"France\"",
+        "SELECT Name FROM singer WHERE Citizenship != 'France'"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 7\nName\nChristy Walton\nAlice Walton\nIris Fontbona\nJacqueline Mars\nGina Rinehart\nSusanne Klatten\nAbigail Johnson"
+    }
+  ]
+}

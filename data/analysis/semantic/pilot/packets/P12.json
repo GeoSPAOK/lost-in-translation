@@ -1,0 +1,18 @@
+{
+  "qid": "P12",
+  "db_id": "course_teach",
+  "question": "Show the name of the teacher for the math course.",
+  "schema": "CREATE TABLE \"course\" (\n\"Course_ID\" int,\n\"Staring_Date\" text,\n\"Course\" text,\nPRIMARY KEY (\"Course_ID\")\n)\n\nCREATE TABLE \"teacher\" (\n\"Teacher_ID\" int,\n\"Name\" text,\n\"Age\" text,\n\"Hometown\" text,\nPRIMARY KEY (\"Teacher_ID\")\n)\n\nCREATE TABLE \"course_arrange\" (\n\"Course_ID\" int,\n\"Teacher_ID\" int,\n\"Grade\" int,\nPRIMARY KEY (\"Course_ID\",\"Teacher_ID\",\"Grade\"),\nFOREIGN KEY (\"Course_ID\") REFERENCES `course`(\"Course_ID\"),\nFOREIGN KEY (\"Teacher_ID\") REFERENCES `teacher`(\"Teacher_ID\")\n)",
+  "candidates": [
+    {
+      "id": "P12-1",
+      "statements": [
+        "SELECT t.Name FROM teacher t JOIN course_arrange ca ON t.Teacher_ID=ca.Teacher_ID JOIN course c ON c.Course_ID=ca.Course_ID WHERE c.Course='Math'",
+        "SELECT T3.Name FROM course_arrange AS T1 JOIN course AS T2 ON T1.Course_ID = T2.Course_ID JOIN teacher AS T3 ON T1.Teacher_ID = T3.Teacher_ID WHERE T2.Course = 'Math'",
+        "SELECT T3.Name FROM course_arrange AS T1 JOIN course AS T2 ON T1.Course_ID = T2.Course_ID JOIN teacher AS T3 ON T1.Teacher_ID = T3.Teacher_ID WHERE T2.Course = \"Math\""
+      ],
+      "more_statements": 3,
+      "result": "Rows: 2\nName\nKearsley Brown\nVicente Carretero"
+    }
+  ]
+}

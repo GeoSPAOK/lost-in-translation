@@ -1,0 +1,18 @@
+{
+  "qid": "T044",
+  "db_id": "flight_2",
+  "question": "How many flights land in Aberdeen or Abilene?",
+  "schema": "CREATE TABLE 'airlines' (\nuid INTEGER PRIMARY KEY,\nAirline TEXT,\nAbbreviation TEXT,\nCountry TEXT\n)\n\nCREATE TABLE 'airports' (\nCity TEXT,\nAirportCode TEXT PRIMARY KEY,\nAirportName TEXT,\nCountry TEXT,\nCountryAbbrev TEXT\n)\n\nCREATE TABLE 'flights' (\nAirline INTEGER,\nFlightNo INTEGER,\nSourceAirport TEXT,\nDestAirport TEXT,\nPRIMARY KEY(Airline, FlightNo),\nFOREIGN KEY (SourceAirport) REFERENCES airports(AirportCode),\nFOREIGN KEY (DestAirport) REFERENCES airports(AirportCode)\n)",
+  "candidates": [
+    {
+      "id": "T044-1",
+      "statements": [
+        "SELECT COUNT(*) FROM flights f JOIN airports a ON f.DestAirport = a.AirportCode WHERE TRIM(a.City) LIKE 'Aberdeen' OR TRIM(a.City) LIKE 'Abilene'",
+        "SELECT COUNT(*) FROM flights f JOIN airports a ON f.DestAirport = a.AirportCode WHERE TRIM(a.City) IN ('Aberdeen','Abilene')",
+        "SELECT COUNT(*) FROM flights WHERE DestAirport IN (SELECT AirportCode FROM airports WHERE City IN ('Aberdeen','Abilene'))"
+      ],
+      "more_statements": 3,
+      "result": "Rows: 1\ncount(*)\n0"
+    }
+  ]
+}

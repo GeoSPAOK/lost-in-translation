@@ -1,0 +1,19 @@
+{
+  "qid": "P09",
+  "readings": [
+    "The degree program with the most enrolled students, counted as enrolment records or as different students, shown with its id and its summary name (degree_summary_name).",
+    "The same program, shown with its id and its summary description (degree_summary_description) as the summary."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "P09-1",
+      "verdict": "correct",
+      "reason": "Program 9 has 3 enrolment records from 3 different students, and every other program has at most 2, so it is the single top program under both ways of counting. Its summary name is Bachelor, so the row 9, Bachelor holds the id and the summary under the first reading. The table also holds a summary description (voluptas for program 9), which is why the question is marked ambiguous.",
+      "evidence": [
+        "SELECT se.degree_program_id, dp.degree_summary_name, dp.degree_summary_description, count(*) AS enrolments, count(DISTINCT se.student_id) AS distinct_students FROM Student_Enrolment se LEFT JOIN Degree_Programs dp ON dp.degree_program_id = se.degree_program_id GROUP BY se.degree_program_id ORDER BY distinct_students DESC, enrolments DESC",
+        "SELECT degree_program_id, department_id, '[' || degree_summary_name || ']' AS degree_summary_name, degree_summary_description, other_details FROM Degree_Programs ORDER BY degree_program_id"
+      ]
+    }
+  ]
+}

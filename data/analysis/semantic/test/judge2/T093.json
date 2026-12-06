@@ -1,0 +1,20 @@
+{
+  "qid": "T093",
+  "readings": [
+    "The ids of students who appear as student_id in Friend (they have a friend) and as liked_id in Likes (someone likes them).",
+    "The ids of students who appear on either side of a friendship in Friend and as liked_id in Likes."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T093-1",
+      "verdict": "correct",
+      "reason": "Eight different students are liked (1101, 1247, 1304, 1468, 1501, 1689, 1709, 1934) and each of them has at least one row as student_id in Friend, so the eight ids are exactly the students who have friends and are liked. Counting friendships in either direction gives the same eight ids, so both readings agree, and no id is missing or extra.",
+      "evidence": [
+        "SELECT h.ID, h.name, (SELECT count(*) FROM Friend f WHERE f.student_id=h.ID) AS as_student, (SELECT count(*) FROM Friend f WHERE f.friend_id=h.ID) AS as_friend, (SELECT count(*) FROM Likes l WHERE l.liked_id=h.ID) AS liked_by, (SELECT count(*) FROM Likes l WHERE l.student_id=h.ID) AS likes_n FROM Highschooler h ORDER BY h.ID",
+        "SELECT ID FROM Highschooler WHERE ID IN (SELECT student_id FROM Friend) AND ID IN (SELECT liked_id FROM Likes) ORDER BY ID",
+        "SELECT ID FROM Highschooler WHERE (ID IN (SELECT student_id FROM Friend) OR ID IN (SELECT friend_id FROM Friend)) AND ID IN (SELECT liked_id FROM Likes) ORDER BY ID"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "qid": "T156",
+  "readings": ["List the names of the singers who took part in at least one concert held in the year 2014."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T156-1",
+      "verdict": "correct",
+      "reason": "Concerts 1, 2 and 4 are stored with the year '2014' and five singers took part in them: Timbaland, Justin Brown, John Nizinik, Tribal King and Rose White. The candidate lists exactly these five names, each once.",
+      "evidence": [
+        "SELECT s.Singer_ID, s.Name, count(*) AS concerts_in_2014, group_concat(c.concert_ID) AS concert_ids FROM singer s JOIN singer_in_concert sc ON s.Singer_ID = sc.Singer_ID JOIN concert c ON c.concert_ID = sc.concert_ID WHERE trim(c.Year) = '2014' GROUP BY s.Singer_ID, s.Name ORDER BY s.Singer_ID",
+        "SELECT concert_ID, concert_Name, '[' || Year || ']' AS year_stored, typeof(Year) AS year_type FROM concert ORDER BY concert_ID",
+        "SELECT DISTINCT s.Name FROM singer s JOIN singer_in_concert sc ON s.Singer_ID = sc.Singer_ID JOIN concert c ON c.concert_ID = sc.concert_ID WHERE c.Year = '2014'"
+      ]
+    },
+    {
+      "id": "T156-2",
+      "verdict": "correct",
+      "reason": "The six rows hold the same five singers of the 2014 concerts and no other name. Justin Brown appears twice only because he sang in two concerts of 2014 (concerts 1 and 2), and the question asks for a list of names without saying whether repeats are wanted, so the repeat is acceptable.",
+      "evidence": [
+        "SELECT T2.name FROM singer_in_concert AS T1 JOIN singer AS T2 ON T1.singer_id = T2.singer_id JOIN concert AS T3 ON T1.concert_id = T3.concert_id WHERE T3.year = 2014",
+        "SELECT s.Singer_ID, s.Name, count(*) AS concerts_in_2014, group_concat(c.concert_ID) AS concert_ids FROM singer s JOIN singer_in_concert sc ON s.Singer_ID = sc.Singer_ID JOIN concert c ON c.concert_ID = sc.concert_ID WHERE trim(c.Year) = '2014' GROUP BY s.Singer_ID, s.Name ORDER BY s.Singer_ID"
+      ]
+    }
+  ]
+}

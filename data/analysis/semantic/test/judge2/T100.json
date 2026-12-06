@@ -1,0 +1,29 @@
+{
+  "qid": "T100",
+  "readings": [
+    "The first and last name of every player, listed from the earliest birth date to the latest."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T100-1",
+      "verdict": "correct",
+      "reason": "The result has one row for each of the 20662 players, with first and last name joined into one full name and no NULL name. Birth dates are stored as integers of the form YYYYMMDD, so the ascending order is by date from Thelma Long (19181014) on, and the 518 players with an empty birth date come last.",
+      "evidence": [
+        "SELECT (SELECT count(*) FROM (SELECT first_name || ' ' || last_name AS full_name FROM players ORDER BY birth_date)) AS rows_1, (SELECT count(*) FROM (SELECT first_name || ' ' || last_name AS full_name FROM players) WHERE full_name IS NULL) AS null_full_names, (SELECT count(*) FROM (SELECT first_name , last_name FROM players ORDER BY birth_date)) AS rows_2, (SELECT count(*) FROM players) AS players",
+        "SELECT typeof(birth_date) AS t, length(birth_date) AS len, count(*) AS n, min(birth_date) AS mn, max(birth_date) AS mx FROM players GROUP BY typeof(birth_date), length(birth_date)",
+        "SELECT rn, first_name, last_name, birth_date, typeof(birth_date) AS t FROM (SELECT row_number() OVER (ORDER BY birth_date) AS rn, first_name, last_name, birth_date FROM players) WHERE rn IN (1, 2, 3, 10000, 20142, 20143, 20144, 20145, 20146, 20662) ORDER BY rn"
+      ]
+    },
+    {
+      "id": "T100-2",
+      "verdict": "correct",
+      "reason": "The result has one row for each of the 20662 players and gives the first name and the last name, which together are the full name. The rows are in ascending order of birth date, stored as integers of the form YYYYMMDD, starting with Thelma Long (19181014), and the 518 players with an empty birth date come last.",
+      "evidence": [
+        "SELECT (SELECT count(*) FROM (SELECT first_name || ' ' || last_name AS full_name FROM players ORDER BY birth_date)) AS rows_1, (SELECT count(*) FROM (SELECT first_name || ' ' || last_name AS full_name FROM players) WHERE full_name IS NULL) AS null_full_names, (SELECT count(*) FROM (SELECT first_name , last_name FROM players ORDER BY birth_date)) AS rows_2, (SELECT count(*) FROM players) AS players",
+        "SELECT typeof(birth_date) AS t, length(birth_date) AS len, count(*) AS n, min(birth_date) AS mn, max(birth_date) AS mx FROM players GROUP BY typeof(birth_date), length(birth_date)",
+        "SELECT player_id, first_name, last_name, birth_date FROM players ORDER BY birth_date LIMIT 15"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "qid": "T098",
+  "db_id": "singer",
+  "question": "List the name of singers that do not have any song.",
+  "schema": "CREATE TABLE \"singer\" (\n\"Singer_ID\" int,\n\"Name\" text,\n\"Birth_Year\" real,\n\"Net_Worth_Millions\" real,\n\"Citizenship\" text,\nPRIMARY KEY (\"Singer_ID\")\n)\n\nCREATE TABLE \"song\" (\n\"Song_ID\" int,\n\"Title\" text,\n\"Singer_ID\" int,\n\"Sales\" real,\n\"Highest_Position\" real,\nPRIMARY KEY (\"Song_ID\"),\nFOREIGN KEY (\"Singer_ID\") REFERENCES `singer`(\"Singer_ID\")\n)",
+  "candidates": [
+    {
+      "id": "T098-1",
+      "statements": [
+        "SELECT Name FROM singer WHERE Singer_ID NOT IN (SELECT Singer_ID FROM song WHERE Singer_ID IS NOT NULL)",
+        "SELECT Name FROM singer WHERE Singer_ID NOT IN (SELECT Singer_ID FROM song)"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 2\nName\nAlice Walton\nAbigail Johnson"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "qid": "T106",
+  "readings": [
+    "The best rank that any losing player held, where rank 1 is the highest rank in tennis, so the smallest loser_rank value.",
+    "The largest number stored in loser_rank over all matches, reading highest as the highest rank number."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T106-1",
+      "verdict": "correct",
+      "reason": "All 278 matches hold an integer loser_rank and the smallest is 1: the player ranked number 1 lost 16 matches. Rank 1 carries the most ranking points (up to 9945, against 544 for rank 112), so 1 is the highest rank in the usual sense of a ranking.",
+      "evidence": [
+        "SELECT MIN(loser_rank), MAX(loser_rank), count(*), count(loser_rank) FROM matches",
+        "SELECT loser_rank, count(*) FROM matches GROUP BY loser_rank ORDER BY loser_rank LIMIT 8",
+        "SELECT loser_rank, min(loser_rank_points), max(loser_rank_points) FROM matches WHERE loser_rank IN (1,2,3,50,100,112) GROUP BY loser_rank"
+      ]
+    },
+    {
+      "id": "T106-2",
+      "verdict": "correct",
+      "reason": "The largest loser_rank value over the 278 matches is 112, held by one loser, and no value is NULL. This is a true answer when highest rank is read literally as the highest rank number, which a person asking about the column could mean, although it is the worst rank and not the best one.",
+      "evidence": [
+        "SELECT MIN(loser_rank), MAX(loser_rank), count(*), count(loser_rank) FROM matches",
+        "SELECT loser_rank, count(*) FROM matches GROUP BY loser_rank ORDER BY loser_rank DESC LIMIT 8",
+        "SELECT loser_name, loser_rank, loser_rank_points, winner_name, winner_rank, tourney_name, year FROM matches WHERE loser_rank = 112"
+      ]
+    }
+  ]
+}

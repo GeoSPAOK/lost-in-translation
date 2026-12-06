@@ -1,0 +1,29 @@
+{
+  "qid": "T150",
+  "readings": [
+    "Students who have at least 2 rows in Likes as the liker (student_id), i.e. the student likes at least 2 others.",
+    "Students who have received at least 2 likes, i.e. appear as liked_id in at least 2 rows of Likes."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T150-1",
+      "verdict": "correct",
+      "reason": "Under the reading that a student 'has' the like records where they are student_id, no student qualifies: each of the 10 likers appears exactly once. The empty result is therefore a true answer for that reading, and no Likes row is orphaned, so the join loses nothing.",
+      "evidence": [
+        "SELECT student_id, count(*) c FROM Likes GROUP BY student_id HAVING count(*) >= 2",
+        "SELECT T2.name, T1.student_id, count(*) c FROM Likes AS T1 JOIN Highschooler AS T2 ON T1.student_id = T2.id GROUP BY T1.student_id ORDER BY c DESC",
+        "SELECT (SELECT count(*) FROM Likes) n, (SELECT count(*) FROM Likes WHERE student_id NOT IN (SELECT ID FROM Highschooler)) orphan_s, (SELECT count(*) FROM Likes WHERE liked_id NOT IN (SELECT ID FROM Highschooler)) orphan_l, (SELECT count(*) FROM Highschooler) h, (SELECT count(distinct name) FROM Highschooler) dn"
+      ]
+    },
+    {
+      "id": "T150-2",
+      "verdict": "correct",
+      "reason": "Under the reading that a student 'has likes' when others like them, exactly two students are liked twice: ids 1468 (Kris) and 1709 (Cassandra). Every other liked student has one like, so the result Kris, Cassandra is complete and has nothing extra.",
+      "evidence": [
+        "SELECT H.name, L.liked_id, count(*) c FROM Likes L JOIN Highschooler H ON L.liked_id = H.ID GROUP BY L.liked_id ORDER BY c DESC",
+        "SELECT liked_id, count(*) c FROM Likes GROUP BY liked_id HAVING count(*) >= 2"
+      ]
+    }
+  ]
+}

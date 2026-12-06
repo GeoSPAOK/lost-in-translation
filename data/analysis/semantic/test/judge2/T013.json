@@ -1,0 +1,19 @@
+{
+  "qid": "T013",
+  "readings": [
+    "Show the id and the name of every country that has more than 3 car makers, together with every country that has a car maker whose model list holds the model fiat."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T013-1",
+      "verdict": "correct",
+      "reason": "Three countries have more than 3 car makers: japan (5), usa (4) and germany (4), while france has exactly 3. The only model named fiat belongs to maker 9 (fiat), whose country is 5, italy. The candidate returns exactly these four countries with id and name.",
+      "evidence": [
+        "SELECT c.CountryId, c.CountryName, count(m.Id) AS makers FROM countries c LEFT JOIN car_makers m ON c.CountryId = m.Country GROUP BY c.CountryId ORDER BY makers DESC",
+        "SELECT ml.ModelId, ml.Maker, ml.Model, m.Maker AS maker_name, m.FullName, m.Country, c.CountryName FROM model_list ml LEFT JOIN car_makers m ON m.Id = ml.Maker LEFT JOIN countries c ON c.CountryId = m.Country WHERE lower(trim(ml.Model)) LIKE '%fiat%'",
+        "SELECT T1.CountryId, T1.CountryName FROM countries T1 JOIN car_makers T2 ON T1.CountryId = T2.Country GROUP BY T1.CountryId HAVING count(*) > 3 UNION SELECT T1.CountryId, T1.CountryName FROM countries T1 JOIN car_makers T2 ON T1.CountryId = T2.Country JOIN model_list T3 ON T2.Id = T3.Maker WHERE T3.Model = 'fiat'"
+      ]
+    }
+  ]
+}

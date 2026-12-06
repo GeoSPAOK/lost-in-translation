@@ -1,0 +1,17 @@
+{
+  "qid": "T025",
+  "readings": ["Give the document id and document name of the document that has the largest number of rows in Paragraphs."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T025-1",
+      "verdict": "correct",
+      "reason": "Document 2394, stored with the name 'Customer reviews', has 3 paragraphs and is the only document at that maximum: the next documents have 2. The candidate returns this id and name, and every paragraph belongs to an existing document.",
+      "evidence": [
+        "SELECT p.Document_ID, d.Document_Name, count(*) AS paragraphs FROM Paragraphs p LEFT JOIN Documents d ON d.Document_ID = p.Document_ID GROUP BY p.Document_ID ORDER BY paragraphs DESC, p.Document_ID",
+        "SELECT max(n) AS most_paragraphs, sum(n = (SELECT max(c) FROM (SELECT count(*) AS c FROM Paragraphs GROUP BY Document_ID))) AS documents_at_max FROM (SELECT count(*) AS n FROM Paragraphs GROUP BY Document_ID)",
+        "SELECT count(*) AS paragraphs, count(DISTINCT Paragraph_ID) AS paragraph_ids, sum(Document_ID NOT IN (SELECT Document_ID FROM Documents)) AS orphan_paragraphs FROM Paragraphs"
+      ]
+    }
+  ]
+}

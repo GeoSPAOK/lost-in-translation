@@ -1,0 +1,17 @@
+{
+  "qid": "T055",
+  "readings": ["Give the number of rows of the country table whose continent is Asia."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T055-1",
+      "verdict": "correct",
+      "reason": "The continent is stored cleanly as 'Asia' with no spaces or other letter case, and 51 countries with 51 different codes and names carry it. A comparison without case and spaces also gives 51, the candidate's number.",
+      "evidence": [
+        "SELECT '[' || Continent || ']' AS continent, count(*) AS n, count(DISTINCT Code) AS codes FROM country GROUP BY Continent ORDER BY n DESC",
+        "SELECT count(*) AS asia_normalised FROM country WHERE lower(trim(Continent)) = 'asia'",
+        "SELECT count(*) AS like_asia, count(DISTINCT Name) AS names FROM country WHERE Continent LIKE '%asia%'"
+      ]
+    }
+  ]
+}

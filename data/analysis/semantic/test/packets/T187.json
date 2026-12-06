@@ -1,0 +1,26 @@
+{
+  "qid": "T187",
+  "db_id": "flight_2",
+  "question": "Find the abbreviation and country of the airline that has fewest number of flights?",
+  "schema": "CREATE TABLE 'airlines' (\nuid INTEGER PRIMARY KEY,\nAirline TEXT,\nAbbreviation TEXT,\nCountry TEXT\n)\n\nCREATE TABLE 'airports' (\nCity TEXT,\nAirportCode TEXT PRIMARY KEY,\nAirportName TEXT,\nCountry TEXT,\nCountryAbbrev TEXT\n)\n\nCREATE TABLE 'flights' (\nAirline INTEGER,\nFlightNo INTEGER,\nSourceAirport TEXT,\nDestAirport TEXT,\nPRIMARY KEY(Airline, FlightNo),\nFOREIGN KEY (SourceAirport) REFERENCES airports(AirportCode),\nFOREIGN KEY (DestAirport) REFERENCES airports(AirportCode)\n)",
+  "candidates": [
+    {
+      "id": "T187-1",
+      "statements": [
+        "SELECT a.Abbreviation, a.Country FROM airlines a JOIN flights f ON a.uid = f.Airline GROUP BY a.uid ORDER BY COUNT(*) ASC LIMIT 1",
+        "SELECT a.Abbreviation, a.Country FROM airlines a JOIN flights f ON f.Airline = a.uid GROUP BY a.uid ORDER BY COUNT(*) ASC LIMIT 1",
+        "SELECT a.Abbreviation, a.Country FROM airlines a JOIN flights f ON TRIM(f.Airline) = TRIM(CAST(a.uid AS TEXT)) GROUP BY a.uid ORDER BY COUNT(*) ASC LIMIT 1"
+      ],
+      "more_statements": 1,
+      "result": "Rows: 1\nAbbreviation | Country\nUAL | USA"
+    },
+    {
+      "id": "T187-2",
+      "statements": [
+        "SELECT T1.Abbreviation , T1.Country FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid = T2.Airline GROUP BY T1.Airline ORDER BY count(*) LIMIT 1"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\nAbbreviation | Country\nAirTran | USA"
+    }
+  ]
+}

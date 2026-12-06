@@ -1,0 +1,18 @@
+{
+  "qid": "T090",
+  "readings": [
+    "Give the population, the name and the head of state of the country with the largest surface area."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T090-1",
+      "verdict": "correct",
+      "reason": "The Russian Federation has the largest surface area, 17075400, ahead of Antarctica with 13120000, and no other country ties with it. Its stored population is 146934000 and its head of state is Vladimir Putin, so the candidate holds all three asked items with the right values.",
+      "evidence": [
+        "SELECT Code, Name, SurfaceArea, Population, HeadOfState FROM country ORDER BY SurfaceArea DESC LIMIT 5",
+        "SELECT count(*) AS countries, count(SurfaceArea) AS with_area, max(SurfaceArea) AS largest_area, (SELECT count(*) FROM country WHERE SurfaceArea = (SELECT max(SurfaceArea) FROM country)) AS countries_with_largest_area FROM country"
+      ]
+    }
+  ]
+}

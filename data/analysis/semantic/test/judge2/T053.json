@@ -1,0 +1,24 @@
+{
+  "qid": "T053",
+  "readings": [
+    "List the languages that exactly one country with the government form 'Republic' uses, whatever other countries use them.",
+    "List the languages that only one country in the whole database uses, where that country has the government form 'Republic'.",
+    "Either of the two readings above, with 'republic government' meaning any government form that contains the word Republic, such as Federal Republic or Islamic Republic."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T053-1",
+      "verdict": "correct",
+      "reason": "Under the reading 'used by exactly one country whose government form is Republic' the database gives 258 languages, and the candidate returns these 258 (same first rows, same count). Other reasonable readings give 228, 306 or 286 languages, for example Korean is used by six countries of which one is a 'Republic', so the question is ambiguous, but the candidate is a true answer under the first reading.",
+      "evidence": [
+        "SELECT count(*) AS r1_exact_republic FROM (SELECT cl.Language FROM countrylanguage cl JOIN country c ON cl.CountryCode = c.Code WHERE c.GovernmentForm = 'Republic' GROUP BY cl.Language HAVING COUNT(DISTINCT cl.CountryCode) = 1)",
+        "SELECT cl.Language FROM countrylanguage cl JOIN country c ON cl.CountryCode = c.Code WHERE c.GovernmentForm = 'Republic' GROUP BY cl.Language HAVING COUNT(DISTINCT cl.CountryCode) = 1 ORDER BY cl.Language LIMIT 12",
+        "SELECT count(*) AS r2_single_country_overall_and_republic FROM (SELECT cl.Language FROM countrylanguage cl JOIN country c ON cl.CountryCode = c.Code GROUP BY cl.Language HAVING COUNT(DISTINCT cl.CountryCode) = 1 AND max(c.GovernmentForm) = 'Republic')",
+        "SELECT count(*) AS r3_any_kind_of_republic FROM (SELECT cl.Language FROM countrylanguage cl JOIN country c ON cl.CountryCode = c.Code WHERE lower(c.GovernmentForm) LIKE '%republic%' GROUP BY cl.Language HAVING COUNT(DISTINCT cl.CountryCode) = 1)",
+        "SELECT '[' || GovernmentForm || ']' AS form, count(*) AS n FROM country WHERE lower(GovernmentForm) LIKE '%republic%' GROUP BY GovernmentForm ORDER BY n DESC",
+        "SELECT c.Name, c.GovernmentForm FROM countrylanguage cl JOIN country c ON cl.CountryCode = c.Code WHERE cl.Language = 'Korean' ORDER BY c.Name"
+      ]
+    }
+  ]
+}

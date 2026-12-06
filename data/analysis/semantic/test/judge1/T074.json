@@ -1,0 +1,16 @@
+{
+  "qid": "T074",
+  "readings": ["List each nationality that at least two rows of the people table share."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T074-1",
+      "verdict": "correct",
+      "reason": "The people table holds 7 people: 6 with nationality Russia and 1 with Bulgaria, with no spelling or spacing variants. Russia is the only nationality with two or more people, which is the candidate's result.",
+      "evidence": [
+        "SELECT lower(trim(Nationality)) AS nationality, count(*) AS people FROM people GROUP BY lower(trim(Nationality)) ORDER BY people DESC",
+        "SELECT People_ID, '[' || Nationality || ']' AS nationality, Name FROM people ORDER BY Nationality"
+      ]
+    }
+  ]
+}

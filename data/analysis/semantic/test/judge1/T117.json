@@ -1,0 +1,17 @@
+{
+  "qid": "T117",
+  "readings": ["List the name of every employee, ordered from the youngest to the oldest."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T117-1",
+      "verdict": "correct",
+      "reason": "The employee table holds 10 rows, each with a name and an integer age, and the candidate lists all 10 names in ascending order of age, from George Chuter (23) to Mark Regan (43). Lee Mears, Tim Payne and Matt Stevens are all 29, so any order among these three is in ascending order of age.",
+      "evidence": [
+        "SELECT Employee_ID, Name, Age, typeof(Age) AS ty FROM employee ORDER BY Age ASC, Employee_ID",
+        "SELECT Age, count(*) AS n, group_concat(Name, ' / ') AS names FROM employee GROUP BY Age ORDER BY Age",
+        "SELECT count(*) AS n, count(Name) AS names, count(Age) AS ages FROM employee"
+      ]
+    }
+  ]
+}

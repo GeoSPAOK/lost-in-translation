@@ -1,0 +1,27 @@
+{
+  "qid": "T149",
+  "readings": [
+    "For the countries of the continent North America that have a surface area above 3000, give the sum of their populations and the average of their surface areas."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T149-1",
+      "verdict": "correct",
+      "reason": "The continent is stored as 'North America' for 37 countries, and 18 of them have a surface area above 3000 (none is exactly 3000). Their populations sum to 480753000 and their average area is 1344763.72, which is what the candidate returns.",
+      "evidence": [
+        "SELECT count(*) AS countries, sum(Population) AS total_population, avg(SurfaceArea) AS average_area FROM country WHERE lower(trim(Continent)) = 'north america' AND SurfaceArea > 3000",
+        "SELECT '[' || Continent || ']' AS continent_in_brackets, count(*) AS countries, sum(SurfaceArea > 3000) AS area_over_3000 FROM country GROUP BY Continent ORDER BY Continent"
+      ]
+    },
+    {
+      "id": "T149-2",
+      "verdict": "incorrect",
+      "reason": "The candidate returns NULL for both items only because it compares the continent with the lower-case text 'north america', while the database stores 'North America': no row matches that exact text. The database does hold 18 North American countries above 3000 in area, with a total population of 480753000 and an average area of 1344763.72, so NULL is not a true answer.",
+      "evidence": [
+        "SELECT sum(Continent = 'north america') AS exact_lower_case_match, sum(Continent = 'North America') AS stored_form_match, sum(lower(trim(Continent)) = 'north america' AND SurfaceArea > 3000) AS north_america_over_3000 FROM country",
+        "SELECT count(*) AS countries, sum(Population) AS total_population, avg(SurfaceArea) AS average_area FROM country WHERE lower(trim(Continent)) = 'north america' AND SurfaceArea > 3000"
+      ]
+    }
+  ]
+}

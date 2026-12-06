@@ -1,0 +1,16 @@
+{
+  "qid": "T009",
+  "readings": ["Give the country_code that has the largest number of rows in the players table."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T009-1",
+      "verdict": "correct",
+      "reason": "USA has 2217 players, far ahead of the next code, ITA with 866, so there is no tie for the top. The players table has one row per player (20662 rows, 20662 different ids), no NULL or empty code, and no code stored in two forms, so USA is the code with the most players.",
+      "evidence": [
+        "SELECT '[' || country_code || ']' AS country_code, count(*) AS players FROM players GROUP BY country_code ORDER BY count(*) DESC, country_code LIMIT 10",
+        "SELECT count(*) AS player_rows, count(DISTINCT player_id) AS distinct_player_ids, sum(country_code IS NULL) AS null_codes, sum(trim(country_code) = '') AS empty_codes, count(DISTINCT country_code) AS distinct_codes, count(DISTINCT upper(trim(country_code))) AS distinct_codes_ignoring_case_and_spaces FROM players"
+      ]
+    }
+  ]
+}

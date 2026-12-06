@@ -1,0 +1,17 @@
+{
+  "qid": "T080",
+  "db_id": "museum_visit",
+  "question": "Find the name and age of the visitor who bought the most tickets at once.",
+  "schema": "CREATE TABLE \"museum\" (\n\"Museum_ID\" int,\n\"Name\" text,\n\"Num_of_Staff\" int,\n\"Open_Year\" text,\nPRIMARY KEY (\"Museum_ID\")\n)\n\nCREATE TABLE \"visitor\" (\n\"ID\" int,\n\"Name\" text,\n\"Level_of_membership\" int,\n\"Age\" int,\nPRIMARY KEY (\"ID\")\n)\n\nCREATE TABLE \"visit\" (\n\"Museum_ID\" int,\n\"visitor_ID\" text,\n\"Num_of_Ticket\" int,\n\"Total_spent\" real,\nPRIMARY KEY (\"Museum_ID\",\"visitor_ID\"),\nFOREIGN KEY (\"Museum_ID\") REFERENCES `museum`(\"Museum_ID\"),\nFOREIGN KEY (\"visitor_ID\") REFERENCES `visitor`(\"ID\")\n)",
+  "candidates": [
+    {
+      "id": "T080-1",
+      "statements": [
+        "SELECT v.Name, v.Age FROM visitor v JOIN visit t ON v.ID = t.visitor_ID ORDER BY t.Num_of_Ticket DESC LIMIT 1",
+        "SELECT t1.name , t1.age FROM visitor AS t1 JOIN visit AS t2 ON t1.id = t2.visitor_id ORDER BY t2.num_of_ticket DESC LIMIT 1"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\nName | Age\nArjen Robben | 27"
+    }
+  ]
+}

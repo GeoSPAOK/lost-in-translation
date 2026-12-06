@@ -1,0 +1,18 @@
+{
+  "qid": "T031",
+  "readings": [
+    "Find the country that has the largest number of rows in TV_Channel and return that country with its number of channels."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T031-1",
+      "verdict": "correct",
+      "reason": "The 15 channels fall into three countries: Italy 12, United Kingdom 2, Poland 1. Italy is the single top country with no tie, no NULL country and no spelling variants, and the result gives the country and its count of 12.",
+      "evidence": [
+        "SELECT Country, COUNT(*) AS n FROM TV_Channel GROUP BY Country ORDER BY n DESC",
+        "SELECT count(*) AS all_rows, count(Country) AS with_country, count(DISTINCT id) AS ids, count(DISTINCT trim(lower(Country))) AS countries_norm, count(DISTINCT Country) AS countries_raw FROM TV_Channel"
+      ]
+    }
+  ]
+}

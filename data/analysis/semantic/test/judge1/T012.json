@@ -1,0 +1,18 @@
+{
+  "qid": "T012",
+  "readings": [
+    "Give the Episode and the Rating of the three rows of TV_series with the highest Rating."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T012-1",
+      "verdict": "correct",
+      "reason": "Of the 12 rows of TV_series the three highest ratings are 5.8 (A Love of a Lifetime), 5.3 (Friendly Skies) and 4.4 (Game Three), and the fourth is 4.3, so no tie touches the cut. Rating is stored as text, but every value has one digit before the point and no NULL, so text order and number order agree. The candidate returns exactly these three rows with Episode and Rating.",
+      "evidence": [
+        "SELECT id, Episode, Rating, typeof(Rating) AS t, CAST(Rating AS REAL) AS r, Channel FROM TV_series ORDER BY CAST(Rating AS REAL) DESC",
+        "SELECT Episode, Rating FROM TV_series ORDER BY CAST(Rating AS REAL) DESC LIMIT 3"
+      ]
+    }
+  ]
+}

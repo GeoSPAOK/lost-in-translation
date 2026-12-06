@@ -1,0 +1,17 @@
+{
+  "qid": "T195",
+  "db_id": "battle_death",
+  "question": "What are the death and injury situations caused by the ship with tonnage 't'?",
+  "schema": "CREATE TABLE \"battle\" (\n\"id\" int,\n\"name\" text,\n\"date\" text,\n\"bulgarian_commander\" text,\n\"latin_commander\" text,\n\"result\" text,\nprimary key(\"id\")\n)\n\nCREATE TABLE \"ship\" (\n\"lost_in_battle\" int,\n\"id\" int,\n\"name\" text,\n\"tonnage\" text,\n\"ship_type\" text,\n\"location\" text,\n\"disposition_of_ship\" text,\nprimary key(\"id\"),\nforeign key (`lost_in_battle`) references `battle`(\"id\")\n)\n\nCREATE TABLE \"death\" (\n\"caused_by_ship_id\" int,\n\"id\" int,\n\"note\" text,\n\"killed\" int,\n\"injured\" int,\nprimary key(\"id\"),\nforeign key (\"caused_by_ship_id\") references `ship`(\"id\")\n)",
+  "candidates": [
+    {
+      "id": "T195-1",
+      "statements": [
+        "SELECT d.killed, d.injured FROM death d JOIN ship s ON d.caused_by_ship_id = s.id WHERE s.tonnage = 't'",
+        "SELECT T1.killed , T1.injured FROM death AS T1 JOIN ship AS t2 ON T1.caused_by_ship_id = T2.id WHERE T2.tonnage = 't'"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 11 (first 10 shown)\nkilled | injured\n8 | 0\n3 | 0\n25 | 0\n2 | 0\n0 | 0\n4 | 5\n0 | 0\n29 | 0\n0 | 0\n0 | 0"
+    }
+  ]
+}

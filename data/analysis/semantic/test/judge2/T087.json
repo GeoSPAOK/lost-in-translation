@@ -1,0 +1,17 @@
+{
+  "qid": "T087",
+  "readings": [
+    "Count the templates stored in the Templates table."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T087-1",
+      "verdict": "correct",
+      "reason": "The Templates table holds 20 rows with 20 different Template_ID values, so no template is repeated and the number of templates is 20.",
+      "evidence": [
+        "SELECT count(*) AS templates, count(DISTINCT Template_ID) AS distinct_ids FROM Templates"
+      ]
+    }
+  ]
+}

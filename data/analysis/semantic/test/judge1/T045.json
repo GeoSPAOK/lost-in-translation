@@ -1,0 +1,16 @@
+{
+  "qid": "T045",
+  "readings": ["Return the countries on the continent europe that have 3 or more car makers in car_makers."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T045-1",
+      "verdict": "correct",
+      "reason": "The continent is stored as 'europe' with id 2 and holds six countries. Germany has 4 car makers and France has 3, while Sweden has 2, Italy and the UK 1 each and Russia none, so exactly germany and france have at least 3. The candidate returns these two countries.",
+      "evidence": [
+        "SELECT c.CountryId, '[' || c.CountryName || ']' AS country, ct.Continent, count(m.Id) AS makers, count(DISTINCT m.Maker) AS distinct_makers FROM countries c JOIN continents ct ON c.Continent = ct.ContId LEFT JOIN car_makers m ON CAST(m.Country AS INTEGER) = c.CountryId GROUP BY c.CountryId ORDER BY ct.Continent, makers DESC",
+        "SELECT Id, Maker, FullName, '[' || Country || ']' AS country, typeof(Country) AS country_type FROM car_makers ORDER BY CAST(Country AS INTEGER), Id"
+      ]
+    }
+  ]
+}

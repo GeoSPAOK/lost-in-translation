@@ -1,0 +1,28 @@
+{
+  "qid": "P04",
+  "readings": [
+    "The student details are the values of the column other_student_details, one per student, listed in descending alphabetical order.",
+    "The student details are the full records of all students, listed in descending alphabetical order of their details text (other_student_details)."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "P04-1",
+      "verdict": "correct",
+      "reason": "It returns the other_student_details value of all 15 students, none NULL, in descending alphabetical order from voluptatem to assumenda. That is the full answer under the reading that the details are this column. All values are lower case without spaces, and the two omnis rows tie, so their order is free.",
+      "evidence": [
+        "SELECT other_student_details FROM Students ORDER BY other_student_details DESC",
+        "SELECT count(*) AS n_students, count(other_student_details) AS n_details, count(DISTINCT other_student_details) AS n_distinct, sum(other_student_details <> lower(other_student_details)) AS n_with_upper_case, sum(other_student_details <> trim(other_student_details)) AS n_with_spaces FROM Students"
+      ]
+    },
+    {
+      "id": "P04-2",
+      "verdict": "correct",
+      "reason": "It returns all 15 student records with every column, ordered by other_student_details from voluptatem down to assumenda. The details column is there in the asked order and the further columns do not make it wrong, so it answers both readings.",
+      "evidence": [
+        "SELECT * FROM Students ORDER BY other_student_details DESC",
+        "SELECT student_id, first_name, last_name, '[' || other_student_details || ']' AS other_student_details FROM Students ORDER BY other_student_details DESC"
+      ]
+    }
+  ]
+}

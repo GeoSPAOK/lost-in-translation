@@ -1,0 +1,17 @@
+{
+  "qid": "T137",
+  "readings": ["Give the language that the fewest TV channels use, together with the number of TV channels that use it."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T137-1",
+      "verdict": "correct",
+      "reason": "The 15 TV channels use two languages: English for 3 channels and Italian for 12, with no tie, no NULL and no variant spelling. English with 3 is the language used by the fewest channels, and the result holds both asked items, the language and the number.",
+      "evidence": [
+        "SELECT Language, count(*) AS n FROM TV_Channel GROUP BY Language ORDER BY n, Language",
+        "SELECT trim(lower(Language)) AS lang, count(*) AS n FROM TV_Channel GROUP BY lang ORDER BY n, lang",
+        "SELECT count(*) AS channels, count(Language) AS with_language, count(DISTINCT id) AS ids FROM TV_Channel"
+      ]
+    }
+  ]
+}

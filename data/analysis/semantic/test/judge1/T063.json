@@ -1,0 +1,18 @@
+{
+  "qid": "T063",
+  "readings": ["Give the first name of every student whose permanent address id differs from the current address id."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T063-1",
+      "verdict": "correct",
+      "reason": "Of the 15 students, 14 have a permanent_address_id that differs from the current_address_id and only Milton (9 and 9) does not; the candidate lists exactly these 14 first names. All 15 first names are different, so DISTINCT changes nothing, and no two address ids hold the same address.",
+      "evidence": [
+        "SELECT student_id, first_name, current_address_id, permanent_address_id FROM Students ORDER BY student_id",
+        "SELECT count(*), sum(current_address_id <> permanent_address_id), sum(current_address_id = permanent_address_id), count(DISTINCT first_name) FROM Students",
+        "SELECT first_name FROM Students WHERE current_address_id <> permanent_address_id",
+        "SELECT s.student_id, s.first_name, a1.line_1 AS current_line_1, a2.line_1 AS permanent_line_1 FROM Students s JOIN Addresses a1 ON a1.address_id = s.current_address_id JOIN Addresses a2 ON a2.address_id = s.permanent_address_id WHERE s.current_address_id <> s.permanent_address_id AND a1.line_1 = a2.line_1"
+      ]
+    }
+  ]
+}

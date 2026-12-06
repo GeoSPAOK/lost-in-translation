@@ -1,0 +1,28 @@
+{
+  "qid": "T035",
+  "readings": [
+    "Return the kind of program (degree_summary_name) with the most enrolments, counting every row of Student_Enrolment.",
+    "Return the kind of program (degree_summary_name) in which the most different students are enrolled, counting each student once per kind."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T035-1",
+      "verdict": "correct",
+      "reason": "Counting each student once, Bachelor and Master tie at 5 different students each (Bachelor: 4, 5, 6, 7, 9 and Master: 1, 6, 7, 12, 14). The question asks for the one kind, so one of the tied kinds is acceptable and Master is a true answer under the reading that counts different students. It is not the answer under the reading that counts enrolments, where Bachelor has 8 against 7.",
+      "evidence": [
+        "SELECT d.degree_summary_name, COUNT(*) AS enrolments, COUNT(DISTINCT e.student_id) AS students FROM Degree_Programs d JOIN Student_Enrolment e ON e.degree_program_id = d.degree_program_id GROUP BY d.degree_summary_name ORDER BY enrolments DESC",
+        "SELECT DISTINCT d.degree_summary_name, e.student_id FROM Degree_Programs d JOIN Student_Enrolment e ON e.degree_program_id = d.degree_program_id ORDER BY d.degree_summary_name, e.student_id"
+      ]
+    },
+    {
+      "id": "T035-2",
+      "verdict": "correct",
+      "reason": "Counting enrolments, Bachelor programs hold 8 of the 15 rows of Student_Enrolment against 7 for Master and none for PHD, so Bachelor is the single top kind under that reading. Under the reading that counts different students Bachelor ties with Master at 5, where one of the tied kinds is also acceptable.",
+      "evidence": [
+        "SELECT d.degree_summary_name, COUNT(*) AS enrolments, COUNT(DISTINCT e.student_id) AS students FROM Degree_Programs d JOIN Student_Enrolment e ON e.degree_program_id = d.degree_program_id GROUP BY d.degree_summary_name ORDER BY enrolments DESC",
+        "SELECT d.degree_program_id, d.degree_summary_name, COUNT(*) AS enrolments, COUNT(DISTINCT e.student_id) AS students FROM Degree_Programs d JOIN Student_Enrolment e ON e.degree_program_id = d.degree_program_id GROUP BY d.degree_program_id ORDER BY enrolments DESC, d.degree_program_id"
+      ]
+    }
+  ]
+}

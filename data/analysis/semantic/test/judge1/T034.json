@@ -1,0 +1,19 @@
+{
+  "qid": "T034",
+  "readings": [
+    "Return the name of every conductor whose nationality is something other than USA."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T034-1",
+      "verdict": "correct",
+      "reason": "The 12 conductors have the nationalities USA (6), UK (4) and France (2), stored without spaces, in one letter case and with no NULL. The six that are not USA are Igor Stravinsky, Paul Jorgensen, Charles Dutoit, Pierre Boulez, Robert Craft and Michael Tilson Thomas, exactly the six names of the result.",
+      "evidence": [
+        "SELECT Conductor_ID, Name, Nationality FROM conductor WHERE Nationality IS NULL OR upper(trim(Nationality)) <> 'USA' ORDER BY Conductor_ID",
+        "SELECT upper(trim(Nationality)) AS nationality, COUNT(*) AS n, SUM(Nationality IS NULL) AS nulls FROM conductor GROUP BY upper(trim(Nationality)) ORDER BY n DESC",
+        "SELECT Conductor_ID, Name, Age, '[' || Nationality || ']' AS nationality_raw, Year_of_Work FROM conductor ORDER BY Conductor_ID"
+      ]
+    }
+  ]
+}

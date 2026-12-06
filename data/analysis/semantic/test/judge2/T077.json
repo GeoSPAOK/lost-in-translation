@@ -1,0 +1,20 @@
+{
+  "qid": "T077",
+  "readings": [
+    "Give the total population of all countries that have no row for the language English in countrylanguage."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T077-1",
+      "verdict": "correct",
+      "reason": "The language is stored as 'English' for 60 countries, all of them present in the country table, and no population is NULL. The 179 other countries sum to 5451331150 people, and the 6 countries without any language row add a population of 0.",
+      "evidence": [
+        "SELECT SUM(Population) FROM country WHERE Code NOT IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English')",
+        "SELECT '[' || Language || ']' AS language, count(*) FROM countrylanguage WHERE lower(Language) LIKE '%english%' GROUP BY Language",
+        "SELECT count(*) AS countries, sum(Population) AS world_population, sum(Population IS NULL) AS null_pop, count(DISTINCT Name) AS names FROM country",
+        "SELECT count(*) AS countries_without_any_language, sum(Population) AS their_population FROM country WHERE Code NOT IN (SELECT CountryCode FROM countrylanguage)"
+      ]
+    }
+  ]
+}

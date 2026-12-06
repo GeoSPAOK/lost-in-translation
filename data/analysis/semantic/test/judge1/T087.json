@@ -1,0 +1,17 @@
+{
+  "qid": "T087",
+  "readings": [
+    "Count the templates stored in the Templates table."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T087-1",
+      "verdict": "correct",
+      "reason": "The Templates table holds 20 rows with 20 different template ids, so there are 20 templates, as the candidate says.",
+      "evidence": [
+        "SELECT count(*) AS rows_in_templates, count(DISTINCT Template_ID) AS different_template_ids FROM Templates"
+      ]
+    }
+  ]
+}

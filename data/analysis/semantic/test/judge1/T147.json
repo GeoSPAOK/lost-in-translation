@@ -1,0 +1,20 @@
+{
+  "qid": "T147",
+  "readings": [
+    "List each different model that has at least one car weighing less than 3500 and whose maker is not the Ford Motor Company."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T147-1",
+      "verdict": "correct",
+      "reason": "A query of my own that trims the model names and leaves out the three Ford Motor Company models (capri, ford, mercury) finds 26 models with a car under 3500, the same 26 the candidate's statement returns. The two stored oddities change nothing: the car with model ' volkswagen' (leading space) belongs to volkswagen, which is in the list anyway, and the model hi without a maker row has only one car of weight 4732. No weight is NULL or exactly 3500.",
+      "evidence": [
+        "SELECT trim(n.Model) AS model, count(*) AS cars_under_3500 FROM car_names n JOIN cars_data d ON d.Id = n.MakeId WHERE d.Weight < 3500 AND trim(n.Model) NOT IN (SELECT ml.Model FROM model_list ml JOIN car_makers cm ON cm.Id = ml.Maker WHERE cm.FullName LIKE '%ford%') GROUP BY trim(n.Model) ORDER BY 1",
+        "SELECT DISTINCT T1.Model FROM car_names AS T1 JOIN cars_data AS T2 ON T1.MakeId = T2.Id JOIN model_list AS T3 ON T1.Model = T3.Model JOIN car_makers AS T4 ON T3.Maker = T4.Id WHERE T2.Weight < 3500 AND T4.FullName != 'Ford Motor Company' ORDER BY T1.Model",
+        "SELECT '[' || n.Model || ']' AS model, ml.Maker AS maker_id, cm.FullName, count(*) AS cars, sum(d.Weight < 3500) AS cars_under_3500, min(d.Weight) AS min_w, max(d.Weight) AS max_w FROM car_names n LEFT JOIN cars_data d ON d.Id = n.MakeId LEFT JOIN model_list ml ON ml.Model = n.Model LEFT JOIN car_makers cm ON cm.Id = ml.Maker GROUP BY n.Model HAVING n.Model LIKE ' %' OR cm.Id IS NULL OR cm.FullName LIKE '%ford%' ORDER BY n.Model",
+        "SELECT (SELECT count(*) FROM car_names n JOIN cars_data d ON d.Id = n.MakeId) AS matched_cars, (SELECT count(*) FROM cars_data WHERE Weight IS NULL) AS null_weight, (SELECT count(*) FROM cars_data WHERE Weight = 3500) AS weight_3500"
+      ]
+    }
+  ]
+}

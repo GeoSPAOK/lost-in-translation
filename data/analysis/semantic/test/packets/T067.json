@@ -1,0 +1,27 @@
+{
+  "qid": "T067",
+  "db_id": "flight_2",
+  "question": "How many flights depart from City 'Aberdeen' and have destination City 'Ashley'?",
+  "schema": "CREATE TABLE 'airlines' (\nuid INTEGER PRIMARY KEY,\nAirline TEXT,\nAbbreviation TEXT,\nCountry TEXT\n)\n\nCREATE TABLE 'airports' (\nCity TEXT,\nAirportCode TEXT PRIMARY KEY,\nAirportName TEXT,\nCountry TEXT,\nCountryAbbrev TEXT\n)\n\nCREATE TABLE 'flights' (\nAirline INTEGER,\nFlightNo INTEGER,\nSourceAirport TEXT,\nDestAirport TEXT,\nPRIMARY KEY(Airline, FlightNo),\nFOREIGN KEY (SourceAirport) REFERENCES airports(AirportCode),\nFOREIGN KEY (DestAirport) REFERENCES airports(AirportCode)\n)",
+  "candidates": [
+    {
+      "id": "T067-1",
+      "statements": [
+        "SELECT COUNT(*) FROM flights f JOIN airports s ON f.SourceAirport = s.AirportCode JOIN airports d ON f.DestAirport = d.AirportCode WHERE s.City = 'Aberdeen' AND d.City = 'Ashley'",
+        "SELECT COUNT(*) FROM flights f JOIN airports s ON f.SourceAirport=s.AirportCode JOIN airports d ON f.DestAirport=d.AirportCode WHERE s.City='Aberdeen' AND d.City='Ashley'",
+        "SELECT count(*) FROM FLIGHTS AS T1 JOIN AIRPORTS AS T2 ON T1.DestAirport = T2.AirportCode JOIN AIRPORTS AS T3 ON T1.SourceAirport = T3.AirportCode WHERE T2.City = \"Ashley\" AND T3.City = \"Aberdeen\""
+      ],
+      "more_statements": 1,
+      "result": "Rows: 1\ncount(*)\n0"
+    },
+    {
+      "id": "T067-2",
+      "statements": [
+        "SELECT COUNT(*) FROM flights f JOIN airports s ON TRIM(f.SourceAirport)=TRIM(s.AirportCode) JOIN airports d ON TRIM(f.DestAirport)=TRIM(d.AirportCode) WHERE TRIM(s.City)='Aberdeen' AND TRIM(d.City)='Ashley'",
+        "SELECT COUNT(*) FROM flights f JOIN airports s ON TRIM(f.SourceAirport)=TRIM(s.AirportCode) JOIN airports d ON TRIM(f.DestAirport)=TRIM(d.AirportCode) WHERE TRIM(s.City) LIKE '%Aberdeen%' AND TRIM(d.City) LIKE '%Ashley%'"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\nCOUNT(*)\n2"
+    }
+  ]
+}

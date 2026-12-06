@@ -1,0 +1,19 @@
+{
+  "qid": "T110",
+  "readings": [
+    "Give the version number and the template type code of every template whose version number is greater than 5."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T110-1",
+      "verdict": "correct",
+      "reason": "Of the 20 templates, 9 have an integer version number above 5: versions 6, 7, 8 and 9 with 2, 2, 2 and 3 templates. The result shows these 9 templates, one row each, with the version number and the type code, and the four templates of version 5 are rightly left out.",
+      "evidence": [
+        "SELECT Template_ID, Version_Number, typeof(Version_Number) AS type, Template_Type_Code FROM Templates ORDER BY Version_Number DESC, Template_ID",
+        "SELECT Version_Number, Template_Type_Code FROM Templates WHERE Version_Number > 5",
+        "SELECT Version_Number, count(*) FROM Templates GROUP BY Version_Number ORDER BY Version_Number"
+      ]
+    }
+  ]
+}

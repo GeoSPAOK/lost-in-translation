@@ -1,0 +1,15 @@
+{
+  "qid": "T050",
+  "readings": ["Return how many documents the Documents table holds."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T050-1",
+      "verdict": "correct",
+      "reason": "The Documents table holds 15 rows with 15 different document ids and no NULL id, so there are 15 documents. The candidate returns 15.",
+      "evidence": [
+        "SELECT count(*) AS documents, count(DISTINCT Document_ID) AS distinct_ids, count(DISTINCT Document_Name) AS distinct_names, sum(Document_ID IS NULL) AS null_ids FROM Documents"
+      ]
+    }
+  ]
+}

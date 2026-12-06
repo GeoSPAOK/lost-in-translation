@@ -1,0 +1,19 @@
+{
+  "qid": "T038",
+  "readings": [
+    "Return the last name of the student who owns a pet of type cat whose age is 3."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T038-1",
+      "verdict": "correct",
+      "reason": "The database holds three pets and only one cat, pet 2001, stored as 'cat' without spaces and with age 3. Has_Pet links it to one student, 1001 Linda Smith, so the single last name Smith is the true answer.",
+      "evidence": [
+        "SELECT s.StuID, s.LName, s.Fname, p.PetID, p.PetType, p.pet_age FROM Student s JOIN Has_Pet h ON h.StuID = s.StuID JOIN Pets p ON p.PetID = h.PetID WHERE lower(trim(p.PetType)) = 'cat' AND p.pet_age = 3",
+        "SELECT PetID, '[' || PetType || ']' AS type_raw, pet_age, weight FROM Pets ORDER BY PetID",
+        "SELECT h.StuID, s.LName, s.Fname, h.PetID, p.PetType, p.pet_age FROM Has_Pet h LEFT JOIN Student s ON s.StuID = h.StuID LEFT JOIN Pets p ON p.PetID = h.PetID ORDER BY h.StuID, h.PetID"
+      ]
+    }
+  ]
+}

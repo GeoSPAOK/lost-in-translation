@@ -1,0 +1,19 @@
+{
+  "qid": "T114",
+  "readings": [
+    "List the titles of all cartoons whose channel is the TV channel with the series name 'Sky Radio'."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T114-1",
+      "verdict": "correct",
+      "reason": "Exactly one channel has the series name 'Sky Radio' (id 700, stored without extra spaces), and exactly two cartoons have channel 700: 'The Rise of the Blue Beetle!' and 'Return of the Fearsome Fangs!'. The candidate returns these two titles and nothing else, and a case-insensitive, trimmed match finds the same two.",
+      "evidence": [
+        "SELECT id, '[' || series_name || ']' AS series_name, Country FROM TV_Channel WHERE lower(series_name) LIKE '%sky%' OR lower(series_name) LIKE '%radio%'",
+        "SELECT c.id, c.Title, c.Channel, t.series_name FROM Cartoon c JOIN TV_Channel t ON c.Channel = t.id WHERE lower(trim(t.series_name)) = 'sky radio'",
+        "SELECT c.id, c.Title, '[' || c.Channel || ']' AS channel, t.series_name FROM Cartoon c LEFT JOIN TV_Channel t ON c.Channel = t.id ORDER BY c.id"
+      ]
+    }
+  ]
+}

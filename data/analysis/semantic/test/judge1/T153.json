@@ -1,0 +1,18 @@
+{
+  "qid": "T153",
+  "readings": [
+    "Count the airports stored in the database."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T153-1",
+      "verdict": "correct",
+      "reason": "The airports table holds 100 rows with 100 different airport codes and no NULL code, so there are 100 airports. The name 'Municipal' repeats 12 times, but each of those rows has its own code and city, so they are different airports.",
+      "evidence": [
+        "SELECT count(*) AS all_rows, count(DISTINCT AirportCode) AS distinct_codes, count(DISTINCT trim(AirportCode)) AS distinct_trimmed_codes, count(DISTINCT trim(AirportName)) AS distinct_names, sum(CASE WHEN AirportCode IS NULL THEN 1 ELSE 0 END) AS null_codes FROM airports",
+        "SELECT City, AirportCode, AirportName FROM airports WHERE trim(AirportName) = 'Municipal' ORDER BY City"
+      ]
+    }
+  ]
+}

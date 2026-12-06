@@ -1,0 +1,26 @@
+{
+  "qid": "T006",
+  "readings": ["List the Model, from car_names, of every car whose Weight in cars_data is below the average weight of all cars; the question does not say whether a model is listed once or once per car."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T006-1",
+      "verdict": "correct",
+      "reason": "The average weight of the 406 cars is 2979.41 and 230 cars are lighter; they carry 28 stored Model values, and the candidate returns those 28. The question asks for a list without saying whether repeats are wanted, so the list without repeats is acceptable (volkswagen appears twice only because one car stores it with a leading space).",
+      "evidence": [
+        "SELECT avg(Weight) AS average_weight, count(*) AS cars, sum(Weight IS NULL) AS null_weights, sum(Weight < (SELECT avg(Weight) FROM cars_data)) AS cars_below_average, (SELECT count(*) FROM car_names n JOIN cars_data d ON d.Id = n.MakeId WHERE d.Weight < (SELECT avg(Weight) FROM cars_data)) AS joined_rows_below, (SELECT count(DISTINCT n.Model) FROM car_names n JOIN cars_data d ON d.Id = n.MakeId WHERE d.Weight < (SELECT avg(Weight) FROM cars_data)) AS distinct_models_below FROM cars_data",
+        "SELECT '[' || n.Model || ']' AS model, count(*) AS cars_below_average FROM car_names n JOIN cars_data d ON d.Id = n.MakeId WHERE d.Weight < (SELECT avg(Weight) FROM cars_data) GROUP BY n.Model ORDER BY n.Model",
+        "SELECT typeof(Weight) AS stored_type, count(*) AS cars, min(Weight) AS lightest, max(Weight) AS heaviest, sum(Weight = 0) AS zero_weights FROM cars_data GROUP BY typeof(Weight)"
+      ]
+    },
+    {
+      "id": "T006-2",
+      "verdict": "correct",
+      "reason": "The average weight of the 406 cars is 2979.41, weights are integers without NULL, and exactly 230 cars are lighter, each with one row in car_names. The candidate returns one Model per such car, 230 rows, which is an acceptable list with repeats since the question does not ask for different models only.",
+      "evidence": [
+        "SELECT avg(Weight) AS average_weight, count(*) AS cars, sum(Weight IS NULL) AS null_weights, sum(Weight < (SELECT avg(Weight) FROM cars_data)) AS cars_below_average, (SELECT count(*) FROM car_names n JOIN cars_data d ON d.Id = n.MakeId WHERE d.Weight < (SELECT avg(Weight) FROM cars_data)) AS joined_rows_below, (SELECT count(DISTINCT n.Model) FROM car_names n JOIN cars_data d ON d.Id = n.MakeId WHERE d.Weight < (SELECT avg(Weight) FROM cars_data)) AS distinct_models_below FROM cars_data",
+        "SELECT (SELECT count(*) FROM (SELECT DISTINCT T1.Model FROM car_names AS T1 JOIN cars_data AS T2 ON T1.MakeId = T2.Id WHERE T2.Weight < (SELECT AVG(Weight) FROM cars_data))) AS rows_distinct_statement, (SELECT count(*) FROM (SELECT T1.Model FROM car_names AS T1 JOIN cars_data AS T2 ON T1.MakeId = T2.Id WHERE T2.Weight < (SELECT AVG(Weight) FROM cars_data))) AS rows_plain_statement, (SELECT count(DISTINCT lower(trim(T1.Model))) FROM car_names AS T1 JOIN cars_data AS T2 ON T1.MakeId = T2.Id WHERE T2.Weight < (SELECT AVG(Weight) FROM cars_data)) AS models_ignoring_spaces"
+      ]
+    }
+  ]
+}

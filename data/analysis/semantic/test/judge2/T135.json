@@ -1,0 +1,18 @@
+{
+  "qid": "T135",
+  "readings": [
+    "Return how many poker players the database holds, that is the number of rows of the poker_player table."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T135-1",
+      "verdict": "correct",
+      "reason": "The poker_player table has 5 rows with 5 different player ids that point to 5 different people, so there are 5 poker players however they are counted. The people table has 7 rows, but 2 of them are not poker players.",
+      "evidence": [
+        "SELECT COUNT(*) AS n, COUNT(DISTINCT Poker_Player_ID) AS ids, COUNT(DISTINCT People_ID) AS people, SUM(People_ID IS NULL) AS null_people FROM poker_player",
+        "SELECT pp.Poker_Player_ID, pp.People_ID, p.Name FROM poker_player pp LEFT JOIN people p ON p.People_ID = pp.People_ID ORDER BY pp.Poker_Player_ID"
+      ]
+    }
+  ]
+}

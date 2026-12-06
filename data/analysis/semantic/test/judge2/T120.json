@@ -1,0 +1,20 @@
+{
+  "qid": "T120",
+  "readings": [
+    "List the names of all countries whose year of independence is later than 1950."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T120-1",
+      "verdict": "correct",
+      "reason": "IndepYear is stored as an integer for 192 countries and is NULL for 47, which have no recorded independence. 110 countries have a year above 1950, with 110 different names and years from 1951 to 1994, and the candidate returns these 110 names. No country has the year 1950 itself, so the edge of 'after 1950' changes nothing.",
+      "evidence": [
+        "SELECT count(*) AS n_countries, sum(IndepYear IS NULL) AS n_null, sum(IndepYear > 1950) AS after_1950, sum(IndepYear = 1950) AS in_1950, sum(IndepYear >= 1950) AS from_1950, min(IndepYear) AS min_year, max(IndepYear) AS max_year FROM country",
+        "SELECT count(*) AS n_rows, count(DISTINCT Name) AS n_names, min(IndepYear) AS earliest, max(IndepYear) AS latest FROM country WHERE IndepYear > 1950",
+        "SELECT Name, IndepYear FROM country WHERE IndepYear BETWEEN 1945 AND 1956 ORDER BY IndepYear, Name",
+        "SELECT typeof(IndepYear) AS t, count(*) FROM country GROUP BY t"
+      ]
+    }
+  ]
+}

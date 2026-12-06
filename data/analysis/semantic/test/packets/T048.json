@@ -1,0 +1,17 @@
+{
+  "qid": "T048",
+  "db_id": "pets_1",
+  "question": "Find the number of dog pets that are raised by female students (with sex F).",
+  "schema": "CREATE TABLE Student (\nStuID    \tINTEGER PRIMARY KEY,\nLName\t\tVARCHAR(12),\nFname\t\tVARCHAR(12),\nAge\t\tINTEGER,\nSex\t\tVARCHAR(1),\nMajor\t\tINTEGER,\nAdvisor\t\tINTEGER,\ncity_code\tVARCHAR(3)\n)\n\nCREATE TABLE Has_Pet (\nStuID\t\tINTEGER,\nPetID\t\tINTEGER,\nFOREIGN KEY(PetID) REFERENCES Pets(PetID),\nFOREIGN KEY(StuID) REFERENCES Student(StuID)\n)\n\nCREATE TABLE Pets (\nPetID\t\tINTEGER PRIMARY KEY,\nPetType\t\tVARCHAR(20),\npet_age INTEGER,\nweight REAL\n)",
+  "candidates": [
+    {
+      "id": "T048-1",
+      "statements": [
+        "SELECT count(*) FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid = T2.stuid JOIN pets AS T3 ON T2.petid = T3.petid WHERE T1.sex = 'F' AND T3.pettype = 'dog'",
+        "SELECT COUNT(*) FROM Student s JOIN Has_Pet h ON s.StuID=h.StuID JOIN Pets p ON p.PetID=h.PetID WHERE s.Sex='F' AND p.PetType='dog'"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\ncount(*)\n2"
+    }
+  ]
+}

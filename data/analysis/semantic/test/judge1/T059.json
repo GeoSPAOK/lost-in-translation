@@ -1,0 +1,38 @@
+{
+  "qid": "T059",
+  "readings": [
+    "Give the highest capacity and the average capacity over all stadiums.",
+    "Give the highest capacity and the mean of the column Average (the average attendance) over all stadiums."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T059-1",
+      "verdict": "incorrect",
+      "reason": "The maximum capacity of 52500 is right, but 730 is not an average of all stadiums in any sense. It is the Average value of one stadium, Hampden Park, the one with the largest capacity. Over all 9 stadiums the average capacity is 10621.67 and the mean of the column Average is 917.89.",
+      "evidence": [
+        "SELECT Name, Capacity, Average FROM stadium WHERE Capacity = (SELECT max(Capacity) FROM stadium)",
+        "SELECT count(*) AS n, max(Capacity) AS max_capacity, avg(Capacity) AS avg_capacity, avg(Average) AS avg_of_average, max(Average) AS max_average, count(Capacity) AS with_capacity, count(Average) AS with_average FROM stadium",
+        "SELECT Stadium_ID, Location, Name, Capacity, Highest, Lowest, Average FROM stadium ORDER BY Stadium_ID"
+      ]
+    },
+    {
+      "id": "T059-2",
+      "verdict": "correct",
+      "reason": "The table has a column named Average next to Highest and Lowest, so the average of all stadiums can mean the mean of that column. Over the 9 stadiums, none with a NULL, the highest capacity is 52500 and the mean of Average is 917.8888888888889, as the candidate says.",
+      "evidence": [
+        "SELECT count(*) AS n, max(Capacity) AS max_capacity, avg(Capacity) AS avg_capacity, avg(Average) AS avg_of_average, max(Average) AS max_average, count(Capacity) AS with_capacity, count(Average) AS with_average FROM stadium",
+        "SELECT Stadium_ID, Location, Name, Capacity, Highest, Lowest, Average FROM stadium ORDER BY Stadium_ID"
+      ]
+    },
+    {
+      "id": "T059-3",
+      "verdict": "correct",
+      "reason": "Read as the maximum and the average of the capacity, the answer over the 9 stadiums, none with a NULL capacity, is 52500 and 10621.666666666666, as the candidate says.",
+      "evidence": [
+        "SELECT count(*) AS n, max(Capacity) AS max_capacity, avg(Capacity) AS avg_capacity, avg(Average) AS avg_of_average, max(Average) AS max_average, count(Capacity) AS with_capacity, count(Average) AS with_average FROM stadium",
+        "SELECT Stadium_ID, Location, Name, Capacity, Highest, Lowest, Average FROM stadium ORDER BY Stadium_ID"
+      ]
+    }
+  ]
+}

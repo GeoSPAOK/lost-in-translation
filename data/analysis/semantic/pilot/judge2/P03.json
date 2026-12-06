@@ -1,0 +1,18 @@
+{
+  "qid": "P03",
+  "readings": [
+    "The number of airlines stored in the airlines table."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P03-1",
+      "verdict": "correct",
+      "reason": "The airlines table holds 12 rows with 12 different ids and 12 different names, none of them NULL, so no airline is counted twice. The total number of airlines is 12, as the result says.",
+      "evidence": [
+        "SELECT count(*) AS n_rows, count(DISTINCT uid) AS n_uid, count(DISTINCT trim(lower(Airline))) AS n_names, sum(Airline IS NULL) AS null_names FROM airlines",
+        "SELECT count(*) FROM AIRLINES"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "qid": "T071",
+  "readings": [
+    "Count the different dogs that have at least one row in the Treatments table."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T071-1",
+      "verdict": "correct",
+      "reason": "Treatments holds 15 rows for 9 different dogs, no dog_id is NULL and all 9 exist in Dogs. The question asks how many dogs were treated, so each dog counts once and the answer is 9.",
+      "evidence": [
+        "SELECT count(*), count(dog_id), count(DISTINCT dog_id) FROM Treatments",
+        "SELECT dog_id, count(*) FROM Treatments GROUP BY dog_id ORDER BY dog_id",
+        "SELECT count(*) FROM Dogs WHERE dog_id IN (SELECT dog_id FROM Treatments)"
+      ]
+    }
+  ]
+}

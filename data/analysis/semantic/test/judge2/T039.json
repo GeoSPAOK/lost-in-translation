@@ -1,0 +1,18 @@
+{
+  "qid": "T039",
+  "readings": [
+    "Return the name and the birth date of every row of the people table, sorted by name from A to Z."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T039-1",
+      "verdict": "correct",
+      "reason": "The people table holds 7 people, each with a different name and a birth date, none NULL. The result lists all 7 with name and birth date, in alphabetical order of the name from Aleksey Ostapenko to Yevgeni Sivozhelez, as a sort of my own confirms.",
+      "evidence": [
+        "SELECT People_ID, Name, length(Name) AS len, Birth_Date, Nationality FROM people ORDER BY Name COLLATE NOCASE ASC",
+        "SELECT count(*) AS people, count(Name) AS with_name, count(Birth_Date) AS with_birth_date, count(DISTINCT Name) AS different_names FROM people"
+      ]
+    }
+  ]
+}

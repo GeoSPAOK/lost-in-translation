@@ -1,0 +1,21 @@
+{
+  "qid": "T101",
+  "readings": [
+    "List every template type code that occurs in Templates with the number of templates of that type.",
+    "List every template type code of the reference table Ref_Template_Types with the number of templates of that type, including a zero for a type without templates."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T101-1",
+      "verdict": "correct",
+      "reason": "The 20 templates fall into the five type codes AD 3, BK 6, CV 2, PP 6 and PPT 3, exactly as the result shows. The reference table holds the same five codes and none of them is without a template, so both readings give the same five rows.",
+      "evidence": [
+        "SELECT Template_Type_Code, COUNT(*) FROM Templates GROUP BY Template_Type_Code",
+        "SELECT r.Template_Type_Code, COUNT(t.Template_ID) AS template_count FROM Ref_Template_Types r LEFT JOIN Templates t ON t.Template_Type_Code = r.Template_Type_Code GROUP BY r.Template_Type_Code",
+        "SELECT Template_Type_Code FROM Ref_Template_Types WHERE Template_Type_Code NOT IN (SELECT Template_Type_Code FROM Templates)",
+        "SELECT count(*), count(DISTINCT Template_ID), count(Template_Type_Code) FROM Templates"
+      ]
+    }
+  ]
+}

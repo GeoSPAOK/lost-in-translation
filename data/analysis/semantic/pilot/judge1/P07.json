@@ -1,0 +1,17 @@
+{
+  "qid": "P07",
+  "readings": ["The number of rows in Paragraphs that belong to the document whose name is Summer Show."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P07-1",
+      "verdict": "correct",
+      "reason": "Exactly one document is named Summer Show (Document_ID 3), stored without extra spaces or another letter case. It has exactly one paragraph (Paragraph_ID 9, text Somalia), so the count is 1.",
+      "evidence": [
+        "SELECT Document_ID, '[' || Document_Name || ']' AS Document_Name, Template_ID FROM Documents WHERE lower(Document_Name) LIKE '%summer%' OR lower(Document_Name) LIKE '%show%'",
+        "SELECT p.Paragraph_ID, p.Document_ID, '[' || p.Paragraph_Text || ']' AS Paragraph_Text, p.Other_Details FROM Paragraphs p WHERE p.Document_ID IN (SELECT Document_ID FROM Documents WHERE trim(lower(Document_Name)) = 'summer show')",
+        "SELECT d.Document_ID, '[' || d.Document_Name || ']' AS Document_Name, count(p.Paragraph_ID) AS paragraphs FROM Documents d LEFT JOIN Paragraphs p ON p.Document_ID = d.Document_ID GROUP BY d.Document_ID ORDER BY d.Document_Name"
+      ]
+    }
+  ]
+}

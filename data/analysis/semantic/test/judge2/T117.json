@@ -1,0 +1,19 @@
+{
+  "qid": "T117",
+  "readings": [
+    "List the name of every employee, ordered from the youngest to the oldest."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T117-1",
+      "verdict": "correct",
+      "reason": "The employee table holds 10 rows with 10 names and no NULL age, and the candidate lists all 10 names from age 23 (George Chuter) up to age 43 (Mark Regan). The only tie is at age 29 (Lee Mears, Tim Payne, Matt Stevens), where any order among the three is ascending by age.",
+      "evidence": [
+        "SELECT Name, Age FROM employee ORDER BY Age ASC",
+        "SELECT Age, count(*) AS n, group_concat(Name, ', ') AS names FROM employee GROUP BY Age ORDER BY Age",
+        "SELECT count(*), count(Name), count(DISTINCT Name), count(Age) FROM employee"
+      ]
+    }
+  ]
+}

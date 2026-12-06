@@ -1,0 +1,18 @@
+{
+  "qid": "T010",
+  "db_id": "world_1",
+  "question": "Return the country name and the numbers of languages spoken for each country that speaks at least 3 languages.",
+  "schema": "CREATE TABLE `city` (\n`ID` integer NOT NULL PRIMARY KEY AUTOINCREMENT\n,  `Name` char(35) NOT NULL DEFAULT ''\n,  `CountryCode` char(3) NOT NULL DEFAULT ''\n,  `District` char(20) NOT NULL DEFAULT ''\n,  `Population` integer NOT NULL DEFAULT '0'\n,  CONSTRAINT `city_ibfk_1` FOREIGN KEY (`CountryCode`) REFERENCES `country` (`Code`)\n)\n\nCREATE TABLE `country` (\n`Code` char(3) NOT NULL DEFAULT ''\n,  `Name` char(52) NOT NULL DEFAULT ''\n,  `Continent` text  NOT NULL DEFAULT 'Asia'\n,  `Region` char(26) NOT NULL DEFAULT ''\n,  `SurfaceArea` float(10,2) NOT NULL DEFAULT '0.00'\n,  `IndepYear` integer DEFAULT NULL\n,  `Population` integer NOT NULL DEFAULT '0'\n,  `LifeExpectancy` float(3,1) DEFAULT NULL\n,  `GNP` float(10,2) DEFAULT NULL\n,  `GNPOld` float(10,2) DEFAULT NULL\n,  `LocalName` char(45) NOT NULL DEFAULT ''\n,  `GovernmentForm` char(45) NOT NULL DEFAULT ''\n,  `HeadOfState` char(60) DEFAULT NULL\n,  `Capital` integer DEFAULT NULL\n,  `Code2` char(2) NOT NULL DEFAULT ''\n,  PRIMARY KEY (`Code`)\n)\n\nCREATE TABLE `countrylanguage` (\n`CountryCode` char(3) NOT NULL DEFAULT ''\n,  `Language` char(30) NOT NULL DEFAULT ''\n,  `IsOfficial` text  NOT NULL DEFAULT 'F'\n,  `Percentage` float(4,1) NOT NULL DEFAULT '0.0'\n,  PRIMARY KEY (`CountryCode`,`Language`)\n,  CONSTRAINT `countryLanguage_ibfk_1` FOREIGN KEY (`CountryCode`) REFERENCES `country` (`Code`)\n)",
+  "candidates": [
+    {
+      "id": "T010-1",
+      "statements": [
+        "SELECT c.Name, COUNT(*) AS language_count FROM country c JOIN countrylanguage l ON l.CountryCode = c.Code GROUP BY c.Code, c.Name HAVING COUNT(*) >= 3",
+        "SELECT c.Name, COUNT(*) AS num_languages FROM country c JOIN countrylanguage l ON l.CountryCode = c.Code GROUP BY c.Code, c.Name HAVING COUNT(*) >= 3",
+        "SELECT c.Name, COUNT(*) AS language_count FROM country c JOIN countrylanguage cl ON cl.CountryCode = c.Code GROUP BY c.Code, c.Name HAVING COUNT(*) >= 3"
+      ],
+      "more_statements": 2,
+      "result": "Rows: 149 (first 10 shown)\nCOUNT(T2.Language) | Name\n5 | Afghanistan\n3 | Albania\n3 | American Samoa\n4 | Andorra\n9 | Angola\n3 | Argentina\n4 | Aruba\n8 | Australia\n8 | Austria\n4 | Azerbaijan"
+    }
+  ]
+}

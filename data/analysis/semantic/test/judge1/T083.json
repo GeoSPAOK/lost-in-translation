@@ -1,0 +1,19 @@
+{
+  "qid": "T083",
+  "readings": [
+    "Count the degree programs that belong to the engineering department, which the database stores under the name 'engineer'."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T083-1",
+      "verdict": "correct",
+      "reason": "The only department whose name fits engineering is department 6, stored as 'engineer'. No row of Degree_Programs points to department 6, so the true count is 0, which is what the candidate gives.",
+      "evidence": [
+        "SELECT department_id, department_name FROM Departments WHERE lower(department_name) LIKE '%engin%'",
+        "SELECT count(*) FROM Degree_Programs WHERE department_id = 6",
+        "SELECT d.department_id, d.department_name, count(dp.degree_program_id) AS degrees FROM Departments d LEFT JOIN Degree_Programs dp ON dp.department_id = d.department_id GROUP BY d.department_id, d.department_name ORDER BY d.department_id"
+      ]
+    }
+  ]
+}

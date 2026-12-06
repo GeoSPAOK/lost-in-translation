@@ -1,0 +1,18 @@
+{
+  "qid": "T024",
+  "db_id": "pets_1",
+  "question": "Find the average age of students who do not have any pet .",
+  "schema": "CREATE TABLE Student (\nStuID    \tINTEGER PRIMARY KEY,\nLName\t\tVARCHAR(12),\nFname\t\tVARCHAR(12),\nAge\t\tINTEGER,\nSex\t\tVARCHAR(1),\nMajor\t\tINTEGER,\nAdvisor\t\tINTEGER,\ncity_code\tVARCHAR(3)\n)\n\nCREATE TABLE Has_Pet (\nStuID\t\tINTEGER,\nPetID\t\tINTEGER,\nFOREIGN KEY(PetID) REFERENCES Pets(PetID),\nFOREIGN KEY(StuID) REFERENCES Student(StuID)\n)\n\nCREATE TABLE Pets (\nPetID\t\tINTEGER PRIMARY KEY,\nPetType\t\tVARCHAR(20),\npet_age INTEGER,\nweight REAL\n)",
+  "candidates": [
+    {
+      "id": "T024-1",
+      "statements": [
+        "SELECT AVG(Age) FROM Student WHERE StuID NOT IN (SELECT StuID FROM Has_Pet WHERE StuID IS NOT NULL)",
+        "select avg(age) from student where stuid not in (select stuid from has_pet)",
+        "SELECT AVG(Age) FROM Student WHERE StuID NOT IN (SELECT StuID FROM Has_Pet)"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\navg(age)\n19.625"
+    }
+  ]
+}

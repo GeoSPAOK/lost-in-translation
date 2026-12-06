@@ -1,0 +1,19 @@
+{
+  "qid": "T013",
+  "readings": [
+    "Give the id and the name of every country that has more than 3 car makers, or that has a car maker which produces the model 'fiat'."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T013-1",
+      "verdict": "correct",
+      "reason": "Three countries have more than 3 car makers: japan (5), usa (4) and germany (4), while france has exactly 3. The only model named fiat belongs to the maker fiat of italy (country 5). The candidate returns exactly these four countries, 1 usa, 2 germany, 4 japan and 5 italy, with id and name.",
+      "evidence": [
+        "SELECT c.CountryId, c.CountryName, count(m.Id) AS makers, group_concat(m.Maker, ', ') AS maker_names FROM countries c LEFT JOIN car_makers m ON c.CountryId = m.Country GROUP BY c.CountryId ORDER BY makers DESC",
+        "SELECT ml.ModelId, ml.Maker, '[' || ml.Model || ']' AS model, m.Maker AS maker_name, m.Country, c.CountryName FROM model_list ml LEFT JOIN car_makers m ON m.Id = ml.Maker LEFT JOIN countries c ON c.CountryId = m.Country WHERE lower(ml.Model) LIKE '%fiat%'",
+        "SELECT cn.MakeId, '[' || cn.Model || ']' AS model, cn.Make FROM car_names cn WHERE lower(cn.Model) LIKE '%fiat%' OR lower(cn.Make) LIKE '%fiat%'"
+      ]
+    }
+  ]
+}

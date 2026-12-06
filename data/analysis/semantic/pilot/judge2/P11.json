@@ -1,0 +1,28 @@
+{
+  "qid": "P11",
+  "readings": [
+    "The semester with the most enrolment records in Student_Enrolment, where a student enrolled twice in one semester counts twice.",
+    "The semester with the largest number of different students enrolled in it."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "P11-1",
+      "verdict": "correct",
+      "reason": "Semester 2 (summer 2010) has 4 enrolment rows, more than any other semester, and 3 different students (5, 7 and 9), which ties with semester 13 for the most. It is the answer when enrolment rows are counted and one of the two tied answers when different students are counted.",
+      "evidence": [
+        "SELECT s.semester_id, s.semester_name, COUNT(e.student_enrolment_id) AS enrolment_rows, COUNT(DISTINCT e.student_id) AS distinct_students FROM Semesters s LEFT JOIN Student_Enrolment e ON s.semester_id = e.semester_id GROUP BY s.semester_id ORDER BY enrolment_rows DESC, distinct_students DESC LIMIT 5",
+        "SELECT semester_id, student_id, degree_program_id, student_enrolment_id FROM Student_Enrolment WHERE semester_id IN (2, 13) ORDER BY semester_id, student_id"
+      ]
+    },
+    {
+      "id": "P11-2",
+      "verdict": "correct",
+      "reason": "Semester 13 (fall 2018) has 3 different students (1, 4 and 14), the same number as semester 2, where student 7 is enrolled twice. Counting different students the two semesters tie for the top, and one of the tied rows is acceptable. It is not the answer when enrolment rows are counted (3 against 4), so the verdict rests on the second reading.",
+      "evidence": [
+        "SELECT s.semester_id, s.semester_name, COUNT(e.student_enrolment_id) AS enrolment_rows, COUNT(DISTINCT e.student_id) AS distinct_students FROM Semesters s LEFT JOIN Student_Enrolment e ON s.semester_id = e.semester_id GROUP BY s.semester_id ORDER BY enrolment_rows DESC, distinct_students DESC LIMIT 5",
+        "SELECT semester_id, student_id, degree_program_id, student_enrolment_id FROM Student_Enrolment WHERE semester_id IN (2, 13) ORDER BY semester_id, student_id"
+      ]
+    }
+  ]
+}

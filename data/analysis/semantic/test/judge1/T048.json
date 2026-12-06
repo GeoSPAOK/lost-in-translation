@@ -1,0 +1,16 @@
+{
+  "qid": "T048",
+  "readings": ["Return the number of pets of type dog that are owned by a student whose sex is F."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T048-1",
+      "verdict": "correct",
+      "reason": "The database holds three pets, each owned once: one cat and two dogs (2002 and 2003). Both dogs belong to student 1002, Tracy Kim, whose sex is stored as 'F' without spaces, so 2 dogs are raised by female students. The candidate returns 2.",
+      "evidence": [
+        "SELECT p.PetID, '[' || p.PetType || ']' AS pet_type, p.pet_age, p.weight, h.StuID, s.Fname, s.LName, '[' || s.Sex || ']' AS sex FROM Pets p LEFT JOIN Has_Pet h ON h.PetID = p.PetID LEFT JOIN Student s ON s.StuID = h.StuID ORDER BY p.PetID",
+        "SELECT count(*) AS has_pet_rows, count(DISTINCT PetID) AS distinct_pets, (SELECT count(*) FROM Pets) AS pets, (SELECT count(*) FROM Pets WHERE lower(trim(PetType)) = 'dog') AS dogs, (SELECT count(DISTINCT h.PetID) FROM Has_Pet h JOIN Pets p ON p.PetID = h.PetID JOIN Student s ON s.StuID = h.StuID WHERE lower(trim(p.PetType)) = 'dog' AND upper(trim(s.Sex)) = 'F') AS dogs_of_female_students FROM Has_Pet"
+      ]
+    }
+  ]
+}

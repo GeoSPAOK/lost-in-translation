@@ -1,0 +1,19 @@
+{
+  "qid": "T083",
+  "readings": [
+    "Count the degree programs that belong to the engineering department, which the database stores under the name 'engineer'."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T083-1",
+      "verdict": "correct",
+      "reason": "The only department that can be the engineering department is stored as 'engineer' with department_id 6, and no row of Degree_Programs has department_id 6: the 15 degree programs belong to ten other departments. The count 0 is therefore the true answer, and it does not come only from a name that fails to match.",
+      "evidence": [
+        "SELECT department_id, department_name, length(department_name) AS len FROM Departments WHERE lower(department_name) LIKE '%engineer%'",
+        "SELECT count(*) AS degree_programs_of_department_6 FROM Degree_Programs WHERE department_id = 6",
+        "SELECT d.department_id, d.department_name, count(dp.degree_program_id) AS degrees FROM Departments d LEFT JOIN Degree_Programs dp ON dp.department_id = d.department_id GROUP BY d.department_id, d.department_name ORDER BY d.department_id"
+      ]
+    }
+  ]
+}

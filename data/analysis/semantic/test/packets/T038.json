@@ -1,0 +1,18 @@
+{
+  "qid": "T038",
+  "db_id": "pets_1",
+  "question": "What is the last name of the student who has a cat that is 3 years old?",
+  "schema": "CREATE TABLE Student (\nStuID    \tINTEGER PRIMARY KEY,\nLName\t\tVARCHAR(12),\nFname\t\tVARCHAR(12),\nAge\t\tINTEGER,\nSex\t\tVARCHAR(1),\nMajor\t\tINTEGER,\nAdvisor\t\tINTEGER,\ncity_code\tVARCHAR(3)\n)\n\nCREATE TABLE Has_Pet (\nStuID\t\tINTEGER,\nPetID\t\tINTEGER,\nFOREIGN KEY(PetID) REFERENCES Pets(PetID),\nFOREIGN KEY(StuID) REFERENCES Student(StuID)\n)\n\nCREATE TABLE Pets (\nPetID\t\tINTEGER PRIMARY KEY,\nPetType\t\tVARCHAR(20),\npet_age INTEGER,\nweight REAL\n)",
+  "candidates": [
+    {
+      "id": "T038-1",
+      "statements": [
+        "SELECT T1.lname FROM student AS T1 JOIN has_pet AS T2 ON T1.stuid = T2.stuid JOIN pets AS T3 ON T3.petid = T2.petid WHERE T3.pet_age = 3 AND T3.pettype = 'cat'",
+        "SELECT S.LName FROM Student S JOIN Has_Pet H ON S.StuID=H.StuID JOIN Pets P ON P.PetID=H.PetID WHERE P.PetType='cat' AND P.pet_age=3",
+        "SELECT DISTINCT S.LName FROM Student S JOIN Has_Pet H ON S.StuID=H.StuID JOIN Pets P ON P.PetID=H.PetID WHERE P.PetType='cat' AND P.pet_age=3"
+      ],
+      "more_statements": 3,
+      "result": "Rows: 1\nLName\nSmith"
+    }
+  ]
+}

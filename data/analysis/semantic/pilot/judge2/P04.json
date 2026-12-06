@@ -1,0 +1,29 @@
+{
+  "qid": "P04",
+  "readings": [
+    "The student details are the values of the column other_student_details of all students, listed from Z to A.",
+    "All the student details means the whole record of every student with all its columns, listed in reverse alphabetical order, for which the question names no sort column."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "P04-1",
+      "verdict": "correct",
+      "reason": "The result holds the other_student_details value of all 15 students in descending order, from voluptatem down to assumenda. All 15 values are lower case, without spaces around them and not NULL, so the stored order is the lexicographical one. This is a true answer under the reading that the student details are this column.",
+      "evidence": [
+        "SELECT other_student_details FROM Students ORDER BY other_student_details DESC",
+        "SELECT count(*) AS n_rows, count(other_student_details) AS non_null, count(DISTINCT other_student_details) AS n_distinct, sum(other_student_details <> lower(other_student_details)) AS with_upper_case, sum(other_student_details <> trim(other_student_details)) AS with_spaces FROM Students"
+      ]
+    },
+    {
+      "id": "P04-2",
+      "verdict": "correct",
+      "reason": "The result holds all 15 student rows with every column, ordered by other_student_details from Z to A; the only tie is the two rows with omnis (students 11 and 15), whose order is free. It contains the details column in the asked order, and the further columns do no harm, so it is a true answer under the column reading and also fits the reading that whole student records are wanted.",
+      "evidence": [
+        "SELECT * FROM Students ORDER BY other_student_details DESC",
+        "SELECT student_id, first_name, middle_name, last_name, '[' || other_student_details || ']' AS details FROM Students ORDER BY other_student_details DESC",
+        "SELECT count(*) AS n_rows, count(other_student_details) AS non_null, count(DISTINCT other_student_details) AS n_distinct, sum(other_student_details <> lower(other_student_details)) AS with_upper_case, sum(other_student_details <> trim(other_student_details)) AS with_spaces FROM Students"
+      ]
+    }
+  ]
+}

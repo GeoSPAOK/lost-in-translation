@@ -1,0 +1,21 @@
+{
+  "qid": "T134",
+  "readings": [
+    "List the area codes of the states in which votes were cast for both Tabatha Gehling and Kelly Clauss, since the database places a vote by its state only.",
+    "List the area codes, taken as the first three digits of the voters' phone numbers, from which votes were cast for both contestants."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T134-1",
+      "verdict": "correct",
+      "reason": "A vote is linked to area codes only through its state. NY is the only state with a vote for Tabatha Gehling and a vote for Kelly Clauss (CA has Kelly Clauss only), and the 14 rows are exactly the 14 area codes stored for NY. Under the phone number reading no area code has both (718, 714 and 620 hold one of the two each), so the result would be empty, which makes the question ambiguous.",
+      "evidence": [
+        "SELECT v.state, COUNT(DISTINCT c.contestant_name) AS of_the_two_contestants, (SELECT COUNT(*) FROM AREA_CODE_STATE a WHERE a.state = v.state) AS area_codes_of_state FROM VOTES v JOIN CONTESTANTS c ON c.contestant_number = v.contestant_number WHERE c.contestant_name IN ('Tabatha Gehling', 'Kelly Clauss') GROUP BY v.state",
+        "SELECT area_code, state FROM AREA_CODE_STATE WHERE state = 'NY' ORDER BY area_code",
+        "SELECT T1.area_code FROM AREA_CODE_STATE AS T1 JOIN VOTES AS T2 ON T1.state = T2.state JOIN CONTESTANTS AS T3 ON T2.contestant_number = T3.contestant_number WHERE T3.contestant_name = 'Tabatha Gehling' INTERSECT SELECT T1.area_code FROM AREA_CODE_STATE AS T1 JOIN VOTES AS T2 ON T1.state = T2.state JOIN CONTESTANTS AS T3 ON T2.contestant_number = T3.contestant_number WHERE T3.contestant_name = 'Kelly Clauss'",
+        "SELECT substr(CAST(v.phone_number AS TEXT), 1, 3) AS phone_area_code, COUNT(DISTINCT c.contestant_name) AS of_the_two_contestants FROM VOTES v JOIN CONTESTANTS c ON c.contestant_number = v.contestant_number WHERE c.contestant_name IN ('Tabatha Gehling', 'Kelly Clauss') GROUP BY phone_area_code"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "qid": "T057",
+  "readings": ["Count the flights of the airline named 'JetBlue Airways'."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T057-1",
+      "verdict": "correct",
+      "reason": "Exactly one airline is stored as 'JetBlue Airways', with no spaces around the name, and its uid is 8. The flights table holds 100 flights with airline 8, and all 1200 airline values there are integers, so the count of 100 is right.",
+      "evidence": [
+        "SELECT a.uid, '[' || a.Airline || ']' AS airline, count(f.FlightNo) AS flights FROM airlines a LEFT JOIN flights f ON f.Airline = a.uid WHERE lower(a.Airline) LIKE '%jetblue%' GROUP BY a.uid",
+        "SELECT f.Airline, count(*) AS flights FROM flights f GROUP BY f.Airline ORDER BY f.Airline",
+        "SELECT uid, '[' || Airline || ']' AS airline, '[' || Abbreviation || ']' AS abbr, '[' || Country || ']' AS country FROM airlines ORDER BY uid"
+      ]
+    }
+  ]
+}

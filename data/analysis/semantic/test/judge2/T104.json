@@ -1,0 +1,19 @@
+{
+  "qid": "T104",
+  "readings": [
+    "The mean of the Attendance values over all rows of the show table."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T104-1",
+      "verdict": "correct",
+      "reason": "The show table holds 5 shows, each with a numeric Attendance and none NULL: 1026, 695, 555, 1925 and 2431. Their sum is 6632, so the average is 6632 / 5 = 1326.4, the value shown.",
+      "evidence": [
+        "SELECT AVG(Attendance) FROM show",
+        "SELECT count(*), count(Attendance), sum(Attendance), count(DISTINCT Show_ID) FROM show",
+        "SELECT Show_ID, Performance_ID, If_first_show, Result, Attendance, typeof(Attendance) FROM show"
+      ]
+    }
+  ]
+}

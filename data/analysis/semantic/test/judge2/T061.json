@@ -1,0 +1,17 @@
+{
+  "qid": "T061",
+  "readings": ["Count the continents stored in the continents table."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T061-1",
+      "verdict": "correct",
+      "reason": "The continents table holds 5 rows with 5 different names (america, europe, asia, africa, australia), none NULL or empty, so the number of continents is 5. Counting the different continents referenced by countries also gives 5.",
+      "evidence": [
+        "SELECT ContId, Continent FROM continents",
+        "SELECT count(*), count(DISTINCT Continent), count(DISTINCT ContId) FROM continents",
+        "SELECT count(*) FROM continents WHERE Continent IS NULL OR trim(Continent) = ''"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "qid": "T047",
+  "readings": ["Return the smallest and the largest value of Number_products over all shops."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T047-1",
+      "verdict": "correct",
+      "reason": "The shop table holds 9 shops, all with an integer Number_products and none NULL. The smallest value is 1600 (IFK Mariehamn) and the largest is 15000 (FC Lahti), which is what the candidate returns.",
+      "evidence": [
+        "SELECT count(*) AS shops, sum(Number_products IS NULL) AS null_products, min(Number_products) AS smallest, max(Number_products) AS largest FROM shop",
+        "SELECT Shop_ID, Name, Number_products, typeof(Number_products) AS stored_type FROM shop ORDER BY Number_products"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "qid": "T049",
+  "db_id": "car_1",
+  "question": "What is the average horsepower for all cars produced before 1980 ?",
+  "schema": "CREATE TABLE \"continents\" (\n\"ContId\" INTEGER PRIMARY KEY,\n\"Continent\" TEXT\n)\n\nCREATE TABLE \"countries\" (\n\"CountryId\" INTEGER PRIMARY KEY,\n\"CountryName\" TEXT,\n\"Continent\" INTEGER,\nFOREIGN KEY (Continent) REFERENCES continents(ContId)\n)\n\nCREATE TABLE \"car_makers\" (\n\"Id\" INTEGER PRIMARY KEY,\n\"Maker\" TEXT,\n\"FullName\" TEXT,\n\"Country\" TEXT,\nFOREIGN KEY (Country) REFERENCES countries(CountryId)\n)\n\nCREATE TABLE \"model_list\" (\n\"ModelId\" INTEGER PRIMARY KEY,\n\"Maker\" INTEGER,\n\"Model\" TEXT UNIQUE,\nFOREIGN KEY (Maker) REFERENCES car_makers (Id)\n)\n\nCREATE TABLE \"car_names\" (\n\"MakeId\" INTEGER PRIMARY KEY,\n\"Model\" TEXT,\n\"Make\" TEXT,\nFOREIGN KEY (Model) REFERENCES model_list (Model)\n)\n\nCREATE TABLE \"cars_data\" (\n\"Id\" INTEGER PRIMARY KEY,\n\"MPG\" TEXT,\n\"Cylinders\" INTEGER,\n\"Edispl\" REAL,\n\"Horsepower\" TEXT,\n\"Weight\" INTEGER,\n\"Accelerate\" REAL,\n\"Year\" INTEGER,\nFOREIGN KEY (Id) REFERENCES car_names (MakeId)\n)",
+  "candidates": [
+    {
+      "id": "T049-1",
+      "statements": [
+        "SELECT AVG(CAST(Horsepower AS REAL)) FROM cars_data WHERE Year < 1980 AND Horsepower GLOB '[0-9]*'",
+        "SELECT AVG(CAST(Horsepower AS REAL)) FROM cars_data WHERE Year < 1980 AND Horsepower IS NOT NULL AND Horsepower GLOB '[0-9]*'",
+        "SELECT AVG(CAST(Horsepower AS REAL)) FROM cars_data WHERE Year < 1980 AND Horsepower IS NOT NULL AND Horsepower <> '?' AND Horsepower GLOB '[0-9]*'"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\nAVG(CAST(Horsepower AS REAL))\n111.8407643312102"
+    },
+    {
+      "id": "T049-2",
+      "statements": [
+        "SELECT AVG(Horsepower) FROM cars_data WHERE Year < 1980",
+        "select avg(horsepower) from cars_data where year < 1980"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\navg(horsepower)\n111.13291139240506"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "qid": "T111",
+  "readings": ["List the title of every cartoon in the Cartoon table, in ascending alphabetical order of the title."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T111-1",
+      "verdict": "correct",
+      "reason": "The Cartoon table holds 12 rows with 12 different titles, none NULL and none padded with spaces. The candidate returns all 12 titles in ascending alphabetical order, and the order is the same with and without regard to letter case.",
+      "evidence": [
+        "SELECT count(*) AS n, count(Title) AS titles, count(DISTINCT Title) AS distinct_titles, sum(Title <> trim(Title)) AS padded FROM Cartoon",
+        "SELECT Title FROM Cartoon ORDER BY Title ASC",
+        "SELECT Title FROM Cartoon ORDER BY Title COLLATE NOCASE"
+      ]
+    }
+  ]
+}

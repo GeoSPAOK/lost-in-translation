@@ -1,0 +1,29 @@
+{
+  "qid": "T082",
+  "readings": [
+    "Give the name of the player who won the most matches and the rank points stored for her as winner at her most recent win in the matches table.",
+    "Give the name of the player who won the most matches and her most recent ranking points in the rankings table."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T082-1",
+      "verdict": "uncertain",
+      "reason": "The name is right: Angelique Kerber has the most wins, 22 against 21 for the next player. Her rank points are not one value: the matches table stores 12 different values for her wins, and 3715 is the one of her oldest win (2013-10-21), not the latest one in matches (7340) or in rankings (3156). The question names no date or match, so it cannot be decided whether the value of any single win counts as her rank points.",
+      "evidence": [
+        "SELECT winner_id, winner_name, count(*) AS wins FROM matches GROUP BY winner_id, winner_name ORDER BY wins DESC LIMIT 3",
+        "SELECT winner_rank_points, count(*) AS wins, min(tourney_date) AS first_date, max(tourney_date) AS last_date FROM matches WHERE winner_id = 201493 GROUP BY winner_rank_points ORDER BY first_date",
+        "SELECT ranking_date, ranking_points FROM rankings WHERE player_id = 201493 ORDER BY ranking_date DESC LIMIT 3"
+      ]
+    },
+    {
+      "id": "T082-2",
+      "verdict": "correct",
+      "reason": "Angelique Kerber has the most wins (22, no tie), and 7340 is the rank points stored for her as winner at her most recent win, the match of 2017-04-03 in Monterrey. That is a true answer under the reading that takes her latest rank points as a winner.",
+      "evidence": [
+        "SELECT winner_id, winner_name, count(*) AS wins FROM matches GROUP BY winner_id, winner_name ORDER BY wins DESC LIMIT 3",
+        "SELECT tourney_date, match_num, tourney_name, winner_name, winner_rank_points FROM matches WHERE winner_id = 201493 ORDER BY tourney_date DESC, match_num DESC LIMIT 3"
+      ]
+    }
+  ]
+}

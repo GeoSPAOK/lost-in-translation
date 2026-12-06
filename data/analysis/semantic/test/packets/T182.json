@@ -1,0 +1,17 @@
+{
+  "qid": "T182",
+  "db_id": "network_1",
+  "question": "Which grades have 4 or more high schoolers?",
+  "schema": "CREATE TABLE Highschooler(\nID int primary key,\nname text,\ngrade int)\n\nCREATE TABLE Friend(\nstudent_id int,\nfriend_id int,\nprimary key (student_id,friend_id),\nforeign key(student_id) references Highschooler(ID),\nforeign key (friend_id) references Highschooler(ID)\n)\n\nCREATE TABLE Likes(\nstudent_id int,\nliked_id int,\nprimary key (student_id, liked_id),\nforeign key (liked_id) references Highschooler(ID),\nforeign key (student_id) references Highschooler(ID)\n)",
+  "candidates": [
+    {
+      "id": "T182-1",
+      "statements": [
+        "SELECT grade FROM Highschooler GROUP BY grade HAVING COUNT(*) >= 4",
+        "SELECT grade FROM Highschooler GROUP BY grade HAVING count(*) >= 4"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 4\ngrade\n9\n10\n11\n12"
+    }
+  ]
+}

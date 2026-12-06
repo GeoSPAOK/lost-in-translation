@@ -1,0 +1,18 @@
+{
+  "qid": "P19",
+  "readings": [
+    "The series_name of the channel that the TV_series row with the episode 'A Love of a Lifetime' belongs to."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P19-1",
+      "verdict": "correct",
+      "reason": "Exactly one TV_series row (id 1) has the episode 'A Love of a Lifetime', stored without extra spaces. Its channel is 700, whose series_name is Sky Radio, and series_name in TV_Channel is the only series name the database holds.",
+      "evidence": [
+        "SELECT s.id, s.Episode, s.Channel, c.series_name FROM TV_series s LEFT JOIN TV_Channel c ON TRIM(c.id) = TRIM(s.Channel) WHERE TRIM(s.Episode) LIKE '%love of a lifetime%'",
+        "SELECT s.id, '[' || s.Episode || ']' AS Episode, length(s.Episode) AS len, s.Channel, typeof(s.Channel) AS channel_type, c.id AS channel_id, c.series_name FROM TV_series s LEFT JOIN TV_Channel c ON c.id = s.Channel ORDER BY s.id"
+      ]
+    }
+  ]
+}

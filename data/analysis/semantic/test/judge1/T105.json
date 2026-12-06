@@ -1,0 +1,18 @@
+{
+  "qid": "T105",
+  "readings": [
+    "The Money_Rank of the poker player who is the tallest among the poker players."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T105-1",
+      "verdict": "correct",
+      "reason": "Among the five poker players the tallest is Aleksey Ostapenko with height 207, with no tie (the next is 205), and his Money_Rank is 68. He is also the tallest of all seven people and has exactly one poker_player row, so no other reading changes the answer.",
+      "evidence": [
+        "SELECT p.Poker_Player_ID, p.People_ID, h.Name, h.Height, p.Money_Rank FROM poker_player p LEFT JOIN people h ON p.People_ID = h.People_ID ORDER BY h.Height DESC",
+        "SELECT h.People_ID, h.Name, h.Height, (SELECT count(*) FROM poker_player p WHERE p.People_ID = h.People_ID) AS poker_rows FROM people h ORDER BY h.Height DESC"
+      ]
+    }
+  ]
+}

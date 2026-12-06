@@ -1,0 +1,18 @@
+{
+  "qid": "T175",
+  "db_id": "museum_visit",
+  "question": "Find the number of visitors who did not visit any museum opened after 2010.",
+  "schema": "CREATE TABLE \"museum\" (\n\"Museum_ID\" int,\n\"Name\" text,\n\"Num_of_Staff\" int,\n\"Open_Year\" text,\nPRIMARY KEY (\"Museum_ID\")\n)\n\nCREATE TABLE \"visitor\" (\n\"ID\" int,\n\"Name\" text,\n\"Level_of_membership\" int,\n\"Age\" int,\nPRIMARY KEY (\"ID\")\n)\n\nCREATE TABLE \"visit\" (\n\"Museum_ID\" int,\n\"visitor_ID\" text,\n\"Num_of_Ticket\" int,\n\"Total_spent\" real,\nPRIMARY KEY (\"Museum_ID\",\"visitor_ID\"),\nFOREIGN KEY (\"Museum_ID\") REFERENCES `museum`(\"Museum_ID\"),\nFOREIGN KEY (\"visitor_ID\") REFERENCES `visitor`(\"ID\")\n)",
+  "candidates": [
+    {
+      "id": "T175-1",
+      "statements": [
+        "SELECT COUNT(*) FROM visitor WHERE ID NOT IN (SELECT v.visitor_ID FROM visit v JOIN museum m ON v.Museum_ID = m.Museum_ID WHERE m.Open_Year > '2010')",
+        "SELECT COUNT(*) FROM visitor WHERE ID NOT IN (SELECT v.visitor_ID FROM visit v JOIN museum m ON v.Museum_ID = m.Museum_ID WHERE CAST(m.Open_Year AS INTEGER) > 2010)",
+        "SELECT count(*) FROM visitor WHERE id NOT IN (SELECT t2.visitor_id FROM museum AS t1 JOIN visit AS t2 ON t1.Museum_ID = t2.Museum_ID WHERE t1.open_year > 2010)"
+      ],
+      "more_statements": 1,
+      "result": "Rows: 1\ncount(*)\n3"
+    }
+  ]
+}

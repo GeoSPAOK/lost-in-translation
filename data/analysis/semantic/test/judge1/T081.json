@@ -1,0 +1,29 @@
+{
+  "qid": "T081",
+  "readings": [
+    "For each shop that has hired at least one employee, give the shop name and the number of employees hired there.",
+    "For every shop in the shop table, give the shop name and the number of employees hired there, with 0 for a shop that hired nobody."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T081-1",
+      "verdict": "correct",
+      "reason": "The hiring table holds 7 rows for 6 different shops, and the candidate gives exactly these 6 shops with their true counts (FC Haka 2, the other five 1). Shop names are unique, so grouping by name merges nothing. This is a true answer under the reading that lists the shops where employees were hired.",
+      "evidence": [
+        "SELECT s.Shop_ID, s.Name, count(*) AS hired FROM hiring h JOIN shop s ON s.Shop_ID = h.Shop_ID GROUP BY s.Shop_ID, s.Name ORDER BY s.Shop_ID",
+        "SELECT Name, count(*) FROM shop GROUP BY Name HAVING count(*) > 1",
+        "SELECT count(*) AS hirings, count(DISTINCT Shop_ID) AS shops_with_hires, (SELECT count(*) FROM hiring WHERE Shop_ID NOT IN (SELECT Shop_ID FROM shop)) AS hirings_without_shop FROM hiring"
+      ]
+    },
+    {
+      "id": "T081-2",
+      "verdict": "correct",
+      "reason": "The shop table holds 9 shops and the candidate gives all 9 with their true counts: the same six counts as above and 0 for FC Honka, KuPS and IFK Mariehamn, which have no row in hiring. This is a true answer under the reading that covers every shop.",
+      "evidence": [
+        "SELECT s.Shop_ID, s.Name, (SELECT count(*) FROM hiring h WHERE h.Shop_ID = s.Shop_ID) AS hired FROM shop s ORDER BY s.Shop_ID",
+        "SELECT Shop_ID, Name FROM shop WHERE Shop_ID NOT IN (SELECT Shop_ID FROM hiring)"
+      ]
+    }
+  ]
+}

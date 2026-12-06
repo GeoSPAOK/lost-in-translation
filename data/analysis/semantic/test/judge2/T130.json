@@ -1,0 +1,16 @@
+{
+  "qid": "T130",
+  "readings": ["Find the course enrollment (student_course_id) that appears in the largest number of different transcripts, and give that number together with its id."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T130-1",
+      "verdict": "correct",
+      "reason": "Course enrollment 0 appears in 4 transcripts (2, 5, 6 and 15), all different, and the next highest is enrollment 76 with 3, so 4 is the maximum and there is no tie. The candidate returns the count 4 with the course enrollment id 0.",
+      "evidence": [
+        "SELECT student_course_id, count(*) AS rows_in_contents, count(DISTINCT transcript_id) AS different_transcripts FROM Transcript_Contents GROUP BY student_course_id ORDER BY rows_in_contents DESC, student_course_id",
+        "SELECT student_course_id, transcript_id FROM Transcript_Contents ORDER BY student_course_id, transcript_id"
+      ]
+    }
+  ]
+}

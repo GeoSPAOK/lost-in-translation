@@ -1,0 +1,16 @@
+{
+  "qid": "T128",
+  "readings": ["Give the name of the employee who has the most rows in the evaluation table, that is the most awards."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T128-1",
+      "verdict": "correct",
+      "reason": "The evaluation table holds 6 awards: employee 1, George Chuter, has 2 (2011 and 2016) and the four other awarded employees have 1 each, so there is no tie at the top. The candidate returns George Chuter.",
+      "evidence": [
+        "SELECT e.Employee_ID, e.Name, count(v.Year_awarded) AS times_awarded FROM employee e LEFT JOIN evaluation v ON v.Employee_ID = e.Employee_ID GROUP BY e.Employee_ID ORDER BY times_awarded DESC, e.Employee_ID",
+        "SELECT v.Employee_ID, typeof(v.Employee_ID) AS id_type, v.Year_awarded, v.Bonus, e.Name FROM evaluation v LEFT JOIN employee e ON e.Employee_ID = v.Employee_ID ORDER BY v.Employee_ID, v.Year_awarded"
+      ]
+    }
+  ]
+}

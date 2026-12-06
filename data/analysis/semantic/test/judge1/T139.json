@@ -1,0 +1,20 @@
+{
+  "qid": "T139",
+  "readings": [
+    "Among the documents that have paragraphs, give the id of the one with the fewest paragraphs.",
+    "Among all documents, also those with no paragraph at all, give the id of the one with the fewest paragraphs."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T139-1",
+      "verdict": "correct",
+      "reason": "Ten documents have paragraphs, and six of them tie at the lowest count of 1: ids 3, 3830, 33930, 50123, 3540024 and 385906526. Document 3 is one of the tied documents, which is acceptable by the ties rule under the first reading. Five other documents (0, 1, 76, 82, 801801) have no paragraph, so the second reading would give one of those instead, and the question is ambiguous on this database.",
+      "evidence": [
+        "SELECT Document_ID, count(*) AS n FROM Paragraphs GROUP BY Document_ID ORDER BY n, Document_ID",
+        "SELECT d.Document_ID, d.Document_Name, count(p.Paragraph_ID) AS n FROM Documents d LEFT JOIN Paragraphs p ON p.Document_ID = d.Document_ID GROUP BY d.Document_ID ORDER BY n, d.Document_ID",
+        "SELECT count(*) AS documents, (SELECT count(DISTINCT Document_ID) FROM Paragraphs) AS documents_with_paragraphs, (SELECT count(*) FROM Paragraphs) AS paragraphs FROM Documents"
+      ]
+    }
+  ]
+}

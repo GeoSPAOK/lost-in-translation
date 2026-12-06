@@ -1,0 +1,19 @@
+{
+  "qid": "T085",
+  "readings": [
+    "List the names of the countries that no car maker in the car_makers table belongs to."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T085-1",
+      "verdict": "correct",
+      "reason": "All 22 car makers carry a country id that exists in countries, and they cover 8 of the 15 countries. The 7 countries with no maker are russia, nigeria, australia, new zealand, egypt, mexico and brazil, exactly the 7 names of the result, none missing and none extra.",
+      "evidence": [
+        "SELECT c.CountryId, c.CountryName, count(cm.Id) AS makers FROM countries c LEFT JOIN car_makers cm ON CAST(cm.Country AS INTEGER) = c.CountryId GROUP BY c.CountryId, c.CountryName ORDER BY c.CountryId",
+        "SELECT count(*) AS makers, sum(Country IS NULL OR trim(Country) = '') AS no_country, sum(CAST(Country AS INTEGER) NOT IN (SELECT CountryId FROM countries)) AS unknown_country FROM car_makers",
+        "SELECT CountryName FROM countries WHERE CountryId NOT IN (SELECT CAST(Country AS INTEGER) FROM car_makers WHERE Country IS NOT NULL AND Country <> '')"
+      ]
+    }
+  ]
+}

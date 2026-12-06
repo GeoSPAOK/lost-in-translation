@@ -1,0 +1,19 @@
+{
+  "qid": "T108",
+  "readings": [
+    "List the names of the conductors who are the conductor of more than one orchestra in the orchestra table."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T108-1",
+      "verdict": "correct",
+      "reason": "The orchestra table holds 12 orchestras with 12 different conductor ids and no NULL, so each of the 12 conductors has exactly one orchestra. No conductor has more than one, and the empty result is the true answer.",
+      "evidence": [
+        "SELECT Conductor_ID, count(*) FROM orchestra GROUP BY Conductor_ID HAVING count(*) > 1",
+        "SELECT count(*), count(DISTINCT Conductor_ID), count(Conductor_ID) FROM orchestra",
+        "SELECT c.Conductor_ID, c.Name, count(o.Orchestra_ID) AS orchestras FROM conductor c LEFT JOIN orchestra o ON o.Conductor_ID = c.Conductor_ID GROUP BY c.Conductor_ID, c.Name ORDER BY orchestras DESC"
+      ]
+    }
+  ]
+}

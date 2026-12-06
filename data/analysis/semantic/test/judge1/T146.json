@@ -1,0 +1,18 @@
+{
+  "qid": "T146",
+  "readings": [
+    "Give the id and the name of every battle for which the people killed, summed over all deaths caused by the ships lost in that battle, are more than 10."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T146-1",
+      "verdict": "correct",
+      "reason": "The killed totals per battle are 21 for battle 5 (Battle of Messinopolis), 27 for battle 6 (Battle of Boruy) and 37 for battle 8 (Siege of Constantinople). Every other battle has 0, 3 or no deaths at all, and all 13 death rows link to a ship, so exactly these three battles pass 10.",
+      "evidence": [
+        "SELECT b.id, b.name, count(DISTINCT s.id) AS ships, count(d.id) AS death_rows, sum(d.killed) AS killed_total FROM battle b LEFT JOIN ship s ON s.lost_in_battle = b.id LEFT JOIN death d ON d.caused_by_ship_id = s.id GROUP BY b.id ORDER BY b.id",
+        "SELECT d.id AS death_id, d.caused_by_ship_id, d.killed, s.name AS ship, s.lost_in_battle FROM death d LEFT JOIN ship s ON s.id = d.caused_by_ship_id ORDER BY s.lost_in_battle, d.id"
+      ]
+    }
+  ]
+}

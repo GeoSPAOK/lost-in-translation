@@ -1,0 +1,27 @@
+{
+  "qid": "P10",
+  "readings": ["The airlines that have at least one flight departing from airport APG and at least one flight departing from airport CVO."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P10-1",
+      "verdict": "correct",
+      "reason": "The flights table stores the source codes with a leading space (' APG' on 11 flights, ' CVO' on 18). Counting per airline with the space removed, exactly seven airlines have flights from both airports: United, US Airways, Delta, Southwest, Northwest, AirTran and Allegiant. The result lists these seven and no other.",
+      "evidence": [
+        "SELECT a.uid, a.Airline, sum(trim(f.SourceAirport) = 'APG') AS from_apg, sum(trim(f.SourceAirport) = 'CVO') AS from_cvo, sum(trim(f.DestAirport) = 'APG') AS to_apg, sum(trim(f.DestAirport) = 'CVO') AS to_cvo FROM airlines a LEFT JOIN flights f ON f.Airline = a.uid GROUP BY a.uid ORDER BY a.uid",
+        "SELECT '[' || SourceAirport || ']' AS src, length(SourceAirport) AS len, count(*) AS n FROM flights WHERE trim(SourceAirport) IN ('APG','CVO') GROUP BY SourceAirport",
+        "SELECT a.Airline FROM airlines a JOIN flights f ON f.Airline = a.uid WHERE TRIM(f.SourceAirport) = 'APG' INTERSECT SELECT a.Airline FROM airlines a JOIN flights f ON f.Airline = a.uid WHERE TRIM(f.SourceAirport) = 'CVO'"
+      ]
+    },
+    {
+      "id": "P10-2",
+      "verdict": "incorrect",
+      "reason": "The result is empty only because it compares SourceAirport with 'APG' and 'CVO' exactly, while the flights table stores both codes with a leading space. The database does hold 11 flights from APG and 18 from CVO, and seven airlines fly from both, so an empty result is not a true answer.",
+      "evidence": [
+        "SELECT (SELECT count(*) FROM flights WHERE SourceAirport = 'APG') AS exact_apg, (SELECT count(*) FROM flights WHERE SourceAirport = 'CVO') AS exact_cvo, (SELECT count(*) FROM flights WHERE trim(SourceAirport) = 'APG') AS trimmed_apg, (SELECT count(*) FROM flights WHERE trim(SourceAirport) = 'CVO') AS trimmed_cvo",
+        "SELECT '[' || SourceAirport || ']' AS src, length(SourceAirport) AS len, count(*) AS n FROM flights WHERE trim(SourceAirport) IN ('APG','CVO') GROUP BY SourceAirport",
+        "SELECT a.uid, a.Airline, sum(trim(f.SourceAirport) = 'APG') AS from_apg, sum(trim(f.SourceAirport) = 'CVO') AS from_cvo, sum(trim(f.DestAirport) = 'APG') AS to_apg, sum(trim(f.DestAirport) = 'CVO') AS to_cvo FROM airlines a LEFT JOIN flights f ON f.Airline = a.uid GROUP BY a.uid ORDER BY a.uid"
+      ]
+    }
+  ]
+}

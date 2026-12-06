@@ -1,0 +1,18 @@
+{
+  "qid": "T090",
+  "readings": [
+    "Give the population, the name and the head of state of the one country with the largest surface area."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T090-1",
+      "verdict": "correct",
+      "reason": "The largest SurfaceArea of the 239 countries is 17075400, held by the Russian Federation alone, with no NULL or non-numeric area in the table. Its population is 146934000 and its HeadOfState, the only leader column of the schema, is Vladimir Putin, so the result holds all three asked items with the right values.",
+      "evidence": [
+        "SELECT Code, Name, SurfaceArea, Population, HeadOfState FROM country ORDER BY SurfaceArea DESC LIMIT 6",
+        "SELECT count(*) AS countries, sum(SurfaceArea IS NULL) AS null_area, sum(typeof(SurfaceArea) NOT IN ('real', 'integer')) AS non_numeric_area, max(SurfaceArea) AS max_area, (SELECT count(*) FROM country WHERE SurfaceArea = (SELECT max(SurfaceArea) FROM country)) AS countries_at_max FROM country"
+      ]
+    }
+  ]
+}

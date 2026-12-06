@@ -1,0 +1,28 @@
+{
+  "qid": "P10",
+  "db_id": "flight_2",
+  "question": "Find all airlines that have flights from both airports 'APG' and 'CVO'.",
+  "schema": "CREATE TABLE 'airlines' (\nuid INTEGER PRIMARY KEY,\nAirline TEXT,\nAbbreviation TEXT,\nCountry TEXT\n)\n\nCREATE TABLE 'airports' (\nCity TEXT,\nAirportCode TEXT PRIMARY KEY,\nAirportName TEXT,\nCountry TEXT,\nCountryAbbrev TEXT\n)\n\nCREATE TABLE 'flights' (\nAirline INTEGER,\nFlightNo INTEGER,\nSourceAirport TEXT,\nDestAirport TEXT,\nPRIMARY KEY(Airline, FlightNo),\nFOREIGN KEY (SourceAirport) REFERENCES airports(AirportCode),\nFOREIGN KEY (DestAirport) REFERENCES airports(AirportCode)\n)",
+  "candidates": [
+    {
+      "id": "P10-1",
+      "statements": [
+        "SELECT a.Airline FROM airlines a JOIN flights f ON f.Airline = a.uid WHERE TRIM(f.SourceAirport) = 'APG' INTERSECT SELECT a.Airline FROM airlines a JOIN flights f ON f.Airline = a.uid WHERE TRIM(f.SourceAirport) = 'CVO'",
+        "SELECT a.Airline FROM airlines a JOIN flights f ON f.Airline=a.uid WHERE TRIM(f.SourceAirport)='APG' INTERSECT SELECT a.Airline FROM airlines a JOIN flights f ON f.Airline=a.uid WHERE TRIM(f.SourceAirport)='CVO'",
+        "SELECT a.Airline FROM airlines a JOIN flights f ON a.uid = f.Airline WHERE TRIM(f.SourceAirport) = 'APG' INTERSECT SELECT a.Airline FROM airlines a JOIN flights f ON a.uid = f.Airline WHERE TRIM(f.SourceAirport) = 'CVO'"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 7\nAirline\nAirTran Airways\nAllegiant Air\nDelta Airlines\nNorthwest Airlines\nSouthwest Airlines\nUS Airways\nUnited Airlines"
+    },
+    {
+      "id": "P10-2",
+      "statements": [
+        "SELECT a.Airline FROM airlines a JOIN flights f ON a.uid = f.Airline WHERE f.SourceAirport = 'APG' INTERSECT SELECT a.Airline FROM airlines a JOIN flights f ON a.uid = f.Airline WHERE f.SourceAirport = 'CVO'",
+        "SELECT a.Airline FROM airlines a JOIN flights f ON f.Airline=a.uid WHERE f.SourceAirport='APG' INTERSECT SELECT a.Airline FROM airlines a JOIN flights f ON f.Airline=a.uid WHERE f.SourceAirport='CVO'",
+        "SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid = T2.Airline WHERE T2.SourceAirport = \"APG\" INTERSECT SELECT T1.Airline FROM AIRLINES AS T1 JOIN FLIGHTS AS T2 ON T1.uid = T2.Airline WHERE T2.SourceAirport = \"CVO\""
+      ],
+      "more_statements": 3,
+      "result": "Rows: 0"
+    }
+  ]
+}

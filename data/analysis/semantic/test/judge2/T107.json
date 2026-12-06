@@ -1,0 +1,28 @@
+{
+  "qid": "T107",
+  "readings": [
+    "Give the city and the country of the airport whose name is Alton."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T107-1",
+      "verdict": "correct",
+      "reason": "The airports table holds exactly one airport named Alton, code ALN, stored as 'Alton ' with a space at the end. Its city is Alton and its country is United States, which is the one row shown.",
+      "evidence": [
+        "SELECT '[' || City || ']' AS city, '[' || AirportCode || ']' AS code, '[' || AirportName || ']' AS name, '[' || Country || ']' AS country, '[' || CountryAbbrev || ']' AS abbrev FROM airports WHERE lower(AirportName) LIKE '%alton%' OR lower(City) LIKE '%alton%' OR lower(AirportCode) LIKE '%alton%'",
+        "SELECT City, Country FROM airports WHERE TRIM(AirportName) = 'Alton'"
+      ]
+    },
+    {
+      "id": "T107-2",
+      "verdict": "incorrect",
+      "reason": "The result is empty, but the database does hold the Alton airport (code ALN, city Alton, country United States). Its name is stored as 'Alton ' with a space at the end, as are all 100 airport names, so the exact comparison with 'Alton' finds nothing. An empty result is not a true answer here.",
+      "evidence": [
+        "SELECT City, Country FROM airports WHERE AirportName = 'Alton'",
+        "SELECT '[' || City || ']' AS city, '[' || Country || ']' AS country, length(AirportName) AS name_length FROM airports WHERE TRIM(AirportName) LIKE 'Alton'",
+        "SELECT count(*) FROM airports WHERE AirportName <> TRIM(AirportName)"
+      ]
+    }
+  ]
+}

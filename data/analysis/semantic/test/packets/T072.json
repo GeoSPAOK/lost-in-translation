@@ -1,0 +1,28 @@
+{
+  "qid": "T072",
+  "db_id": "flight_2",
+  "question": "What are flight numbers of flights departing from City \"Aberdeen \"?",
+  "schema": "CREATE TABLE 'airlines' (\nuid INTEGER PRIMARY KEY,\nAirline TEXT,\nAbbreviation TEXT,\nCountry TEXT\n)\n\nCREATE TABLE 'airports' (\nCity TEXT,\nAirportCode TEXT PRIMARY KEY,\nAirportName TEXT,\nCountry TEXT,\nCountryAbbrev TEXT\n)\n\nCREATE TABLE 'flights' (\nAirline INTEGER,\nFlightNo INTEGER,\nSourceAirport TEXT,\nDestAirport TEXT,\nPRIMARY KEY(Airline, FlightNo),\nFOREIGN KEY (SourceAirport) REFERENCES airports(AirportCode),\nFOREIGN KEY (DestAirport) REFERENCES airports(AirportCode)\n)",
+  "candidates": [
+    {
+      "id": "T072-1",
+      "statements": [
+        "SELECT T1.FlightNo FROM FLIGHTS AS T1 JOIN AIRPORTS AS T2 ON T1.SourceAirport = T2.AirportCode WHERE T2.City = \"Aberdeen\"",
+        "SELECT f.FlightNo FROM flights f JOIN airports a ON f.SourceAirport = a.AirportCode WHERE TRIM(a.City) = 'Aberdeen'",
+        "SELECT f.FlightNo FROM flights f JOIN airports a ON f.SourceAirport = a.AirportCode WHERE a.City = 'Aberdeen '"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 0"
+    },
+    {
+      "id": "T072-2",
+      "statements": [
+        "SELECT f.FlightNo FROM flights f JOIN airports a ON TRIM(f.SourceAirport) = TRIM(a.AirportCode) WHERE TRIM(a.City) LIKE 'Aberdeen%'",
+        "SELECT f.FlightNo FROM flights f JOIN airports a ON TRIM(f.SourceAirport) = TRIM(a.AirportCode) WHERE TRIM(a.City) LIKE '%Aberdeen%'",
+        "SELECT f.FlightNo FROM flights f JOIN airports a ON TRIM(f.SourceAirport) = TRIM(a.AirportCode) WHERE TRIM(a.City) = 'Aberdeen'"
+      ],
+      "more_statements": 3,
+      "result": "Rows: 21 (first 10 shown)\nFlightNo\n28\n1275\n489\n1377\n101\n743\n29\n478\n382\n1172"
+    }
+  ]
+}

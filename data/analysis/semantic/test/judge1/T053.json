@@ -1,0 +1,24 @@
+{
+  "qid": "T053",
+  "readings": [
+    "List the languages that exactly one country with the government form 'Republic' uses, whether or not countries with another government form use them too.",
+    "List the languages that exactly one country in the whole database uses, where that country has the government form 'Republic'.",
+    "Either of the two readings above, with every government form that contains the word Republic (Federal Republic, Islamic Republic and so on) counted as a republic government."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T053-1",
+      "verdict": "correct",
+      "reason": "The 258 rows are exactly the languages used by one single country whose government form is stored as 'Republic', which is the first reading. The second reading gives 228 languages: 30 of the 258, such as Swedish, Korean and Urdu, are also used by countries with another government form. The wider meaning of republic gives 306 or 286, so the readings differ on this database.",
+      "evidence": [
+        "SELECT count(*) FROM (SELECT cl.Language FROM countrylanguage cl JOIN country c ON cl.CountryCode = c.Code WHERE c.GovernmentForm = 'Republic' GROUP BY cl.Language HAVING COUNT(DISTINCT cl.CountryCode) = 1)",
+        "SELECT count(*) FROM (SELECT Language FROM countrylanguage GROUP BY Language HAVING count(*) = 1 AND max(CountryCode) IN (SELECT Code FROM country WHERE GovernmentForm = 'Republic'))",
+        "SELECT cl.Language, count(*) AS all_countries, sum(c.GovernmentForm = 'Republic') AS republics, sum(c.GovernmentForm LIKE '%Republic%') AS any_republic FROM countrylanguage cl JOIN country c ON c.Code = cl.CountryCode GROUP BY cl.Language HAVING sum(c.GovernmentForm = 'Republic') = 1 AND count(*) > 1 ORDER BY cl.Language",
+        "SELECT GovernmentForm, count(*) FROM country WHERE GovernmentForm LIKE '%Republic%' GROUP BY GovernmentForm ORDER BY count(*) DESC",
+        "SELECT count(*) FROM (SELECT cl.Language FROM countrylanguage cl JOIN country c ON cl.CountryCode = c.Code WHERE c.GovernmentForm LIKE '%Republic%' GROUP BY cl.Language HAVING COUNT(*) = 1)",
+        "SELECT count(*) FROM (SELECT Language FROM countrylanguage GROUP BY Language HAVING count(*) = 1 AND max(CountryCode) IN (SELECT Code FROM country WHERE GovernmentForm LIKE '%Republic%'))"
+      ]
+    }
+  ]
+}

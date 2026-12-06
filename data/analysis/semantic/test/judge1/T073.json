@@ -1,0 +1,25 @@
+{
+  "qid": "T073",
+  "readings": ["List the first name of each student who owns at least one dog and owns no cat."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T073-1",
+      "verdict": "correct",
+      "reason": "Only two students have pets: Linda (1001) has one cat and Tracy (1002) has two dogs and no cat. Tracy is the only student with a dog and without a cat, and the candidate returns exactly that first name.",
+      "evidence": [
+        "SELECT s.StuID, s.Fname, sum(p.PetType = 'dog') AS dogs, sum(p.PetType = 'cat') AS cats FROM Student s JOIN Has_Pet h ON h.StuID = s.StuID JOIN Pets p ON p.PetID = h.PetID GROUP BY s.StuID, s.Fname",
+        "SELECT PetID, '[' || PetType || ']' AS pettype FROM Pets"
+      ]
+    },
+    {
+      "id": "T073-2",
+      "verdict": "correct",
+      "reason": "The result names Tracy, the only student with a dog and without a cat, so the asked first name is there and no other student appears. The row repeats because Tracy (StuID 1002) has two dogs, and the question does not say whether repeats are wanted, and the further column Age does not harm the answer.",
+      "evidence": [
+        "SELECT h.StuID, s.Fname, s.Age, h.PetID, p.PetType FROM Has_Pet h JOIN Student s ON s.StuID = h.StuID JOIN Pets p ON p.PetID = h.PetID ORDER BY h.StuID, h.PetID",
+        "SELECT StuID, Fname, LName FROM Student WHERE Fname = 'Tracy'"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "qid": "T094",
+  "readings": [
+    "The continent of the country named Anguilla."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T094-1",
+      "verdict": "correct",
+      "reason": "The country table holds exactly one row for Anguilla (code AIA), stored as 'Anguilla' with continent North America and region Caribbean. No city or district carries that name, so there is no other Anguilla to mean.",
+      "evidence": [
+        "SELECT Code, Name, Continent, Region FROM country WHERE lower(trim(Name)) LIKE '%anguilla%'",
+        "SELECT ID, Name, CountryCode, District FROM city WHERE lower(Name) LIKE '%anguilla%' OR lower(District) LIKE '%anguilla%'"
+      ]
+    }
+  ]
+}

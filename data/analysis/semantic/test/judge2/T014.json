@@ -1,0 +1,18 @@
+{
+  "qid": "T014",
+  "readings": [
+    "Count the visitors in the visitor table whose age is below 30."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T014-1",
+      "verdict": "correct",
+      "reason": "The visitor table holds 6 visitors with ages 25, 27, 28, 35, 36 and 56, all stored as integers and none NULL. Three of them (ages 25, 27 and 28) are below 30, so the count 3 is right.",
+      "evidence": [
+        "SELECT ID, Name, Level_of_membership, Age, typeof(Age) AS t FROM visitor ORDER BY Age",
+        "SELECT count(*) FROM visitor WHERE Age < 30"
+      ]
+    }
+  ]
+}

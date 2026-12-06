@@ -1,0 +1,18 @@
+{
+  "qid": "T028",
+  "readings": ["Name the language that is listed in countrylanguage for the largest number of different countries."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T028-1",
+      "verdict": "correct",
+      "reason": "English is listed for 60 different countries, well ahead of Arabic with 33 and Spanish with 28, so there is no tie at the top. It also stays first when only official languages or only rows with a percentage above zero are counted.",
+      "evidence": [
+        "SELECT Language, count(*) AS n_rows, count(DISTINCT CountryCode) AS countries FROM countrylanguage GROUP BY Language ORDER BY countries DESC LIMIT 8",
+        "SELECT trim(lower(Language)) AS lang, count(DISTINCT CountryCode) AS countries FROM countrylanguage GROUP BY trim(lower(Language)) ORDER BY countries DESC LIMIT 5",
+        "SELECT Language, count(*) AS official_in FROM countrylanguage WHERE IsOfficial = 'T' GROUP BY Language ORDER BY official_in DESC LIMIT 5",
+        "SELECT Language, count(*) AS countries_spoken FROM countrylanguage WHERE Percentage > 0 GROUP BY Language ORDER BY countries_spoken DESC LIMIT 5"
+      ]
+    }
+  ]
+}

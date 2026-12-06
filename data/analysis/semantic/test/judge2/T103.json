@@ -1,0 +1,20 @@
+{
+  "qid": "T103",
+  "readings": [
+    "List the titles of the cartoons whose director is Ben Jones or Brandon Vietti."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T103-1",
+      "verdict": "correct",
+      "reason": "The 12 cartoons have three directors, stored without stray spaces: Ben Jones 4, Brandon Vietti 4 and Michael Chang 4. The result lists exactly the 8 titles of the first two directors, with none missing and none extra, and no title repeats.",
+      "evidence": [
+        "SELECT '[' || Directed_by || ']' AS director, count(*) FROM Cartoon GROUP BY Directed_by",
+        "SELECT id, Title, '[' || Directed_by || ']' AS director FROM Cartoon WHERE lower(Directed_by) LIKE '%jones%' OR lower(Directed_by) LIKE '%vietti%' OR lower(Directed_by) LIKE '%ben%' OR lower(Directed_by) LIKE '%brandon%'",
+        "SELECT Title FROM Cartoon WHERE Directed_by = 'Ben Jones' OR Directed_by = 'Brandon Vietti'",
+        "SELECT count(*), count(DISTINCT Title), count(Directed_by) FROM Cartoon"
+      ]
+    }
+  ]
+}

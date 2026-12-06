@@ -1,0 +1,38 @@
+{
+  "qid": "T078",
+  "readings": [
+    "Give the last name of the owner of the dog with the lowest value in the age column.",
+    "Give the last name of the owner of the dog with the latest date of birth."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T078-1",
+      "verdict": "incorrect",
+      "reason": "Feil, Fisher and Rippin own the three dogs with age 9, which is the highest age in the table and not the lowest. Each of them owns only that one dog, and none of these dogs has the latest date of birth either, so the result names the owners of the oldest dogs.",
+      "evidence": [
+        "SELECT d.dog_id, o.last_name, d.age, d.date_of_birth FROM Dogs d JOIN Owners o ON o.owner_id = d.owner_id WHERE o.last_name IN ('Feil', 'Fisher', 'Rippin')",
+        "SELECT age, count(*) FROM Dogs GROUP BY age ORDER BY CAST(age AS INTEGER)",
+        "SELECT d.dog_id, o.last_name, d.age, d.date_of_birth FROM Dogs d JOIN Owners o ON o.owner_id = d.owner_id ORDER BY d.date_of_birth DESC LIMIT 3"
+      ]
+    },
+    {
+      "id": "T078-2",
+      "verdict": "correct",
+      "reason": "By the age column the youngest dog is dog 15 with age 1, the only dog of that age, and its owner is Nicolas. No age is NULL and all ages are single digits, so text and number order agree.",
+      "evidence": [
+        "SELECT d.dog_id, o.last_name, d.age, d.date_of_birth FROM Dogs d JOIN Owners o ON o.owner_id = d.owner_id ORDER BY CAST(d.age AS INTEGER), d.dog_id",
+        "SELECT count(*) AS dogs, sum(age IS NULL) AS null_age, sum(date_of_birth IS NULL) AS null_birth, min(age) AS min_text_age, max(age) AS max_text_age, min(CAST(age AS INTEGER)) AS min_num_age, max(CAST(age AS INTEGER)) AS max_num_age, max(date_of_birth) AS latest_birth FROM Dogs"
+      ]
+    },
+    {
+      "id": "T078-3",
+      "verdict": "correct",
+      "reason": "By the date of birth the youngest dog is dog 5, born 2018-03-17, the latest birth date with no tie and no NULL, and its owner is Mertz. The age column disagrees with the birth dates (this dog has age 4), so the two readings name different owners.",
+      "evidence": [
+        "SELECT d.dog_id, o.last_name, d.age, d.date_of_birth FROM Dogs d JOIN Owners o ON o.owner_id = d.owner_id ORDER BY d.date_of_birth DESC LIMIT 3",
+        "SELECT count(*) AS dogs, sum(age IS NULL) AS null_age, sum(date_of_birth IS NULL) AS null_birth, min(age) AS min_text_age, max(age) AS max_text_age, min(CAST(age AS INTEGER)) AS min_num_age, max(CAST(age AS INTEGER)) AS max_num_age, max(date_of_birth) AS latest_birth FROM Dogs"
+      ]
+    }
+  ]
+}

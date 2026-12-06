@@ -1,0 +1,17 @@
+{
+  "qid": "T110",
+  "db_id": "cre_Doc_Template_Mgt",
+  "question": "What is the version number and template type code for the template with version number later than 5?",
+  "schema": "CREATE TABLE Ref_Template_Types (\nTemplate_Type_Code CHAR(15) NOT NULL,\nTemplate_Type_Description VARCHAR(255) NOT NULL,\nPRIMARY KEY (Template_Type_Code)\n)\n\nCREATE TABLE Templates (\nTemplate_ID INTEGER NOT NULL,\nVersion_Number INTEGER NOT NULL,\nTemplate_Type_Code CHAR(15) NOT NULL,\nDate_Effective_From DATETIME,\nDate_Effective_To DATETIME,\nTemplate_Details VARCHAR(255) NOT NULL,\nPRIMARY KEY (Template_ID),\nFOREIGN KEY (Template_Type_Code) REFERENCES Ref_Template_Types (Template_Type_Code)\n)\n\nCREATE TABLE Documents (\nDocument_ID INTEGER NOT NULL,\nTemplate_ID INTEGER,\nDocument_Name VARCHAR(255),\nDocument_Description VARCHAR(255),\nOther_Details VARCHAR(255),\nPRIMARY KEY (Document_ID),\nFOREIGN KEY (Template_ID) REFERENCES Templates (Template_ID)\n)\n\nCREATE TABLE Paragraphs (\nParagraph_ID INTEGER NOT NULL,\nDocument_ID INTEGER NOT NULL,\nParagraph_Text VARCHAR(255),\nOther_Details VARCHAR(255),\nPRIMARY KEY (Paragraph_ID),\nFOREIGN KEY (Document_ID) REFERENCES Documents (Document_ID)\n)",
+  "candidates": [
+    {
+      "id": "T110-1",
+      "statements": [
+        "SELECT version_number , template_type_code FROM Templates WHERE version_number > 5",
+        "SELECT Version_Number, Template_Type_Code FROM Templates WHERE Version_Number > 5"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 9\nVersion_Number | Template_Type_Code\n9 | PP\n8 | PPT\n6 | BK\n7 | AD\n9 | CV\n7 | AD\n6 | BK\n9 | AD\n8 | PP"
+    }
+  ]
+}

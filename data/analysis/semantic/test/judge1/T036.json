@@ -1,0 +1,37 @@
+{
+  "qid": "T036",
+  "readings": [
+    "Return the name of the student who is liked by the most students, counting rows of Likes by liked_id.",
+    "Return the name of the student who likes the most students, counting rows of Likes by student_id, the column the table uses for the student who holds the like."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T036-1",
+      "verdict": "correct",
+      "reason": "Counting the likes a student gives, every one of the ten students in Likes.student_id has exactly 1 row, so ten students tie for the most, and John (1025) is one of them. The question asks for the one student, so one of the tied rows is acceptable under this reading. John is not an answer under the other reading, since nobody likes him.",
+      "evidence": [
+        "SELECT h.ID, h.name, COUNT(*) AS likes_given FROM Likes l JOIN Highschooler h ON h.ID = l.student_id GROUP BY h.ID, h.name ORDER BY likes_given DESC, h.ID",
+        "SELECT h.ID, h.name, h.grade, (SELECT COUNT(*) FROM Likes l WHERE l.liked_id = h.ID) AS likes_received, (SELECT COUNT(*) FROM Likes l WHERE l.student_id = h.ID) AS likes_given FROM Highschooler h ORDER BY likes_received DESC, likes_given DESC, h.ID"
+      ]
+    },
+    {
+      "id": "T036-2",
+      "verdict": "correct",
+      "reason": "Counting the likes a student receives, Kris (1468) and Cassandra (1709) are each liked by 2 students and every other student by 1 or 0. They tie for the most, and the result lists exactly these two tied students, which is acceptable.",
+      "evidence": [
+        "SELECT h.ID, h.name, COUNT(*) AS likes_received FROM Likes l JOIN Highschooler h ON h.ID = l.liked_id GROUP BY h.ID, h.name ORDER BY likes_received DESC, h.ID",
+        "SELECT l.student_id, a.name AS student_name, l.liked_id, b.name AS liked_name FROM Likes l LEFT JOIN Highschooler a ON a.ID = l.student_id LEFT JOIN Highschooler b ON b.ID = l.liked_id ORDER BY l.student_id, l.liked_id"
+      ]
+    },
+    {
+      "id": "T036-3",
+      "verdict": "correct",
+      "reason": "Counting the likes a student receives, Cassandra (1709) is liked by 2 students, which is the maximum and is shared only with Kris (1468). One of the tied students is acceptable for a question about the one student with the most likes. Cassandra is also among the ten students tied at 1 under the reading that counts likes given.",
+      "evidence": [
+        "SELECT h.ID, h.name, COUNT(*) AS likes_received FROM Likes l JOIN Highschooler h ON h.ID = l.liked_id GROUP BY h.ID, h.name ORDER BY likes_received DESC, h.ID",
+        "SELECT h.ID, h.name, COUNT(*) AS likes_given FROM Likes l JOIN Highschooler h ON h.ID = l.student_id GROUP BY h.ID, h.name ORDER BY likes_given DESC, h.ID"
+      ]
+    }
+  ]
+}

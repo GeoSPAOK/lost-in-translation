@@ -1,0 +1,19 @@
+{
+  "qid": "T039",
+  "readings": [
+    "Return the name and the birth date of every row of the people table, sorted by name from A to Z."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T039-1",
+      "verdict": "correct",
+      "reason": "The people table holds 7 people with 7 different names and no NULL name or birth date. The result lists all 7 with both asked items, each birth date matches its person, and the rows run from Aleksey Ostapenko to Yevgeni Sivozhelez in alphabetical order of the name. All names start with a capital letter and have no spaces around them, so a sort that ignores letter case gives the same order.",
+      "evidence": [
+        "SELECT Name, Birth_Date FROM people ORDER BY lower(trim(Name)) ASC",
+        "SELECT People_ID, '[' || Name || ']' AS name_raw, Birth_Date, Nationality, Height FROM people ORDER BY People_ID",
+        "SELECT count(*) AS people, count(Name) AS with_name, count(Birth_Date) AS with_birth_date, count(DISTINCT Name) AS different_names FROM people"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "qid": "T163",
+  "readings": ["Give the name of the breed that the largest number of dogs in the Dogs table belong to."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T163-1",
+      "verdict": "correct",
+      "reason": "Of the 15 dogs, 7 have breed code BUL, 4 HUS and 4 ESK, and every dog has a breed that exists in Breeds. BUL is the Bulldog and it leads alone, so there is no tie at the top and Bulldog is the answer.",
+      "evidence": [
+        "SELECT d.breed_code, '[' || d.breed_code || ']' AS code_bracketed, b.breed_name, count(*) AS dogs FROM Dogs d LEFT JOIN Breeds b ON b.breed_code = d.breed_code GROUP BY d.breed_code ORDER BY dogs DESC",
+        "SELECT count(*) AS dogs, count(DISTINCT dog_id) AS different_dogs, count(breed_code) AS with_breed FROM Dogs",
+        "SELECT breed_code, breed_name FROM Breeds"
+      ]
+    }
+  ]
+}

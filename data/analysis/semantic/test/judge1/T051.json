@@ -1,0 +1,17 @@
+{
+  "qid": "T051",
+  "readings": ["List the ids of the templates whose template type has the description 'Presentation'."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T051-1",
+      "verdict": "correct",
+      "reason": "The description 'Presentation' is stored cleanly (12 characters, no spaces) for the single type code PPT, and exactly three templates carry that code: 6, 7 and 10. A join that ignores spaces and letter case finds the same three ids, so none is missing and none is extra.",
+      "evidence": [
+        "SELECT Template_Type_Code, '[' || Template_Type_Description || ']' AS d, length(Template_Type_Description) AS n FROM Ref_Template_Types",
+        "SELECT T.Template_ID, T.Template_Type_Code, R.Template_Type_Description FROM Templates T JOIN Ref_Template_Types R ON trim(T.Template_Type_Code) = trim(R.Template_Type_Code) WHERE lower(trim(R.Template_Type_Description)) LIKE '%presentation%' ORDER BY T.Template_ID",
+        "SELECT Template_Type_Code, '[' || Template_Type_Code || ']' AS c, count(*) FROM Templates GROUP BY Template_Type_Code"
+      ]
+    }
+  ]
+}

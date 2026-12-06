@@ -1,0 +1,17 @@
+{
+  "qid": "T023",
+  "readings": ["List each hometown that is the hometown of two or more teachers."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T023-1",
+      "verdict": "correct",
+      "reason": "The teacher table holds 7 teachers with 7 different hometowns, also after trimming spaces and ignoring letter case, and no hometown is NULL. No hometown is shared by two teachers, so the empty result is the true answer.",
+      "evidence": [
+        "SELECT count(*) AS teachers, count(DISTINCT Hometown) AS hometowns, count(DISTINCT lower(trim(Hometown))) AS hometowns_normalised, sum(Hometown IS NULL) AS null_hometowns FROM teacher",
+        "SELECT lower(trim(Hometown)) AS hometown, count(*) AS teachers FROM teacher GROUP BY lower(trim(Hometown)) ORDER BY teachers DESC",
+        "SELECT Hometown FROM teacher GROUP BY Hometown HAVING COUNT(*) >= 2"
+      ]
+    }
+  ]
+}

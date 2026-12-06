@@ -1,0 +1,17 @@
+{
+  "qid": "T138",
+  "readings": ["List the different combinations of state and creation time found among all votes."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T138-1",
+      "verdict": "correct",
+      "reason": "The VOTES table holds 4 votes with 4 different creation times, so the distinct pairs of state and creation time are exactly these 4 rows: NY twice, CA once and NJ once. The result lists all 4 with both asked items. The state of vote 5 is stored as 'NJ' with a line break after it, and the result shows it as stored.",
+      "evidence": [
+        "SELECT vote_id, state, hex(state) AS state_hex, created FROM VOTES ORDER BY vote_id",
+        "SELECT count(*) AS votes, count(DISTINCT state) AS states, count(DISTINCT created) AS created_times FROM VOTES",
+        "SELECT DISTINCT state, created FROM votes"
+      ]
+    }
+  ]
+}

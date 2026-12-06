@@ -1,0 +1,30 @@
+{
+  "qid": "T011",
+  "readings": [
+    "List the names of all cities that lie in a country of the continent Europe where English is not an official language (no countrylanguage row with Language English and IsOfficial T)."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T011-1",
+      "verdict": "correct",
+      "reason": "Europe has 841 cities, 86 of them in the four countries where English is official (GBR, GIB, IRL, MLT), which leaves 755 cities with 753 different names. The candidate lists these 753 different names: only Brest (BLR and FRA) and Zeleznogorsk (twice in RUS) repeat, and a list of names without repeats is acceptable because the question does not ask for repeats.",
+      "evidence": [
+        "SELECT count(*) AS all_rows, count(DISTINCT ci.Name) AS distinct_names FROM city ci JOIN country co ON ci.CountryCode = co.Code WHERE co.Continent = 'Europe' AND co.Code NOT IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English' AND IsOfficial = 'T')",
+        "SELECT cl.CountryCode, co.Name, co.Continent, cl.Language, cl.IsOfficial, cl.Percentage FROM countrylanguage cl JOIN country co ON co.Code = cl.CountryCode WHERE lower(trim(cl.Language)) LIKE '%english%' AND co.Continent = 'Europe'",
+        "SELECT ci.Name, count(*) AS n, group_concat(ci.CountryCode) AS countries FROM city ci JOIN country co ON ci.CountryCode = co.Code WHERE co.Continent = 'Europe' AND co.Code NOT IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English' AND IsOfficial = 'T') GROUP BY ci.Name HAVING count(*) > 1",
+        "SELECT count(*) FROM (SELECT DISTINCT T2.Name FROM country AS T1 JOIN city AS T2 ON T2.CountryCode = T1.Code WHERE T1.Continent = 'Europe' AND T1.Name NOT IN (SELECT T3.Name FROM country AS T3 JOIN countrylanguage AS T4 ON T3.Code = T4.CountryCode WHERE T4.IsOfficial = 'T' AND T4.Language = 'English'))"
+      ]
+    },
+    {
+      "id": "T011-2",
+      "verdict": "correct",
+      "reason": "The candidate returns one name for each of the 755 European cities outside the four countries where English is official: 841 European cities minus 86 in GBR, GIB, IRL and MLT. No city is missing and none is extra, and the two repeated names (Brest, Zeleznogorsk) belong to different cities, so the list with repeats is acceptable.",
+      "evidence": [
+        "SELECT (SELECT count(*) FROM city ci JOIN country co ON ci.CountryCode = co.Code WHERE co.Continent = 'Europe') AS europe_cities, (SELECT count(*) FROM city ci JOIN country co ON ci.CountryCode = co.Code WHERE co.Continent = 'Europe' AND co.Code IN ('GBR','GIB','IRL','MLT')) AS cities_in_english_official, (SELECT count(*) FROM city ci WHERE ci.CountryCode NOT IN (SELECT Code FROM country)) AS orphan_cities",
+        "SELECT count(*) FROM city ci JOIN country c ON ci.CountryCode = c.Code WHERE c.Continent = 'Europe' AND c.Code NOT IN (SELECT CountryCode FROM countrylanguage WHERE Language = 'English' AND IsOfficial = 'T')",
+        "SELECT cl.CountryCode, co.Name, co.Continent, cl.Language, cl.IsOfficial, cl.Percentage FROM countrylanguage cl JOIN country co ON co.Code = cl.CountryCode WHERE lower(trim(cl.Language)) LIKE '%english%' AND co.Continent = 'Europe'"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "qid": "T111",
+  "db_id": "tvshow",
+  "question": "What are the titles of the cartoons sorted alphabetically?",
+  "schema": "CREATE TABLE \"TV_Channel\" (\n\"id\" text,\n\"series_name\" text,\n\"Country\" text,\n\"Language\" text,\n\"Content\" text,\n\"Pixel_aspect_ratio_PAR\" text,\n\"Hight_definition_TV\" text,\n\"Pay_per_view_PPV\" text,\n\"Package_Option\" text,\nPRIMARY KEY (\"id\")\n)\n\nCREATE TABLE \"TV_series\" (\n\"id\" real,\n\"Episode\" text,\n\"Air_Date\" text,\n\"Rating\" text,\n\"Share\" real,\n\"18_49_Rating_Share\" text,\n\"Viewers_m\" text,\n\"Weekly_Rank\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`Channel`) REFERENCES `TV_Channel`(`id`)\n)\n\nCREATE TABLE \"Cartoon\" (\n\"id\" real,\n\"Title\" text,\n\"Directed_by\" text,\n\"Written_by\" text,\n\"Original_air_date\" text,\n\"Production_code\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`Channel`) REFERENCES `TV_Channel`(`id`)\n)",
+  "candidates": [
+    {
+      "id": "T111-1",
+      "statements": [
+        "SELECT Title FROM Cartoon ORDER BY title",
+        "SELECT Title FROM Cartoon ORDER BY Title ASC"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 12 (first 10 shown)\nTitle\nDawn of the Dead Man!\nDay of the Dark Knight!\nDeep Cover for Batman!\nEnter the Outsiders!\nEvil Under the Sea!\nFall of the Blue Beetle!\nInvasion of the Secret Santas!\nJourney to the Center of the Bat!\nReturn of the Fearsome Fangs!\nTerror on Dinosaur Island!"
+    }
+  ]
+}

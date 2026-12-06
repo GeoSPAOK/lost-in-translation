@@ -1,0 +1,19 @@
+{
+  "qid": "P17",
+  "readings": [
+    "The names of the shops that have no employee in the hiring table."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "P17-1",
+      "verdict": "correct",
+      "reason": "The hiring table has 7 rows for the shops 1, 2, 4, 5, 6 and 8, with no NULL shop id. The three shops left without any hired employee are FC Honka (3), KuPS (7) and IFK Mariehamn (9), exactly the names in the result.",
+      "evidence": [
+        "SELECT s.Shop_ID, s.Name, s.Manager_name, count(h.Employee_ID) AS hired FROM shop s LEFT JOIN hiring h ON h.Shop_ID = s.Shop_ID GROUP BY s.Shop_ID ORDER BY s.Shop_ID",
+        "SELECT s.Shop_ID, s.Name FROM shop s WHERE NOT EXISTS (SELECT 1 FROM hiring h WHERE h.Shop_ID = s.Shop_ID) ORDER BY s.Shop_ID",
+        "SELECT h.Shop_ID, typeof(h.Shop_ID) AS t, h.Employee_ID, h.Start_from, h.Is_full_time, e.Name FROM hiring h LEFT JOIN employee e ON e.Employee_ID = h.Employee_ID ORDER BY h.Shop_ID"
+      ]
+    }
+  ]
+}

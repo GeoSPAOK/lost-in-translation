@@ -1,0 +1,17 @@
+{
+  "qid": "T066",
+  "readings": ["Give the section name and the section description of every row of the Sections table."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T066-1",
+      "verdict": "correct",
+      "reason": "The Sections table holds 15 sections, none with a NULL name or description, and the result lists the name and the description of all 15, from a | non to y | qui.",
+      "evidence": [
+        "SELECT section_id, course_id, section_name, section_description, other_details FROM Sections ORDER BY section_id",
+        "SELECT count(*), count(DISTINCT section_id), sum(section_name IS NULL), sum(section_description IS NULL) FROM Sections",
+        "SELECT section_name , section_description FROM Sections"
+      ]
+    }
+  ]
+}

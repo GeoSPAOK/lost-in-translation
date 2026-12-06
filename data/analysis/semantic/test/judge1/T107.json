@@ -1,0 +1,27 @@
+{
+  "qid": "T107",
+  "readings": [
+    "Give the city and the country of the airport whose name is Alton."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T107-1",
+      "verdict": "correct",
+      "reason": "The database holds exactly one airport named Alton, code ALN, stored with a trailing space as 'Alton ' (6 characters). Its city is Alton and its country is United States, both also stored with a trailing space, which is the single row the candidate returns.",
+      "evidence": [
+        "SELECT '[' || City || ']' AS city, AirportCode, '[' || AirportName || ']' AS airportname, '[' || Country || ']' AS country, '[' || CountryAbbrev || ']' AS abbrev FROM airports WHERE AirportName LIKE '%Alton%' OR City LIKE '%Alton%'",
+        "SELECT City, Country, length(City) AS city_len, length(AirportName) AS name_len, length(Country) AS country_len FROM airports WHERE TRIM(AirportName) = 'Alton'"
+      ]
+    },
+    {
+      "id": "T107-2",
+      "verdict": "incorrect",
+      "reason": "The Alton airport exists, stored as 'Alton ' with a trailing space, and has the city Alton and the country United States. The candidate returns no rows only because it compares AirportName with the exact text 'Alton', so by the stored form rule it has not answered the question.",
+      "evidence": [
+        "SELECT (SELECT count(*) FROM airports WHERE AirportName = 'Alton') AS exact_match, (SELECT count(*) FROM airports WHERE TRIM(AirportName) = 'Alton') AS trimmed_match, (SELECT count(*) FROM airports WHERE lower(AirportName) LIKE '%alton%' OR lower(City) LIKE '%alton%') AS any_alton, (SELECT count(*) FROM airports) AS airports",
+        "SELECT '[' || City || ']' AS city, AirportCode, '[' || AirportName || ']' AS airportname, '[' || Country || ']' AS country FROM airports WHERE TRIM(AirportName) = 'Alton'"
+      ]
+    }
+  ]
+}

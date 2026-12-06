@@ -1,0 +1,27 @@
+{
+  "qid": "T073",
+  "readings": [
+    "List the first name of each student who owns at least one dog and owns no cat."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T073-1",
+      "verdict": "correct",
+      "reason": "Only two students have pets: 1001 Linda owns a cat and 1002 Tracy owns two dogs and no cat. Tracy is the only student with a dog and without a cat, and the result names exactly her.",
+      "evidence": [
+        "SELECT s.StuID, s.Fname, s.LName, s.Age, hp.PetID, '[' || p.PetType || ']' AS pettype FROM Student s JOIN Has_Pet hp ON s.StuID = hp.StuID JOIN Pets p ON p.PetID = hp.PetID ORDER BY s.StuID, hp.PetID",
+        "SELECT '[' || PetType || ']' AS pettype, count(*) FROM Pets GROUP BY PetType"
+      ]
+    },
+    {
+      "id": "T073-2",
+      "verdict": "correct",
+      "reason": "The result names Tracy, the only student with a dog and no cat. She appears twice because she owns two dogs (pets 2002 and 2003), and the age is a further column: the question asks for a list of first names and not for a count, so the repeat and the extra column do not make the answer wrong.",
+      "evidence": [
+        "SELECT s.StuID, s.Fname, s.LName, s.Age, hp.PetID, '[' || p.PetType || ']' AS pettype FROM Student s JOIN Has_Pet hp ON s.StuID = hp.StuID JOIN Pets p ON p.PetID = hp.PetID ORDER BY s.StuID, hp.PetID",
+        "SELECT StuID, Fname, LName FROM Student WHERE Fname = 'Tracy'"
+      ]
+    }
+  ]
+}

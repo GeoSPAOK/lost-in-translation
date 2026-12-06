@@ -1,0 +1,17 @@
+{
+  "qid": "T075",
+  "readings": ["For each ranking date, give the sum of the tours column over all ranking rows of that date."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T075-1",
+      "verdict": "correct",
+      "reason": "The rankings table holds 510437 rows on 1504 different ranking dates, with no NULL in ranking_date or tours. The candidate gives one row per date with the sum of tours, 1504 rows, and the zeros of the first dates are real: those dates hold only rows with tours 0.",
+      "evidence": [
+        "SELECT count(*) AS n_rows, count(DISTINCT ranking_date) AS dates, sum(ranking_date IS NULL) AS null_dates, sum(tours IS NULL) AS null_tours FROM rankings",
+        "SELECT count(*) AS groups, sum(total = 0) AS zero_groups, sum(total > 0) AS positive_groups FROM (SELECT ranking_date, sum(tours) AS total FROM rankings GROUP BY ranking_date)",
+        "SELECT ranking_date, count(*) AS n_rows, sum(tours) AS total_tours, max(tours) AS max_tours FROM rankings WHERE ranking_date IN (19870119, 19870126, 19870202) GROUP BY ranking_date"
+      ]
+    }
+  ]
+}

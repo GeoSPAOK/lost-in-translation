@@ -1,0 +1,19 @@
+{
+  "qid": "T084",
+  "readings": [
+    "Count the car makers whose country is France."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T084-1",
+      "verdict": "correct",
+      "reason": "France is stored as 'france' with CountryId 3, and exactly three car makers have country 3: citroen, peugeaut and renault. Each maker appears once and every maker has a country, so the count 3 is right.",
+      "evidence": [
+        "SELECT CountryId, CountryName FROM countries WHERE lower(trim(CountryName)) LIKE '%fran%'",
+        "SELECT Id, Maker, FullName, Country FROM car_makers WHERE Country = 3",
+        "SELECT count(*) AS makers, count(Country) AS with_country, count(DISTINCT Maker) AS different_makers, (SELECT count(*) FROM car_makers WHERE Country NOT IN (SELECT CountryId FROM countries)) AS country_not_in_table FROM car_makers"
+      ]
+    }
+  ]
+}

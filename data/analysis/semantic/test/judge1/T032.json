@@ -1,0 +1,27 @@
+{
+  "qid": "T032",
+  "readings": [
+    "Among the contestants that have at least one row in VOTES, return the contestant number and name of the one with the fewest votes."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T032-1",
+      "verdict": "correct",
+      "reason": "Only three contestants got votes: number 2 Tabatha Gehling and number 5 Alana Bregman with 1 vote each, and number 3 Kelly Clauss with 2. Contestants 2 and 5 tie for the fewest votes, and the question asks for the one contestant, so one of the tied rows is acceptable. Both asked items, number and name, are present.",
+      "evidence": [
+        "SELECT c.contestant_number, c.contestant_name, COUNT(v.vote_id) AS votes FROM CONTESTANTS c LEFT JOIN VOTES v ON v.contestant_number = c.contestant_number GROUP BY c.contestant_number, c.contestant_name ORDER BY votes, c.contestant_number",
+        "SELECT vote_id, phone_number, state, contestant_number, created FROM VOTES ORDER BY vote_id"
+      ]
+    },
+    {
+      "id": "T032-2",
+      "verdict": "correct",
+      "reason": "Among the three contestants with votes, number 2 Tabatha Gehling and number 5 Alana Bregman both have 1 vote, the minimum, while number 3 has 2. The result lists exactly the two tied contestants with number and name, and all tied rows are acceptable for a question about the one with the fewest.",
+      "evidence": [
+        "SELECT c.contestant_number, c.contestant_name, COUNT(v.vote_id) AS votes FROM CONTESTANTS c LEFT JOIN VOTES v ON v.contestant_number = c.contestant_number GROUP BY c.contestant_number, c.contestant_name ORDER BY votes, c.contestant_number",
+        "SELECT contestant_number, COUNT(*) AS votes FROM VOTES GROUP BY contestant_number ORDER BY votes, contestant_number"
+      ]
+    }
+  ]
+}

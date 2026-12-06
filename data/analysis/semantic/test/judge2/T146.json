@@ -1,0 +1,18 @@
+{
+  "qid": "T146",
+  "readings": [
+    "Give the id and the name of every battle for which the killed counts of all deaths caused by the ships lost in that battle add up to more than 10."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T146-1",
+      "verdict": "correct",
+      "reason": "Adding the killed counts over the ships of each battle gives 21 for battle 5, 27 for battle 6 and 37 for battle 8, while the other battles have 3, 0 or no deaths at all. Every death belongs to a ship and every ship to a battle, so the three returned battles are exactly those with more than 10 killed.",
+      "evidence": [
+        "SELECT b.id, b.name, count(DISTINCT s.id) AS ships, count(d.id) AS death_rows, sum(d.killed) AS killed_total FROM battle b LEFT JOIN ship s ON s.lost_in_battle = b.id LEFT JOIN death d ON d.caused_by_ship_id = s.id GROUP BY b.id ORDER BY b.id",
+        "SELECT count(*) AS deaths_without_ship FROM death WHERE caused_by_ship_id IS NULL OR caused_by_ship_id NOT IN (SELECT id FROM ship)"
+      ]
+    }
+  ]
+}

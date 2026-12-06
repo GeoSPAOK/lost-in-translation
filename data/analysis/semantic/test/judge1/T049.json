@@ -1,0 +1,25 @@
+{
+  "qid": "T049",
+  "readings": ["Return the average horsepower of the cars in cars_data whose year is earlier than 1980, taken over the cars whose horsepower is known."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T049-1",
+      "verdict": "correct",
+      "reason": "316 cars have a year before 1980. Horsepower is stored as text, and 314 of them hold a plain number while 2 hold the word 'null', which means the value is unknown. The known values sum to 35118, and 35118 / 314 = 111.8407643312102, which is what the candidate returns.",
+      "evidence": [
+        "SELECT sum(CASE WHEN Horsepower GLOB '[0-9]*' THEN CAST(Horsepower AS REAL) END) AS hp_sum, sum(Horsepower GLOB '[0-9]*') AS cars_with_known_hp, count(*) AS all_cars, sum(Horsepower = 'null') AS cars_with_text_null, sum(CASE WHEN Horsepower GLOB '[0-9]*' THEN CAST(Horsepower AS REAL) END) / sum(Horsepower GLOB '[0-9]*') AS avg_over_known, sum(CASE WHEN Horsepower GLOB '[0-9]*' THEN CAST(Horsepower AS REAL) END) / count(*) AS avg_with_unknown_as_zero, min(CASE WHEN Horsepower GLOB '[0-9]*' THEN CAST(Horsepower AS REAL) END) AS lowest_known_hp FROM cars_data WHERE Year < 1980",
+        "SELECT Id, '[' || Horsepower || ']' AS horsepower, typeof(Horsepower) AS stored_type, Year FROM cars_data WHERE Horsepower IS NULL OR Horsepower NOT GLOB '[0-9]*' OR Horsepower GLOB '*[^0-9]*' ORDER BY Year, Id"
+      ]
+    },
+    {
+      "id": "T049-2",
+      "verdict": "incorrect",
+      "reason": "Two cars before 1980 (ids 39 and 134, a Ford Pinto and a Ford Maverick) store Horsepower as the text 'null', and the average function counts this text as 0. The result 111.13291139240506 is 35118 / 316, so it treats two cars of unknown horsepower as cars with 0 horsepower, while the lowest known value is 46. That is not the average horsepower of these cars, which is 111.84 over the 314 known values.",
+      "evidence": [
+        "SELECT d.Id, n.Model, n.Make, d.Horsepower, d.Horsepower + 0 AS value_used_by_avg, d.MPG, d.Cylinders, d.Weight, d.Year FROM cars_data d LEFT JOIN car_names n ON n.MakeId = d.Id WHERE d.Year < 1980 AND d.Horsepower = 'null'",
+        "SELECT sum(CASE WHEN Horsepower GLOB '[0-9]*' THEN CAST(Horsepower AS REAL) END) AS hp_sum, sum(Horsepower GLOB '[0-9]*') AS cars_with_known_hp, count(*) AS all_cars, sum(Horsepower = 'null') AS cars_with_text_null, sum(CASE WHEN Horsepower GLOB '[0-9]*' THEN CAST(Horsepower AS REAL) END) / sum(Horsepower GLOB '[0-9]*') AS avg_over_known, sum(CASE WHEN Horsepower GLOB '[0-9]*' THEN CAST(Horsepower AS REAL) END) / count(*) AS avg_with_unknown_as_zero, min(CASE WHEN Horsepower GLOB '[0-9]*' THEN CAST(Horsepower AS REAL) END) AS lowest_known_hp FROM cars_data WHERE Year < 1980"
+      ]
+    }
+  ]
+}

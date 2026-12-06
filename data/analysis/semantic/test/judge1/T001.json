@@ -1,0 +1,16 @@
+{
+  "qid": "T001",
+  "readings": ["Give the section_description of the row in Sections whose section_name is h."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T001-1",
+      "verdict": "correct",
+      "reason": "Exactly one of the 15 sections is named h (section_id 8, stored as a single lower-case letter without spaces), and its description is 'et'. The candidate returns that one value.",
+      "evidence": [
+        "SELECT section_id, section_name, length(section_name) AS name_length, section_description FROM Sections WHERE lower(trim(section_name)) = 'h'",
+        "SELECT section_id, course_id, '[' || section_name || ']' AS name_in_brackets, section_description FROM Sections ORDER BY section_name"
+      ]
+    }
+  ]
+}

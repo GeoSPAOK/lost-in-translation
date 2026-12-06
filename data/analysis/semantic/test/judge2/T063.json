@@ -1,0 +1,18 @@
+{
+  "qid": "T063",
+  "readings": ["List the first name of every student whose permanent address is not the same address as the current one."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T063-1",
+      "verdict": "correct",
+      "reason": "Of the 15 students, 14 have a permanent_address_id that differs from the current_address_id and only Milton (9 and 9) has the same one. The 15 addresses all hold different contents, so different ids mean different addresses, and the 14 first names are all different, so the list is the same with or without DISTINCT.",
+      "evidence": [
+        "SELECT student_id, first_name, current_address_id, permanent_address_id FROM Students ORDER BY student_id",
+        "SELECT count(*) AS students, sum(current_address_id <> permanent_address_id) AS different_ids, sum(current_address_id = permanent_address_id) AS same_ids, count(DISTINCT first_name) AS first_names FROM Students",
+        "SELECT first_name FROM Students WHERE current_address_id <> permanent_address_id",
+        "SELECT count(*) AS addresses, count(DISTINCT line_1 || '|' || coalesce(line_2,'') || '|' || coalesce(city,'') || '|' || coalesce(zip_postcode,'')) AS different_contents FROM Addresses"
+      ]
+    }
+  ]
+}

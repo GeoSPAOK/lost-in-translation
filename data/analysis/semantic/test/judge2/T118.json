@@ -1,0 +1,20 @@
+{
+  "qid": "T118",
+  "readings": [
+    "How many countries have both English and Dutch among their languages?"
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T118-1",
+      "verdict": "correct",
+      "reason": "Dutch is listed for five countries, and three of them also list English: Aruba, Netherlands Antilles and Canada. Belgium and the Netherlands list Dutch without English. The languages are stored exactly as 'English' and 'Dutch' and every country code exists in the country table, so the count of nations using both is 3.",
+      "evidence": [
+        "SELECT c.Code, c.Name, e.IsOfficial AS english_official, e.Percentage AS english_pct, d.IsOfficial AS dutch_official, d.Percentage AS dutch_pct FROM country c JOIN countrylanguage e ON e.CountryCode = c.Code AND e.Language = 'English' JOIN countrylanguage d ON d.CountryCode = c.Code AND d.Language = 'Dutch'",
+        "SELECT cl.CountryCode, c.Name, cl.Language, cl.IsOfficial, cl.Percentage FROM countrylanguage cl JOIN country c ON c.Code = cl.CountryCode WHERE cl.Language = 'Dutch'",
+        "SELECT '[' || Language || ']' AS language, count(*) AS n_countries, sum(IsOfficial='T') AS n_official FROM countrylanguage WHERE lower(Language) LIKE '%english%' OR lower(Language) LIKE '%dutch%' GROUP BY Language",
+        "SELECT count(*) FROM countrylanguage cl WHERE NOT EXISTS (SELECT 1 FROM country c WHERE c.Code = cl.CountryCode)"
+      ]
+    }
+  ]
+}

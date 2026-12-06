@@ -1,0 +1,18 @@
+{
+  "qid": "T151",
+  "db_id": "flight_2",
+  "question": "What are the airline names and abbreviations for airlines in the USA?",
+  "schema": "CREATE TABLE 'airlines' (\nuid INTEGER PRIMARY KEY,\nAirline TEXT,\nAbbreviation TEXT,\nCountry TEXT\n)\n\nCREATE TABLE 'airports' (\nCity TEXT,\nAirportCode TEXT PRIMARY KEY,\nAirportName TEXT,\nCountry TEXT,\nCountryAbbrev TEXT\n)\n\nCREATE TABLE 'flights' (\nAirline INTEGER,\nFlightNo INTEGER,\nSourceAirport TEXT,\nDestAirport TEXT,\nPRIMARY KEY(Airline, FlightNo),\nFOREIGN KEY (SourceAirport) REFERENCES airports(AirportCode),\nFOREIGN KEY (DestAirport) REFERENCES airports(AirportCode)\n)",
+  "candidates": [
+    {
+      "id": "T151-1",
+      "statements": [
+        "SELECT Airline, Abbreviation FROM airlines WHERE TRIM(Country) LIKE 'USA%'",
+        "SELECT Airline , Abbreviation FROM AIRLINES WHERE Country = \"USA\"",
+        "SELECT Airline, Abbreviation FROM airlines WHERE Country = 'USA'"
+      ],
+      "more_statements": 3,
+      "result": "Rows: 12 (first 10 shown)\nAirline | Abbreviation\nUnited Airlines | UAL\nUS Airways | USAir\nDelta Airlines | Delta\nSouthwest Airlines | Southwest\nAmerican Airlines | American\nNorthwest Airlines | Northwest\nContinental Airlines | Continental\nJetBlue Airways | JetBlue\nFrontier Airlines | Frontier\nAirTran Airways | AirTran"
+    }
+  ]
+}

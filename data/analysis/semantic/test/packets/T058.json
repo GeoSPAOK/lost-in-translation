@@ -1,0 +1,17 @@
+{
+  "qid": "T058",
+  "db_id": "battle_death",
+  "question": "What is the average number of injuries caused each time?",
+  "schema": "CREATE TABLE \"battle\" (\n\"id\" int,\n\"name\" text,\n\"date\" text,\n\"bulgarian_commander\" text,\n\"latin_commander\" text,\n\"result\" text,\nprimary key(\"id\")\n)\n\nCREATE TABLE \"ship\" (\n\"lost_in_battle\" int,\n\"id\" int,\n\"name\" text,\n\"tonnage\" text,\n\"ship_type\" text,\n\"location\" text,\n\"disposition_of_ship\" text,\nprimary key(\"id\"),\nforeign key (`lost_in_battle`) references `battle`(\"id\")\n)\n\nCREATE TABLE \"death\" (\n\"caused_by_ship_id\" int,\n\"id\" int,\n\"note\" text,\n\"killed\" int,\n\"injured\" int,\nprimary key(\"id\"),\nforeign key (\"caused_by_ship_id\") references `ship`(\"id\")\n)",
+  "candidates": [
+    {
+      "id": "T058-1",
+      "statements": [
+        "SELECT AVG(injured) FROM death",
+        "SELECT avg(injured) FROM death"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\navg(injured)\n1.0769230769230769"
+    }
+  ]
+}

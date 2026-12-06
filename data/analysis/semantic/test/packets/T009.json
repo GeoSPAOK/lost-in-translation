@@ -1,0 +1,17 @@
+{
+  "qid": "T009",
+  "db_id": "wta_1",
+  "question": "find the code of the country where has the greatest number of players.",
+  "schema": "CREATE TABLE players(\n\"player_id\" INT PRIMARY KEY,\n\"first_name\" TEXT,\n\"last_name\" TEXT,\n\"hand\" TEXT,\n\"birth_date\" DATE,\n\"country_code\" TEXT\n)\n\nCREATE TABLE matches(\n\"best_of\" INT,\n\"draw_size\" INT,\n\"loser_age\" FLOAT,\n\"loser_entry\" TEXT,\n\"loser_hand\" TEXT,\n\"loser_ht\" INT,\n\"loser_id\" INT,\n\"loser_ioc\" TEXT,\n\"loser_name\" TEXT,\n\"loser_rank\" INT,\n\"loser_rank_points\" INT,\n\"loser_seed\" INT,\n\"match_num\" INT,\n\"minutes\" INT,\n\"round\" TEXT,\n\"score\" TEXT,\n\"surface\" TEXT,\n\"tourney_date\" DATE,\n\"tourney_id\" TEXT,\n\"tourney_level\" TEXT,\n\"tourney_name\" TEXT,\n\"winner_age\" FLOAT,\n\"winner_entry\" TEXT,\n\"winner_hand\" TEXT,\n\"winner_ht\" INT,\n\"winner_id\" INT,\n\"winner_ioc\" TEXT,\n\"winner_name\" TEXT,\n\"winner_rank\" INT,\n\"winner_rank_points\" INT,\n\"winner_seed\" INT,\n\"year\" INT,\nFOREIGN KEY(loser_id) REFERENCES players(player_id),\nFOREIGN KEY(winner_id) REFERENCES players(player_id)\n)\n\nCREATE TABLE rankings(\"ranking_date\" DATE,\"ranking\" INT,\"player_id\" INT,\"ranking_points\" INT,\"tours\" INT,FOREIGN KEY(player_id) REFERENCES players(player_id))",
+  "candidates": [
+    {
+      "id": "T009-1",
+      "statements": [
+        "SELECT country_code FROM players GROUP BY country_code ORDER BY COUNT(*) DESC LIMIT 1",
+        "SELECT country_code FROM players GROUP BY country_code ORDER BY count(*) DESC LIMIT 1"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1\ncountry_code\nUSA"
+    }
+  ]
+}

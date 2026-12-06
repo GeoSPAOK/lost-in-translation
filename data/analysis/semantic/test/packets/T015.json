@@ -1,0 +1,18 @@
+{
+  "qid": "T015",
+  "db_id": "concert_singer",
+  "question": "Show the name and theme for all concerts and the number of singers in each concert.",
+  "schema": "CREATE TABLE \"stadium\" (\n\"Stadium_ID\" int,\n\"Location\" text,\n\"Name\" text,\n\"Capacity\" int,\n\"Highest\" int,\n\"Lowest\" int,\n\"Average\" int,\nPRIMARY KEY (\"Stadium_ID\")\n)\n\nCREATE TABLE \"singer\" (\n\"Singer_ID\" int,\n\"Name\" text,\n\"Country\" text,\n\"Song_Name\" text,\n\"Song_release_year\" text,\n\"Age\" int,\n\"Is_male\" bool,\nPRIMARY KEY (\"Singer_ID\")\n)\n\nCREATE TABLE \"concert\" (\n\"concert_ID\" int,\n\"concert_Name\" text,\n\"Theme\" text,\n\"Stadium_ID\" text,\n\"Year\" text,\nPRIMARY KEY (\"concert_ID\"),\nFOREIGN KEY (\"Stadium_ID\") REFERENCES \"stadium\"(\"Stadium_ID\")\n)\n\nCREATE TABLE \"singer_in_concert\" (\n\"concert_ID\" int,\n\"Singer_ID\" text,\nPRIMARY KEY (\"concert_ID\",\"Singer_ID\"),\nFOREIGN KEY (\"concert_ID\") REFERENCES \"concert\"(\"concert_ID\"),\nFOREIGN KEY (\"Singer_ID\") REFERENCES \"singer\"(\"Singer_ID\")\n)",
+  "candidates": [
+    {
+      "id": "T015-1",
+      "statements": [
+        "SELECT c.concert_Name, c.Theme, COUNT(sic.Singer_ID) AS number_of_singers FROM concert c LEFT JOIN singer_in_concert sic ON c.concert_ID = sic.concert_ID GROUP BY c.concert_ID",
+        "SELECT c.concert_Name, c.Theme, COUNT(sc.Singer_ID) AS singer_count FROM concert c LEFT JOIN singer_in_concert sc ON c.concert_ID = sc.concert_ID GROUP BY c.concert_ID, c.concert_Name, c.Theme",
+        "SELECT c.concert_Name, c.Theme, COUNT(s.Singer_ID) AS num_singers FROM concert c LEFT JOIN singer_in_concert s ON c.concert_ID = s.concert_ID GROUP BY c.concert_ID"
+      ],
+      "more_statements": 5,
+      "result": "Rows: 6\nconcert_Name | Theme | count(*)\nAuditions | Free choice | 3\nSuper bootcamp | Free choice 2 | 2\nHome Visits | Bleeding Love | 1\nWeek 1 | Wide Awake | 1\nWeek 1 | Happy Tonight | 2\nWeek 2 | Party All Night | 1"
+    }
+  ]
+}

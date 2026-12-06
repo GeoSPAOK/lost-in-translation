@@ -1,0 +1,16 @@
+{
+  "qid": "T025",
+  "readings": ["Give the document id and the document name of the document that has the highest number of paragraphs."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T025-1",
+      "verdict": "correct",
+      "reason": "Document 2394, named 'Customer reviews', has 3 paragraphs and every other document has at most 2, so there is no tie at the top. The candidate returns this id and name, and every paragraph belongs to an existing document.",
+      "evidence": [
+        "SELECT p.Document_ID, d.Document_Name, count(*) AS paragraphs FROM Paragraphs p LEFT JOIN Documents d ON d.Document_ID = p.Document_ID GROUP BY p.Document_ID ORDER BY paragraphs DESC, p.Document_ID",
+        "SELECT count(*) AS paragraphs_without_document FROM Paragraphs p WHERE NOT EXISTS (SELECT 1 FROM Documents d WHERE d.Document_ID = p.Document_ID)"
+      ]
+    }
+  ]
+}

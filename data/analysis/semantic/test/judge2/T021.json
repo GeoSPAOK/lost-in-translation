@@ -1,0 +1,25 @@
+{
+  "qid": "T021",
+  "readings": ["List the airport names of all airports whose city is Aberdeen."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T021-1",
+      "verdict": "correct",
+      "reason": "The database holds exactly two airports in the city Aberdeen, APG 'Phillips AAF ' and ABR 'Municipal ', with the city stored as 'Aberdeen ' with a trailing space. The candidate returns exactly these two names, none missing and none extra.",
+      "evidence": [
+        "SELECT '[' || City || ']' AS city, AirportCode, '[' || AirportName || ']' AS name FROM airports WHERE City LIKE '%aberdeen%' OR AirportName LIKE '%aberdeen%'",
+        "SELECT AirportName FROM airports WHERE TRIM(City) = 'Aberdeen' COLLATE NOCASE"
+      ]
+    },
+    {
+      "id": "T021-2",
+      "verdict": "incorrect",
+      "reason": "The result is empty although two airports are in Aberdeen. It finds nothing only because it compares the city with the exact text 'Aberdeen', while the database stores 'Aberdeen ' with a trailing space (length 9, trimmed length 8).",
+      "evidence": [
+        "SELECT count(*) AS exact_match FROM airports WHERE City = 'Aberdeen'",
+        "SELECT AirportCode, AirportName, length(City) AS city_len, length(trim(City)) AS trimmed_len FROM airports WHERE trim(City) = 'Aberdeen' COLLATE NOCASE"
+      ]
+    }
+  ]
+}

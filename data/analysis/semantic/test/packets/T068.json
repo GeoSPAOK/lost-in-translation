@@ -1,0 +1,26 @@
+{
+  "qid": "T068",
+  "db_id": "tvshow",
+  "question": "which countries' tv channels are not playing any cartoon written by Todd Casey?",
+  "schema": "CREATE TABLE \"TV_Channel\" (\n\"id\" text,\n\"series_name\" text,\n\"Country\" text,\n\"Language\" text,\n\"Content\" text,\n\"Pixel_aspect_ratio_PAR\" text,\n\"Hight_definition_TV\" text,\n\"Pay_per_view_PPV\" text,\n\"Package_Option\" text,\nPRIMARY KEY (\"id\")\n)\n\nCREATE TABLE \"TV_series\" (\n\"id\" real,\n\"Episode\" text,\n\"Air_Date\" text,\n\"Rating\" text,\n\"Share\" real,\n\"18_49_Rating_Share\" text,\n\"Viewers_m\" text,\n\"Weekly_Rank\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`Channel`) REFERENCES `TV_Channel`(`id`)\n)\n\nCREATE TABLE \"Cartoon\" (\n\"id\" real,\n\"Title\" text,\n\"Directed_by\" text,\n\"Written_by\" text,\n\"Original_air_date\" text,\n\"Production_code\" real,\n\"Channel\" text,\nPRIMARY KEY (\"id\"),\nFOREIGN KEY (`Channel`) REFERENCES `TV_Channel`(`id`)\n)",
+  "candidates": [
+    {
+      "id": "T068-1",
+      "statements": [
+        "SELECT Country FROM TV_Channel WHERE id NOT IN (SELECT Channel FROM Cartoon WHERE Written_by = 'Todd Casey' AND Channel IS NOT NULL)"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 13 (first 10 shown)\nCountry\nItaly\nItaly\nItaly\nItaly\nUnited Kingdom\nItaly\nPoland\nItaly\nItaly\nItaly"
+    },
+    {
+      "id": "T068-2",
+      "statements": [
+        "SELECT DISTINCT Country FROM TV_Channel WHERE Country NOT IN (SELECT t.Country FROM TV_Channel t JOIN Cartoon c ON c.Channel = t.id WHERE c.Written_by = 'Todd Casey' AND t.Country IS NOT NULL)",
+        "SELECT Country FROM TV_Channel EXCEPT SELECT T1.Country FROM TV_Channel T1 JOIN Cartoon C ON T1.id = C.Channel WHERE C.Written_by = 'Todd Casey'",
+        "SELECT country FROM TV_Channel EXCEPT SELECT T1.country FROM TV_Channel AS T1 JOIN cartoon AS T2 ON T1.id = T2.Channel WHERE T2.written_by = 'Todd Casey'"
+      ],
+      "more_statements": 2,
+      "result": "Rows: 1\nCountry\nPoland"
+    }
+  ]
+}

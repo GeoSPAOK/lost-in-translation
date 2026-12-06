@@ -1,0 +1,17 @@
+{
+  "qid": "T131",
+  "readings": ["Give the hometown that the largest number of teachers come from."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T131-1",
+      "verdict": "correct",
+      "reason": "The teacher table holds 7 teachers with 7 different hometowns, so every hometown occurs once and all seven tie for the most common. Turton Urban District is one of the tied hometowns, and by the ties rule one of the tied rows is acceptable. The values hold no stray spaces or case variants that would merge two hometowns.",
+      "evidence": [
+        "SELECT Hometown, count(*) AS n FROM teacher GROUP BY Hometown ORDER BY n DESC",
+        "SELECT trim(lower(Hometown)) AS h, count(*) AS n FROM teacher GROUP BY h ORDER BY n DESC",
+        "SELECT count(*) AS teachers, count(DISTINCT Hometown) AS hometowns, count(Hometown) AS not_null FROM teacher"
+      ]
+    }
+  ]
+}

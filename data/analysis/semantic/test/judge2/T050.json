@@ -1,0 +1,16 @@
+{
+  "qid": "T050",
+  "readings": ["Give the number of rows in the Documents table, one row per document."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T050-1",
+      "verdict": "correct",
+      "reason": "Documents holds 15 rows with 15 different Document_ID values and 15 different names, so there are no repeats, and Paragraphs names no document outside this table. The number of documents is 15, as the candidate returns.",
+      "evidence": [
+        "SELECT count(*) AS document_rows, count(DISTINCT Document_ID) AS distinct_ids, count(DISTINCT Document_Name) AS distinct_names, sum(Document_Name IS NULL) AS null_names FROM Documents",
+        "SELECT count(DISTINCT Document_ID) AS document_ids_in_paragraphs, sum(Document_ID NOT IN (SELECT Document_ID FROM Documents)) AS paragraph_rows_with_unknown_document FROM Paragraphs"
+      ]
+    }
+  ]
+}

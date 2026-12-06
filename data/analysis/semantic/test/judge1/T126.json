@@ -1,0 +1,17 @@
+{
+  "qid": "T126",
+  "readings": ["Give the average of LifeExpectancy over all countries that have no row in countrylanguage marking English as an official language, leaving out countries whose life expectancy is not stored."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T126-1",
+      "verdict": "correct",
+      "reason": "English is stored as 'English' with IsOfficial 'T' for 44 of the 239 countries. Of the other 195 countries 185 have a life expectancy, and their mean is 12114.3 / 185 = 65.4827027027027, which is the value the candidate returns.",
+      "evidence": [
+        "SELECT '[' || Language || ']' AS Language, '[' || IsOfficial || ']' AS IsOfficial, count(*) AS n FROM countrylanguage WHERE lower(trim(Language)) LIKE '%english%' GROUP BY Language, IsOfficial",
+        "SELECT count(*) AS countries_without_official_english, count(LifeExpectancy) AS with_value, sum(LifeExpectancy) AS total, avg(LifeExpectancy) AS mean FROM country c WHERE NOT EXISTS (SELECT 1 FROM countrylanguage l WHERE l.CountryCode = c.Code AND lower(trim(l.Language)) = 'english' AND upper(trim(l.IsOfficial)) = 'T')",
+        "SELECT AVG(LifeExpectancy) FROM country WHERE Code NOT IN (SELECT CountryCode FROM countrylanguage WHERE Language='English' AND IsOfficial='T')"
+      ]
+    }
+  ]
+}

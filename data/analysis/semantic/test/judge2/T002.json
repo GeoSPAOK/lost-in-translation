@@ -1,0 +1,16 @@
+{
+  "qid": "T002",
+  "readings": ["Count the cars (rows of cars_data, one per car) whose Cylinders value is greater than 4."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T002-1",
+      "verdict": "correct",
+      "reason": "cars_data holds 406 cars, one row per Id, with Cylinders stored as integers and no NULL. The cars with 5, 6 and 8 cylinders are 3 + 84 + 108 = 195, which is the count the candidate returns.",
+      "evidence": [
+        "SELECT Cylinders, typeof(Cylinders) AS stored_type, count(*) AS cars FROM cars_data GROUP BY Cylinders, typeof(Cylinders) ORDER BY Cylinders",
+        "SELECT (SELECT count(*) FROM cars_data) AS rows_in_cars_data, (SELECT count(DISTINCT Id) FROM cars_data) AS distinct_ids, (SELECT count(*) FROM cars_data WHERE Cylinders IS NULL) AS null_cylinders, (SELECT count(*) FROM cars_data WHERE Cylinders > 4) AS more_than_4"
+      ]
+    }
+  ]
+}

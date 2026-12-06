@@ -1,0 +1,17 @@
+{
+  "qid": "T138",
+  "db_id": "voter_1",
+  "question": "What are the distinct states and create time of all votes?",
+  "schema": "CREATE TABLE `AREA_CODE_STATE` (\n`area_code` integer NOT NULL\n,  `state` varchar(2) NOT NULL\n,  PRIMARY KEY (`area_code`)\n)\n\nCREATE TABLE `CONTESTANTS` (\n`contestant_number` integer\n,  `contestant_name` varchar(50) NOT NULL\n,  PRIMARY KEY (`contestant_number`)\n)\n\nCREATE TABLE `VOTES` (\n`vote_id` integer NOT NULL PRIMARY KEY\n,  `phone_number` integer NOT NULL\n,  `state` varchar(2) NOT NULL\n,  `contestant_number` integer NOT NULL\n,  `created` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP\n, \tFOREIGN KEY (`state`) REFERENCES `AREA_CODE_STATE`(`state`)\n, \tFOREIGN KEY (`contestant_number`) REFERENCES `CONTESTANTS`(`contestant_number`)\n)",
+  "candidates": [
+    {
+      "id": "T138-1",
+      "statements": [
+        "SELECT DISTINCT state , created FROM votes",
+        "SELECT DISTINCT state, created FROM VOTES"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 4\nstate | created\nNY | 2018-03-09 19:03:21\nNY | 2018-03-09 19:03:36\nCA | 2018-03-09 19:03:39\nNJ  | 2018-03-09 19:03:40"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "qid": "T003",
+  "readings": ["List the name of every poker player (a person with a row in poker_player), ordered from the highest earnings to the lowest."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T003-1",
+      "verdict": "correct",
+      "reason": "There are 5 poker players, each linked to a different person with a name, and their 5 earnings are all different and not NULL, so the order is fully fixed. From highest to lowest earnings the names are Maksim Botin, Aleksey Ostapenko, Teodor Salparov, Semen Poltavskiy, Yevgeni Sivozhelez, exactly the candidate's rows and order.",
+      "evidence": [
+        "SELECT pp.Poker_Player_ID, pp.People_ID, p.Name, pp.Earnings, typeof(pp.Earnings) AS stored_type FROM poker_player pp LEFT JOIN people p ON pp.People_ID = p.People_ID ORDER BY pp.Earnings DESC",
+        "SELECT (SELECT count(*) FROM poker_player) AS poker_players, (SELECT count(DISTINCT People_ID) FROM poker_player) AS distinct_people, (SELECT count(DISTINCT Earnings) FROM poker_player) AS distinct_earnings, (SELECT count(*) FROM poker_player WHERE Earnings IS NULL) AS null_earnings"
+      ]
+    }
+  ]
+}

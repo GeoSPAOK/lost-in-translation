@@ -1,0 +1,18 @@
+{
+  "qid": "T045",
+  "db_id": "car_1",
+  "question": "Which countries in europe have at least 3 car manufacturers?",
+  "schema": "CREATE TABLE \"continents\" (\n\"ContId\" INTEGER PRIMARY KEY,\n\"Continent\" TEXT\n)\n\nCREATE TABLE \"countries\" (\n\"CountryId\" INTEGER PRIMARY KEY,\n\"CountryName\" TEXT,\n\"Continent\" INTEGER,\nFOREIGN KEY (Continent) REFERENCES continents(ContId)\n)\n\nCREATE TABLE \"car_makers\" (\n\"Id\" INTEGER PRIMARY KEY,\n\"Maker\" TEXT,\n\"FullName\" TEXT,\n\"Country\" TEXT,\nFOREIGN KEY (Country) REFERENCES countries(CountryId)\n)\n\nCREATE TABLE \"model_list\" (\n\"ModelId\" INTEGER PRIMARY KEY,\n\"Maker\" INTEGER,\n\"Model\" TEXT UNIQUE,\nFOREIGN KEY (Maker) REFERENCES car_makers (Id)\n)\n\nCREATE TABLE \"car_names\" (\n\"MakeId\" INTEGER PRIMARY KEY,\n\"Model\" TEXT,\n\"Make\" TEXT,\nFOREIGN KEY (Model) REFERENCES model_list (Model)\n)\n\nCREATE TABLE \"cars_data\" (\n\"Id\" INTEGER PRIMARY KEY,\n\"MPG\" TEXT,\n\"Cylinders\" INTEGER,\n\"Edispl\" REAL,\n\"Horsepower\" TEXT,\n\"Weight\" INTEGER,\n\"Accelerate\" REAL,\n\"Year\" INTEGER,\nFOREIGN KEY (Id) REFERENCES car_names (MakeId)\n)",
+  "candidates": [
+    {
+      "id": "T045-1",
+      "statements": [
+        "SELECT c.CountryName FROM countries c JOIN continents ct ON c.Continent = ct.ContId JOIN car_makers m ON m.Country = c.CountryId WHERE LOWER(ct.Continent) = 'europe' GROUP BY c.CountryId, c.CountryName HAVING COUNT(*) >= 3",
+        "SELECT c.CountryName FROM countries c JOIN continents ct ON c.Continent=ct.ContId JOIN car_makers m ON m.Country=c.CountryId WHERE ct.Continent='europe' GROUP BY c.CountryId, c.CountryName HAVING COUNT(*)>=3",
+        "SELECT c.CountryName FROM countries c JOIN continents co ON c.Continent=co.ContId JOIN car_makers m ON m.Country=c.CountryId WHERE co.Continent='europe' GROUP BY c.CountryId, c.CountryName HAVING COUNT(*)>=3"
+      ],
+      "more_statements": 7,
+      "result": "Rows: 2\nCountryName\nfrance\ngermany"
+    }
+  ]
+}

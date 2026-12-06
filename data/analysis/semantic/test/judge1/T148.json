@@ -1,0 +1,19 @@
+{
+  "qid": "T148",
+  "readings": [
+    "Give the number of matches that were played in the year 2013 or in the year 2016, as one total."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T148-1",
+      "verdict": "correct",
+      "reason": "The matches table holds 12 matches of 2013 and 158 of 2016, which makes 170. The year column is a number that agrees with the year of the tournament date, no year is NULL and the 170 rows are 170 different matches.",
+      "evidence": [
+        "SELECT year, typeof(year) AS stored_as, count(*) AS matches FROM matches GROUP BY year, typeof(year) ORDER BY year",
+        "SELECT year, substr(tourney_date, 1, 4) AS date_year, count(*) AS matches FROM matches GROUP BY year, substr(tourney_date, 1, 4) ORDER BY year",
+        "SELECT count(*) AS all_rows, sum(year IS NULL) AS null_year, sum(year IN (2013, 2016)) AS in_2013_or_2016, (SELECT count(*) FROM (SELECT DISTINCT tourney_id, match_num, winner_id, loser_id FROM matches WHERE year IN (2013, 2016))) AS different_matches FROM matches"
+      ]
+    }
+  ]
+}

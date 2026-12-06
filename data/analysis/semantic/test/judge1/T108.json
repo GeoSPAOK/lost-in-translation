@@ -1,0 +1,18 @@
+{
+  "qid": "T108",
+  "readings": [
+    "List the names of the conductors who are the conductor of more than one orchestra in the orchestra table."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T108-1",
+      "verdict": "correct",
+      "reason": "The 12 orchestras have 12 different Conductor_ID values and the 12 conductors have 12 different names, so every conductor has exactly one orchestra and the largest number for one conductor is 1. The database holds no conductor with more than one orchestra, and the empty result is the true answer.",
+      "evidence": [
+        "SELECT (SELECT count(*) FROM orchestra) AS orchestras, (SELECT count(DISTINCT Conductor_ID) FROM orchestra) AS conductors_with_orchestra, (SELECT count(DISTINCT Orchestra) FROM orchestra) AS orchestra_names, (SELECT count(*) FROM conductor) AS conductors, (SELECT count(DISTINCT Name) FROM conductor) AS conductor_names, (SELECT max(n) FROM (SELECT count(*) AS n FROM orchestra GROUP BY Conductor_ID)) AS most_orchestras_of_one_conductor",
+        "SELECT c.Conductor_ID, c.Name, count(o.Orchestra_ID) AS orchestras FROM conductor c LEFT JOIN orchestra o ON o.Conductor_ID = c.Conductor_ID GROUP BY c.Conductor_ID, c.Name ORDER BY orchestras DESC, c.Conductor_ID"
+      ]
+    }
+  ]
+}

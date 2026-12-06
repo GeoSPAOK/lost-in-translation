@@ -1,0 +1,17 @@
+{
+  "qid": "T010",
+  "readings": ["For every country with at least 3 languages in countrylanguage, give the country name and its number of languages."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T010-1",
+      "verdict": "correct",
+      "reason": "countrylanguage holds 984 rows that are 984 different country and language pairs, all linked to a country, and 149 of the 239 countries have 3 or more of them. The candidate returns 149 rows with the name and the count, and they are the same 149 rows as an independent count per country of different languages gives (no row differs in either direction).",
+      "evidence": [
+        "SELECT languages, count(*) AS countries FROM (SELECT c.Code, count(l.Language) AS languages FROM country c LEFT JOIN countrylanguage l ON l.CountryCode = c.Code GROUP BY c.Code) GROUP BY languages ORDER BY languages",
+        "SELECT (SELECT count(*) FROM (SELECT c.Name, COUNT(*) AS language_count FROM country c JOIN countrylanguage l ON l.CountryCode = c.Code GROUP BY c.Code, c.Name HAVING COUNT(*) >= 3)) AS candidate_rows, (SELECT count(*) FROM (SELECT c.Name, COUNT(*) AS language_count FROM country c JOIN countrylanguage l ON l.CountryCode = c.Code GROUP BY c.Code, c.Name HAVING COUNT(*) >= 3 EXCEPT SELECT c.Name, (SELECT count(DISTINCT lower(trim(l.Language))) FROM countrylanguage l WHERE l.CountryCode = c.Code) FROM country c WHERE (SELECT count(DISTINCT lower(trim(l.Language))) FROM countrylanguage l WHERE l.CountryCode = c.Code) >= 3)) AS candidate_rows_not_in_own_check, (SELECT count(*) FROM (SELECT c.Name, (SELECT count(DISTINCT lower(trim(l.Language))) FROM countrylanguage l WHERE l.CountryCode = c.Code) FROM country c WHERE (SELECT count(DISTINCT lower(trim(l.Language))) FROM countrylanguage l WHERE l.CountryCode = c.Code) >= 3 EXCEPT SELECT c.Name, COUNT(*) AS language_count FROM country c JOIN countrylanguage l ON l.CountryCode = c.Code GROUP BY c.Code, c.Name HAVING COUNT(*) >= 3)) AS own_check_rows_not_in_candidate",
+        "SELECT (SELECT count(*) FROM countrylanguage) AS language_rows, (SELECT count(*) FROM (SELECT DISTINCT CountryCode, lower(trim(Language)) FROM countrylanguage)) AS distinct_country_language_pairs, (SELECT count(*) FROM countrylanguage WHERE CountryCode NOT IN (SELECT Code FROM country)) AS language_rows_without_country, (SELECT count(*) FROM country) AS countries, (SELECT count(DISTINCT Name) FROM country) AS distinct_country_names"
+      ]
+    }
+  ]
+}

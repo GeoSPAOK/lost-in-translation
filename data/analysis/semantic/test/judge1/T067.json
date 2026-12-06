@@ -1,0 +1,27 @@
+{
+  "qid": "T067",
+  "readings": ["Count the flights whose source airport lies in the city Aberdeen and whose destination airport lies in the city Ashley, with the cities taken as the database stores them."],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T067-1",
+      "verdict": "incorrect",
+      "reason": "The count 0 comes only from exact text comparison: every City is stored with a trailing space ('Aberdeen ', 'Ashley ') and every airport code in flights with a leading space (' APG'), so the exact conditions match no row. The database does hold two flights from an Aberdeen airport to the Ashley airport (airline 1 flight 28 from APG, airline 11 flight 513 from ABR).",
+      "evidence": [
+        "SELECT (SELECT count(*) FROM airports WHERE City = 'Aberdeen') AS exact_aberdeen, (SELECT count(*) FROM airports WHERE trim(City) = 'Aberdeen') AS trimmed_aberdeen, (SELECT count(*) FROM airports WHERE City = 'Ashley') AS exact_ashley, (SELECT count(*) FROM airports WHERE trim(City) = 'Ashley') AS trimmed_ashley, (SELECT count(*) FROM flights f JOIN airports a ON f.SourceAirport = a.AirportCode) AS exact_code_joins",
+        "SELECT '[' || City || ']' AS city, '[' || AirportCode || ']' AS code, AirportName, length(City) AS city_len, length(AirportCode) AS code_len FROM airports WHERE City LIKE '%Aberdeen%' OR City LIKE '%Ashley%'",
+        "SELECT f.Airline, f.FlightNo, '[' || f.SourceAirport || ']' AS src, '[' || f.DestAirport || ']' AS dst FROM flights f WHERE trim(f.SourceAirport) IN (SELECT trim(AirportCode) FROM airports WHERE trim(City) = 'Aberdeen') AND trim(f.DestAirport) IN (SELECT trim(AirportCode) FROM airports WHERE trim(City) = 'Ashley')"
+      ]
+    },
+    {
+      "id": "T067-2",
+      "verdict": "correct",
+      "reason": "Aberdeen has two airports (APG, ABR) and Ashley one (ASY), stored with spaces around the values. Two flights go from an Aberdeen airport to ASY: airline 1 flight 28 from APG and airline 11 flight 513 from ABR, and no flight row is repeated, so the count 2 is right.",
+      "evidence": [
+        "SELECT f.Airline, f.FlightNo, '[' || f.SourceAirport || ']' AS src, '[' || f.DestAirport || ']' AS dst FROM flights f WHERE trim(f.SourceAirport) IN (SELECT trim(AirportCode) FROM airports WHERE trim(City) = 'Aberdeen') AND trim(f.DestAirport) IN (SELECT trim(AirportCode) FROM airports WHERE trim(City) = 'Ashley')",
+        "SELECT '[' || City || ']' AS city, AirportCode FROM airports WHERE lower(City) LIKE '%aberdeen%' OR lower(City) LIKE '%ashley%' OR lower(AirportName) LIKE '%aberdeen%' OR lower(AirportName) LIKE '%ashley%'",
+        "SELECT COUNT(*) FROM flights f JOIN airports s ON TRIM(f.SourceAirport)=TRIM(s.AirportCode) JOIN airports d ON TRIM(f.DestAirport)=TRIM(d.AirportCode) WHERE TRIM(s.City)='Aberdeen' AND TRIM(d.City)='Ashley'"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "qid": "T152",
+  "readings": [
+    "Count the different languages that the database lists as spoken in any country of the world."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T152-1",
+      "verdict": "correct",
+      "reason": "The countrylanguage table holds 984 rows with 457 different languages, and the count stays 457 when letter case and outer spaces are ignored, with no NULL or empty name. Rows with a percentage of 0.0 are not unspoken languages (English in Barbados is stored as 0.0), so leaving them out is not a reasonable reading.",
+      "evidence": [
+        "SELECT count(*) AS all_rows, count(DISTINCT Language) AS distinct_exact, count(DISTINCT lower(trim(Language))) AS distinct_normalised, sum(CASE WHEN Language IS NULL OR trim(Language) = '' THEN 1 ELSE 0 END) AS empty_or_null FROM countrylanguage",
+        "SELECT cl.CountryCode, c.Name, cl.Language, cl.IsOfficial, cl.Percentage FROM countrylanguage cl JOIN country c ON c.Code = cl.CountryCode WHERE cl.Percentage = 0 ORDER BY cl.IsOfficial DESC, cl.Language LIMIT 30",
+        "SELECT count(*) AS codes_without_country FROM countrylanguage WHERE CountryCode NOT IN (SELECT Code FROM country)"
+      ]
+    }
+  ]
+}

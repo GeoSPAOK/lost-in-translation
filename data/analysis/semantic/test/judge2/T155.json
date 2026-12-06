@@ -1,0 +1,19 @@
+{
+  "qid": "T155",
+  "readings": [
+    "Name the continent in whose countries the largest number of different languages is spoken.",
+    "Name the continent with the largest number of language entries over its countries, counting a language once per country."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T155-1",
+      "verdict": "correct",
+      "reason": "Africa has 215 different languages, clearly ahead of Asia with 138, so there is no tie for the top. Africa also leads when language entries per country are counted (310 against 239 for Asia), so both readings give Africa.",
+      "evidence": [
+        "SELECT c.Continent, count(DISTINCT l.Language) AS distinct_languages, count(*) AS language_rows, count(DISTINCT c.Code) AS countries FROM country c JOIN countrylanguage l ON l.CountryCode = c.Code GROUP BY c.Continent ORDER BY distinct_languages DESC",
+        "SELECT c.Continent, count(DISTINCT lower(trim(l.Language))) AS distinct_normalised FROM country c JOIN countrylanguage l ON l.CountryCode = c.Code GROUP BY c.Continent ORDER BY distinct_normalised DESC"
+      ]
+    }
+  ]
+}

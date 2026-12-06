@@ -1,0 +1,28 @@
+{
+  "qid": "T106",
+  "readings": [
+    "Highest rank in the sporting sense: the best ranking position that any loser of a match held, where rank 1 is the top of the ranking.",
+    "Highest rank as a number: the largest value of loser_rank over all matches."
+  ],
+  "ambiguous": true,
+  "verdicts": [
+    {
+      "id": "T106-1",
+      "verdict": "correct",
+      "reason": "All 278 matches hold an integer loser_rank and the smallest is 1. Sixteen matches were lost by the player ranked number 1 (Serena Williams, Angelique Kerber, Karolina Pliskova), so 1 is the best rank held by a loser, which answers the sporting reading of highest rank.",
+      "evidence": [
+        "SELECT count(*) AS matches, count(loser_rank) AS with_loser_rank, min(loser_rank) AS best_rank_number, max(loser_rank) AS worst_rank_number, sum(typeof(loser_rank) <> 'integer') AS not_integer FROM matches",
+        "SELECT loser_name, loser_rank, loser_rank_points, winner_name, winner_rank, tourney_name, year FROM matches WHERE loser_rank = 1 ORDER BY year, tourney_name"
+      ]
+    },
+    {
+      "id": "T106-2",
+      "verdict": "correct",
+      "reason": "The largest loser_rank stored in the 278 matches is 112 (Stefanie Voegele, Limoges 2016), with no NULL or non-integer value. That is the answer when highest rank is read as the highest rank number, a reading the wording allows although it gives a different result from the sporting reading.",
+      "evidence": [
+        "SELECT count(*) AS matches, count(loser_rank) AS with_loser_rank, min(loser_rank) AS best_rank_number, max(loser_rank) AS worst_rank_number, sum(typeof(loser_rank) <> 'integer') AS not_integer FROM matches",
+        "SELECT loser_name, loser_rank, winner_name, winner_rank, tourney_name, year FROM matches ORDER BY loser_rank DESC LIMIT 3"
+      ]
+    }
+  ]
+}

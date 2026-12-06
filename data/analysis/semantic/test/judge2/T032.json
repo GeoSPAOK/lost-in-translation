@@ -1,0 +1,27 @@
+{
+  "qid": "T032",
+  "readings": [
+    "Among the contestants that received at least one vote, return the contestant number and name of the one with the fewest votes."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T032-1",
+      "verdict": "correct",
+      "reason": "Only contestants 2, 3 and 5 have votes: 2 and 5 have one vote each and 3 has two. Contestant 2, Tabatha Gehling, is one of the two tied for the fewest votes, and one of the tied rows is an acceptable answer to a question that asks for the one contestant.",
+      "evidence": [
+        "SELECT c.contestant_number, c.contestant_name, count(v.vote_id) AS votes FROM CONTESTANTS c LEFT JOIN VOTES v ON v.contestant_number = c.contestant_number GROUP BY c.contestant_number, c.contestant_name ORDER BY votes, c.contestant_number",
+        "SELECT contestant_number, count(*) AS votes FROM VOTES GROUP BY contestant_number ORDER BY votes"
+      ]
+    },
+    {
+      "id": "T032-2",
+      "verdict": "correct",
+      "reason": "Among the voted contestants, 2 (Tabatha Gehling) and 5 (Alana Bregman) tie with one vote each, and contestant 3 has two. The result lists exactly the two tied contestants with number and name, which is acceptable for a tie.",
+      "evidence": [
+        "SELECT c.contestant_number, c.contestant_name, count(*) AS votes FROM CONTESTANTS c JOIN VOTES v ON v.contestant_number = c.contestant_number GROUP BY c.contestant_number, c.contestant_name ORDER BY votes, c.contestant_number",
+        "SELECT contestant_number, count(*) AS votes FROM VOTES GROUP BY contestant_number ORDER BY votes"
+      ]
+    }
+  ]
+}

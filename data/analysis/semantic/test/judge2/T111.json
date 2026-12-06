@@ -1,0 +1,19 @@
+{
+  "qid": "T111",
+  "readings": [
+    "List the title of every cartoon in the Cartoon table, ordered alphabetically (ascending) by title."
+  ],
+  "ambiguous": false,
+  "verdicts": [
+    {
+      "id": "T111-1",
+      "verdict": "correct",
+      "reason": "The Cartoon table holds 12 rows with 12 different non-NULL titles and no spaces around them, and the candidate returns all 12 titles in ascending order. A case-insensitive, trimmed sort gives the same order, from 'Dawn of the Dead Man!' to 'The Rise of the Blue Beetle!'.",
+      "evidence": [
+        "SELECT count(*), count(Title), count(DISTINCT Title), sum(Title <> trim(Title)) FROM Cartoon",
+        "SELECT Title FROM Cartoon ORDER BY Title",
+        "SELECT Title FROM Cartoon ORDER BY lower(trim(Title))"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "qid": "T062",
+  "db_id": "wta_1",
+  "question": "What are the first names of all players, and their total ranking points?",
+  "schema": "CREATE TABLE players(\n\"player_id\" INT PRIMARY KEY,\n\"first_name\" TEXT,\n\"last_name\" TEXT,\n\"hand\" TEXT,\n\"birth_date\" DATE,\n\"country_code\" TEXT\n)\n\nCREATE TABLE matches(\n\"best_of\" INT,\n\"draw_size\" INT,\n\"loser_age\" FLOAT,\n\"loser_entry\" TEXT,\n\"loser_hand\" TEXT,\n\"loser_ht\" INT,\n\"loser_id\" INT,\n\"loser_ioc\" TEXT,\n\"loser_name\" TEXT,\n\"loser_rank\" INT,\n\"loser_rank_points\" INT,\n\"loser_seed\" INT,\n\"match_num\" INT,\n\"minutes\" INT,\n\"round\" TEXT,\n\"score\" TEXT,\n\"surface\" TEXT,\n\"tourney_date\" DATE,\n\"tourney_id\" TEXT,\n\"tourney_level\" TEXT,\n\"tourney_name\" TEXT,\n\"winner_age\" FLOAT,\n\"winner_entry\" TEXT,\n\"winner_hand\" TEXT,\n\"winner_ht\" INT,\n\"winner_id\" INT,\n\"winner_ioc\" TEXT,\n\"winner_name\" TEXT,\n\"winner_rank\" INT,\n\"winner_rank_points\" INT,\n\"winner_seed\" INT,\n\"year\" INT,\nFOREIGN KEY(loser_id) REFERENCES players(player_id),\nFOREIGN KEY(winner_id) REFERENCES players(player_id)\n)\n\nCREATE TABLE rankings(\"ranking_date\" DATE,\"ranking\" INT,\"player_id\" INT,\"ranking_points\" INT,\"tours\" INT,FOREIGN KEY(player_id) REFERENCES players(player_id))",
+  "candidates": [
+    {
+      "id": "T062-1",
+      "statements": [
+        "SELECT p.first_name, SUM(r.ranking_points) AS total_ranking_points FROM players p LEFT JOIN rankings r ON r.player_id = p.player_id GROUP BY p.player_id, p.first_name"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 20662 (first 10 shown)\nfirst_name | total_ranking_points\nMartina | NULL\nMirjana | 331434\nJustine | NULL\nKerry Anne | NULL\nJolene | NULL\nKarina | NULL\nSilvija | NULL\nAlicia | NULL\nTamarine | 594281\nRita | NULL"
+    },
+    {
+      "id": "T062-2",
+      "statements": [
+        "SELECT p.first_name, SUM(r.ranking_points) AS total_ranking_points FROM players p JOIN rankings r ON r.player_id = p.player_id GROUP BY p.player_id, p.first_name",
+        "SELECT p.first_name, SUM(r.ranking_points) AS total_ranking_points FROM players p JOIN rankings r ON p.player_id = r.player_id GROUP BY p.player_id"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 2775 (first 10 shown)\nfirst_name | total_ranking_points\nMirjana | 331434\nTamarine | 594281\nKatarina | 437442\nJana | 110902\nLisa | 532884\nMaureen | 219\nSerena | 4232828\nNicole | 289370\nVirginie | 514764\nPatty | 7323"
+    },
+    {
+      "id": "T062-3",
+      "statements": [
+        "SELECT sum(ranking_points) , T1.first_name FROM players AS T1 JOIN rankings AS T2 ON T1.player_id = T2.player_id GROUP BY T1.first_name"
+      ],
+      "more_statements": 0,
+      "result": "Rows: 1580 (first 10 shown)\nsum(ranking_points) | first_name\n68 | Aastha\n304 | Abbi\n5214 | Abbie\n115293 | Abigail\n120 | Abiodun\n72 | Abir\n490 | Adeliya\n219 | Adnya\n28045 | Adriana\n107 | Adrienn"
+    }
+  ]
+}
