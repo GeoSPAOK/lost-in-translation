@@ -106,7 +106,7 @@ The commands that made them are in the [README](README.md) and in the specs. The
 ```
 lost-in-translation/
   REPRODUCE.md            this guide
-  README.md               the project, its results and every command
+  README.md               the project, its final results and the main commands
   CLAUDE.md               working rules of the project
   environment.yml         the conda environment
   requirements.txt        the pinned packages
