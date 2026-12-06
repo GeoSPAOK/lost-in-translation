@@ -102,3 +102,29 @@ def test_the_real_validation_log_is_complete_and_scores_as_saved():
     # Scoring the log again must give the saved file
     scores = score_runs(SHOP, benchmark_dir=DEMO_DIR, raw_dir=DEMO_DIR)
     assert scores.astype(str).equals(pd.read_csv(RESULTS_DIR / "shop_scores.csv").astype(str))
+
+
+def test_the_hosted_page_asks_for_its_password_and_stops_at_its_limits(monkeypatch):
+    build_shop(database_path(SHOP, DEMO_DIR))
+    client = ScriptedClient(lambda request: said("SELECT count(*) FROM products"))
+    monkeypatch.setattr(agent, "make_client", lambda: client)
+    monkeypatch.setenv("APP_PASSWORD", "khul ja")
+    page = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    # Without the password there is no place to type a question
+    assert not page.exception and len(page.chat_input) == 0 and len(page.button) == 0
+    page.text_input[0].set_value("wrong").run()
+    assert "Wrong password" in page.error[0].value and len(page.chat_input) == 0
+    page.text_input[0].set_value("khul ja").run()
+    assert not page.exception and len(page.chat_input) == 1 and len(page.text_input) == 0
+
+    # A visit that has used its questions gets a notice, and nothing is sent
+    page.session_state["asked"] = 10
+    page.chat_input[0].set_value("Kitne customers hain?").run()
+    assert "limit is reached" in page.warning[0].value and client.requests == []
+
+    # The same holds when all visitors together have used the questions of the day
+    monkeypatch.delenv("APP_PASSWORD")
+    monkeypatch.setenv("QUESTIONS_PER_DAY", "0")
+    full = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    full.chat_input[0].set_value("Kitne customers hain?").run()
+    assert not full.exception and "limit is reached" in full.warning[0].value and client.requests == [] and len(full.dataframe) == 0

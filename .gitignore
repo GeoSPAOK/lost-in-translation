@@ -10,6 +10,9 @@ data/raw/
 # Demo database, rebuilt by python -m text2sql.shop
 data/demo/database/
 
+# Secrets of the chat page for a local try. On the hosted page they live in the settings of the app
+.streamlit/secrets.toml
+
 # Python
 __pycache__/
 *.py[cod]

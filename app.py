@@ -1,5 +1,9 @@
 """Spec 10: chat demo. Ask the shop database a question in Roman Urdu or English and see the SQL and its rows."""
 
+import hmac
+import os
+from datetime import date
+
 import pandas as pd
 import streamlit as st
 
@@ -11,6 +15,7 @@ from text2sql.spider import database_path
 
 MODE_NAMES = {"single": "Single attempt", "correction": "Self-correction", "reflexion": "Self-correction with memory"}
 CAUTION = "The statement ran. That does not prove the answer is right, so read the SQL before you trust the rows."
+QUESTION_CHARS = 300
 
 
 def ask_shop(question, mode, db_path, state):
@@ -60,20 +65,43 @@ def show(turn):
             st.caption(f"Lesson written to memory: {turn['lesson']}")
 
 
+@st.cache_resource
+def usage():
+    """Questions asked today by all visitors together. Kept in memory, so a restart of the page sets it back."""
+    return {"day": "", "asked": 0}
+
+
 st.set_page_config(page_title="Dukaan Chat")
+# On the hosted page the key, the password and the limits come from the secrets of the app, which Streamlit copies into the environment
+st.secrets.load_if_toml_exists()
+# Every question costs money, so the page answers only so many per visit and per day
+per_visit, per_day = int(os.environ.get("QUESTIONS_PER_VISIT", 10)), int(os.environ.get("QUESTIONS_PER_DAY", 50))
 db_path = database_path(SHOP, DEMO_DIR)
 if not db_path.exists():
     build_shop(db_path)
 state = st.session_state
-for name, start in (("turns", []), ("lessons", []), ("spent", 0.0)):
+for name, start in (("turns", []), ("lessons", []), ("spent", 0.0), ("asked", 0)):
     state.setdefault(name, start)
 
 st.title("Dukaan Chat")
+# With APP_PASSWORD set, only a visitor who knows it gets to the chat
+password = os.environ.get("APP_PASSWORD", "")
+if password and not state.get("unlocked"):
+    typed = st.text_input("Password", type="password")
+    if hmac.compare_digest(typed.encode(), password.encode()):
+        state["unlocked"] = True
+        st.rerun()
+    if typed:
+        st.error("Wrong password.")
+    st.stop()
+
 st.write("Ask the shop database a question in Roman Urdu or in English. The agent writes one SQL statement, runs it read-only and shows the rows.")
+st.caption("The shop and its data are made up. Questions are sent to the Claude API, so do not type personal data.")
 with st.sidebar:
     mode = st.radio("Mode", list(MODES), index=1, format_func=MODE_NAMES.get)
     st.caption("Single attempt sends one statement. Self-correction retries after an SQL error or an empty result. Memory also keeps one lesson per failed question for this session.")
     st.metric("Cost of this session", f"{100 * state['spent']:.2f} cents")
+    st.caption(f"Questions left in this visit: {max(per_visit - state['asked'], 0)} of {per_visit}")
     st.subheader("Try one")
     picked = next((text for text in shop_questions()["question_ur"].head(6) if st.button(text)), None)
     with st.expander("Tables of the shop"):
@@ -85,8 +113,15 @@ with st.sidebar:
 
 for turn in state["turns"]:
     show(turn)
-question = st.chat_input("Sawal likhein, for example: March 2026 mein kitni sales hui?") or picked
-if question:
+question = st.chat_input("Sawal likhein, for example: March 2026 mein kitni sales hui?", max_chars=QUESTION_CHARS) or picked
+today, shared = date.today().isoformat(), usage()
+if shared["day"] != today:
+    shared.update(day=today, asked=0)
+if question and (state["asked"] >= per_visit or shared["asked"] >= per_day):
+    st.warning(f"Every question costs money, so this demo answers {per_visit} questions per visit and {per_day} per day. That limit is reached. Please come back tomorrow.")
+elif question:
+    state["asked"] += 1
+    shared["asked"] += 1
     try:
         # The key is read from the environment or the .env file and never shown on the page
         if "client" not in state:
@@ -95,7 +130,7 @@ if question:
             turn = ask_shop(question, mode, db_path, state)
     except Exception as error:
         st.chat_message("user").write(question)
-        st.error(f"The request failed, {type(error).__name__}. Check that ANTHROPIC_API_KEY is set in the .env file and that the network works.")
+        st.error(f"The request failed, {type(error).__name__}. Check that ANTHROPIC_API_KEY is set, in the .env file or in the secrets of the hosted page, and that the network works.")
     else:
         # Draw the page again, so the new answer and the new cost both show
         state["turns"].append(turn)

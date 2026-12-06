@@ -158,6 +158,26 @@ The first command builds the synthetic shop database when it is missing and call
 
 [Spec 10](specs/10_demo.md) validates the demo with 16 Roman Urdu shop questions in all three modes: 48 runs on 2026-12-06, for 0.16 USD. All 48 answers are right. The shop data is clean on purpose and the questions are few, so this shows that the demo works and not how the agent does on real shop data. The details are in [notebook 10](notebooks/10_demo.ipynb).
 
+### Host the demo
+
+The page can run on [Streamlit Community Cloud](https://share.streamlit.io), straight from this repository.
+
+1. Sign in with GitHub, click **Create app**, then **Yup, I have an app**.
+2. Fill in the repository `SafiUllahAdam/lost-in-translation`, the branch `main` and the main file path `app.py`.
+3. Open **Advanced settings**, keep Python 3.12 and paste the secrets:
+
+   ```toml
+   ANTHROPIC_API_KEY = "your key"
+   # Optional: ask visitors for a password, or change the limits
+   # APP_PASSWORD = "a password"
+   # QUESTIONS_PER_VISIT = 10
+   # QUESTIONS_PER_DAY = 50
+   ```
+
+4. Save and deploy. The first start takes a few minutes.
+
+Every question on the hosted page is paid with that key, and the page is public. It answers 10 questions per visit and 50 per day for all visitors together. Set a monthly spend limit in the Claude Console as the hard stop. The key is never in the repository. The rules are in [spec 10](specs/10_demo.md).
+
 ## Roman Urdu review
 
 1. Open `data/translation/review_owner.csv` in Excel. Correct `final_ur` where the Roman Urdu is wrong or unnatural, and type `yes` in `reviewed` for every row. Save as CSV.

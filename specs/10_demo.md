@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | done on 2026-12-06: 16 questions accepted by the owner as drafted, 48 validation runs for 0.16 USD, all right |
+| Status | done on 2026-12-06: 16 questions accepted by the owner as drafted, 48 validation runs for 0.16 USD, all right. Hosting on Streamlit Community Cloud is prepared, the owner deploys |
 | Code | `app.py`, `src/text2sql/shop.py` |
 | Tests | `tests/test_shop.py` |
 | Analysis | `notebooks/10_demo.ipynb` |
@@ -30,9 +30,25 @@ The demo is not part of the experiment. It shows the agent on a database it has 
 5. **Automatic checks.** A question must be plain ASCII, hold the same quoted values and numbers as its English wording, and its gold SQL must run and return rows.
 6. **Dates are written out.** A question says `March 2026` and not `last month`, so its answer does not change with the day it is asked.
 7. **Validation run.** The 16 Roman Urdu questions in all three modes: 48 runs, about 0.2 USD, with a limit of 1 USD. It needs the owner's approval, which was given on 2026-12-06. Scoring uses `score_runs` with the match rule of spec 05.
-8. **Page.** One Streamlit page. It shows the rows, the SQL, the mode, the number of statements, the time and the cost. With more than one statement it shows each of them. A sidebar holds the mode, the cost of the session, six example questions, the tables and the lessons in memory.
+8. **Page.** One Streamlit page. It shows the rows, the SQL, the mode, the number of statements, the time and the cost. With more than one statement it shows each of them. A sidebar holds the mode, the cost of the session, the questions left in the visit, six example questions, the tables and the lessons in memory.
 9. **Honest display.** Under every table the page says that a statement that ran is not proof of a right answer. The SQL is always shown.
 10. **Key and cost.** The key comes from `.env` through `make_client` and is never shown. Every question on the page is a paid request of about a third of a cent.
+
+## Hosting
+
+Asked for by the owner on 2026-12-06: the page runs on Streamlit Community Cloud, straight from the public GitHub repository. The agent and its prompt are unchanged, and the hosted page writes no run log.
+
+11. **Key.** The hosted page gets `ANTHROPIC_API_KEY` from the secrets of the app. Streamlit makes root-level secrets available as environment variables, so the client is built the same way as on the owner's computer. The key is never in the repository, and `.streamlit/secrets.toml` is git ignored.
+12. **Limits.** The repository is public, so the page is public, and every question is paid by the owner. The page answers 10 questions per visit and 50 per day for all visitors together, and a question holds at most 300 characters. `QUESTIONS_PER_VISIT` and `QUESTIONS_PER_DAY` in the secrets change the two numbers.
+13. **Cost at the limit.** A shop question cost 0.33 cents in the validation, and the dearest of the 1,200 test runs cost 1.56 cents. Going by these, 50 questions a day cost about 0.17 USD a day in the usual case and about 0.80 USD at most.
+14. **Password, optional.** With `APP_PASSWORD` in the secrets the page asks for it before it shows the chat. Without it everyone with the link can ask.
+15. **Hard stop.** The limits of the page are a brake and not a guarantee. The hard stop is a monthly spend limit in the Claude Console, set on a workspace of its own with a key of its own.
+16. **Notice.** The page says that the shop is made up, that questions are sent to the Claude API, and that no personal data should be typed.
+17. **Dependencies.** Community Cloud installs `requirements.txt` from the root of the repository and runs `streamlit run app.py` there, with Python 3.12. The database is built on the first visit.
+
+## Hosting record
+
+Prepared on 2026-12-06. Not deployed yet: the owner signs in to Streamlit Community Cloud and pastes the key, which nobody else may read.
 
 ## Output
 
@@ -56,6 +72,7 @@ Automated tests without the API.
 - The question files are written only when every row is marked `yes`. Without `--run` nothing is sent.
 - With a scripted model that sends the gold SQL, the validation makes one run per question and mode in Roman Urdu and scores every run as right.
 - The page starts, answers a question from a scripted model with a table, the SQL and the cost, and shows an error instead of crashing when the request fails.
+- With `APP_PASSWORD` set the page shows no chat before the right password is typed. A visit or a day that has used its questions gets a notice, and no request is sent.
 
 Checked by hand on 2026-12-06: `streamlit run app.py` starts and serves the page. No real question was typed into the page, because that is a paid request outside the approved runs. The validation below ran from the command line through `text2sql.agent.answer`, the function the page calls.
 
@@ -90,10 +107,11 @@ Run on 2026-12-06 with `python -m text2sql.shop --run --budget 1`: 48 runs, 0.16
 - The questions and their gold SQL were drafted by a language model that also knows how such agents write SQL. They may be easier than what a shop owner really asks.
 - A question about `last month` gets a guess, because the agent is not told the date.
 - The memory of the page lasts for one browser session.
+- The limits of the hosted page are kept in memory. A restart of the page sets the count of the day back, and a reload of the browser starts a new visit. The spend limit in the Claude Console is the hard stop.
 
 ## Out of scope
 
-- Writing to the database, user accounts and hosting the page.
+- Writing to the database and user accounts.
 - Urdu script.
 
 ## How to run
@@ -107,3 +125,5 @@ streamlit run app.py
 ```
 
 The third command calls no API. It builds the database when it is missing and rebuilds the scores from the log. The fourth command made the 48 validation runs. It skips every run that is already in the log, so running it again sends nothing. The last one opens the page in the browser. Every question typed there is a paid request.
+
+To host the page, sign in at share.streamlit.io with GitHub, click **Create app**, pick this repository, the branch `main` and the file `app.py`, and paste `ANTHROPIC_API_KEY = "..."` into the secrets under **Advanced settings**. The README lists the steps.
