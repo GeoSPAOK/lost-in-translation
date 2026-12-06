@@ -125,7 +125,7 @@ def comparisons(scores, column="correct", gaps=tuple(MODES), gains=tuple(combina
 
 def main():
     parser = argparse.ArgumentParser(description="Score a run log against the gold results. Calls no API.")
-    parser.add_argument("split", choices=["pilot", "test"])
+    parser.add_argument("split", choices=["pilot", "test", "variants"])
     parser.add_argument("--name", help="folder under data/runs, default is the split name")
     options = parser.parse_args()
     name = options.name or options.split
