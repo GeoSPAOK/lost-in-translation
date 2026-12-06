@@ -1,5 +1,6 @@
-"""Tests for the agent of specs 04 and 06. A scripted client stands in for the Claude API, so no test costs money."""
+"""Tests for the agent of specs 04, 06 and 07. A scripted client stands in for the Claude API, so no test costs money."""
 
+import json
 import sqlite3
 from contextlib import closing
 
@@ -9,9 +10,10 @@ from anthropic.types import Message
 
 from text2sql import agent
 from text2sql.agent import FEEDBACK, LESSON_REQUEST, NO_CALL, ONE_CALL, PROMPT_ID, REQUEST, RETRY, answer, question_prompt, read_runs, run_benchmark, run_cost
-from text2sql.agent import OBJECTION, VERDICT_TOOL, VERIFIER_ID, VERIFIER_LESSON_REQUEST, VERIFIER_PROMPT, VERIFIER_REQUEST, review_prompt, run_requests
-from text2sql.config import LANGUAGES, MODEL, MODES, VERIFIER_MODES
+from text2sql.agent import OBJECTION, VERDICT_TOOL, VERIFIER_ID, VERIFIER_LESSON_REQUEST, VERIFIER_PROMPT, VERIFIER_REQUEST, review_prompt, run_requests, verifier_id
+from text2sql.config import LANGUAGES, MODEL, MODES, PRICES, VERIFIER_MODES
 from text2sql.db import schema_text
+from text2sql.replay import replay
 from text2sql.spider import database_path
 
 GOOD = "SELECT name FROM items"
@@ -240,7 +242,7 @@ def scripted_reviewed(request):
 
 def test_both_prompts_are_frozen():
     # The test runs were made with these two fingerprints, so neither prompt may change now
-    assert (PROMPT_ID, VERIFIER_ID) == ("d23d9e11970b", "09f096fa063b")
+    assert (PROMPT_ID, VERIFIER_ID) == ("d23d9e11970b", "09f096fa063b") and verifier_id({**VERIFIER_REQUEST, "model": MODEL}) == VERIFIER_ID
     assert {key for key in REQUEST if REQUEST[key] != VERIFIER_REQUEST[key]} == {"system", "tools"}
     assert VERIFIER_REQUEST["tools"] == [VERDICT_TOOL] and VERDICT_TOOL["strict"] and not set(MODES) & set(VERIFIER_MODES)
 
@@ -384,3 +386,93 @@ def test_the_two_experiments_never_share_a_log(world):
     run_mini(world, ScriptedClient(scripted_reviewed), name="mini_verified", verifier=True, limit=1)
     with pytest.raises(SystemExit, match="another prompt"):
         run_mini(world, ScriptedClient(scripted_model), name="mini_verified")
+
+
+# Spec 07: another model as verifier
+
+
+def test_the_verifier_can_be_another_model(world):
+    other = {**VERIFIER_REQUEST, "model": "claude-opus-5-5"}
+    client = ScriptedClient(scripted_reviewed)
+    records = run_mini(world, client, name="mini_opus", verifier_model="claude-opus-5-5")
+    assert [(r["qid"], r["language"], r["mode"]) for r in records] == [(q[0], language, mode) for q in QUESTIONS for language in LANGUAGES for mode in VERIFIER_MODES]
+
+    # Only the verifier changes its model, and its request changes in nothing else
+    verdicts = [request for request in client.requests if request["system"] == VERIFIER_PROMPT]
+    assert verdicts and all({key: request[key] for key in other} == other for request in verdicts)
+    assert all(request["model"] == MODEL for request in client.requests if request["system"] != VERIFIER_PROMPT)
+    assert {key for key in other if other[key] != VERIFIER_REQUEST[key]} == {"model"}
+
+    # The log carries its own stamp, and every entry names the model of its request
+    assert {record["prompt"] for record in records} == {f"{PROMPT_ID}+{verifier_id(other)}"} and verifier_id(other) != VERIFIER_ID
+    run = {(r["qid"], r["language"], r["mode"]): r for r in records}["M1", "en", "verified_reflexion"]
+    assert [attempt["model"] for attempt in run["attempts"]] == [MODEL, MODEL] and run["lesson"]["model"] == MODEL
+    assert [attempt["review"]["model"] for attempt in run["attempts"]] == ["claude-opus-5-5", "claude-opus-5-5"]
+    # Two statements and the lesson at the price of the generator, two verdicts at the price of the verifier
+    assert (PRICES[MODEL], PRICES["claude-opus-5-5"]) == ((2.0, 10.0), (4.0, 20.0))
+    assert run_cost(run) == pytest.approx((3 * (1000 * 2 + 500 * 10) + 2 * (1000 * 4 + 500 * 20)) / 1_000_000)
+
+    # The logs of two verifiers never mix, and a model without a price is refused before any request
+    with pytest.raises(SystemExit, match="another prompt"):
+        run_mini(world, ScriptedClient(scripted_reviewed), name="mini_opus", verifier=True)
+    silent = ScriptedClient(scripted_reviewed)
+    with pytest.raises(SystemExit, match="no list price"):
+        run_mini(world, silent, name="mini_other", verifier_model="some-model")
+    assert silent.requests == []
+
+
+def test_replay_sends_logged_first_statements_to_another_verifier(world):
+    folders = {"runs_dir": world / "runs", "raw_dir": world / "raw", "results_dir": world / "results"}
+    runs = run_mini(world, ScriptedClient(scripted_reviewed), name="mini_verified", verifier=True)
+    # Scores of the source run: the first statements of M1 count as wrong, every other one as right
+    about = [{key: run[key] for key in ("qid", "language", "mode", "db_id", "difficulty")} for run in runs]
+    scores = [{**row, "first_correct": row["qid"] != "M1", "first_verdict": run["attempts"][0]["review"]["verdict"]} for row, run in zip(about, runs)]
+    (world / "results").mkdir()
+    pd.DataFrame(scores).to_csv(world / "results" / "mini_verified_scores.csv", index=False)
+
+    other = {**VERIFIER_REQUEST, "model": "claude-opus-5-5"}
+    client = ScriptedClient(lambda request: judged("reject", "Not the right rows."))
+    table = replay("claude-opus-5-5", "mini_replay", source="mini_verified", workers=1, client=client, **folders)
+    # Every wrong statement and as many right ones in each language: 2 and 2 of the 6 logged runs per language
+    assert len(client.requests) == len(table) == 8
+    assert table.groupby("language", sort=False)["first_correct"].agg(["sum", "size"]).to_numpy().tolist() == [[2, 4], [2, 4]]
+    assert set(table.loc[~table["first_correct"], "source_verdict"]) == {"reject"} and set(table.loc[table["first_correct"], "source_verdict"]) == {"accept"}
+    assert set(table["verdict"]) == {"reject"} and set(table["problem"]) == {"Not the right rows."}
+
+    # A request is the verdict request of spec 06 with another model, and it holds no gold SQL, lesson or earlier statement
+    for request in client.requests:
+        assert {key: request[key] for key in other} == other and len(request["messages"]) == 1
+        assert not any(mark in request["messages"][0]["content"] for mark in ("GOLD ANSWER", "<lessons>", "<earlier>"))
+    asked = question_prompt(schema_text(database_path("shop", world / "raw")), runs[0]["question"])
+    assert client.requests[0]["messages"][0]["content"] == review_prompt(asked, PART, "Rows: 1\nname\nshirt")
+
+    lines = [json.loads(line) for line in (world / "runs" / "mini_replay" / "verdicts.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert len(lines) == 8 and {line["prompt"] for line in lines} == {f"{PROMPT_ID}+{verifier_id(other)}"}
+    assert {line["model"] for line in lines} == {"claude-opus-5-5"} and {line["source"] for line in lines} == {"mini_verified"}
+    assert len(pd.read_csv(world / "results" / "mini_replay_verdicts.csv")) == 8
+
+    # A second call sends nothing and gives the same table. Another verifier may not write to this log
+    assert replay("claude-opus-5-5", "mini_replay", source="mini_verified", client=client, **folders).equals(table) and len(client.requests) == 8
+    with pytest.raises(SystemExit, match="another verifier"):
+        replay(MODEL, "mini_replay", source="mini_verified", client=client, **folders)
+    # With no budget left nothing is sent
+    silent = ScriptedClient(lambda request: judged("accept"))
+    assert len(replay("claude-opus-5-5", "mini_dry", source="mini_verified", budget=0, client=silent, **folders)) == 0 and silent.requests == []
+
+
+# Spec 09: a split with languages of its own
+
+
+def test_a_split_can_run_in_languages_of_its_own(world):
+    # A second spelling of the Roman Urdu questions, kept in a file of its own
+    spelled = pd.read_csv(world / "benchmark" / "mini_ur.csv")
+    spelled.assign(question=spelled["question"].str.replace("batao", "btao")).to_csv(world / "benchmark" / "mini_urv.csv", index=False)
+    client = ScriptedClient(scripted_model)
+    records = run_mini(world, client, name="mini_spellings", languages=("ur", "urv"))
+    assert [(r["qid"], r["language"], r["mode"]) for r in records] == [(q[0], language, mode) for q in QUESTIONS for language in ("ur", "urv") for mode in MODES]
+    assert {r["prompt"] for r in records} == {PROMPT_ID} and not any(r["language"] == "en" for r in records)
+    by_key = {(r["qid"], r["language"], r["mode"]): r for r in records}
+    assert (by_key["M1", "ur", "single"]["question"], by_key["M1", "urv", "single"]["question"]) == ("Broken items ke naam batao", "Broken items ke naam btao")
+    # Each spelling has a memory of its own: a lesson written for one never reaches the other
+    assert by_key["M2", "ur", "reflexion"]["lessons_used"] == ["Lesson from: Broken items ke naam batao"]
+    assert by_key["M2", "urv", "reflexion"]["lessons_used"] == ["Lesson from: Broken items ke naam btao"]

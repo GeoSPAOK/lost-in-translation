@@ -8,6 +8,8 @@ BENCHMARK_DIR = ROOT / "data" / "benchmark"
 TRANSLATION_DIR = ROOT / "data" / "translation"
 RUNS_DIR = ROOT / "data" / "runs"
 RESULTS_DIR = ROOT / "data" / "results"
+ANALYSIS_DIR = ROOT / "data" / "analysis"
+DEMO_DIR = ROOT / "data" / "demo"
 FIGURE_DIR = ROOT / "reports" / "figures"
 
 # Official Spider download, linked from https://yale-lily.github.io/spider
@@ -34,6 +36,8 @@ MAX_TOKENS = 16_000
 # List price of the model in USD per million tokens
 PRICE_INPUT = 2.00
 PRICE_OUTPUT = 10.00
+# Spec 07: input and output price of every model that may answer a request, the verifier model included
+PRICES = {MODEL: (PRICE_INPUT, PRICE_OUTPUT), "claude-opus-5-5": (4.00, 20.00)}
 
 LANGUAGES = {"en": "English", "ur": "Roman Urdu"}
 # Attempts allowed per question in each mode

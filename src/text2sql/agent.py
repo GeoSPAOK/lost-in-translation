@@ -1,4 +1,4 @@
-"""Specs 04 and 06: the Text-to-SQL agent, its modes, the verifier and the run log."""
+"""Specs 04, 06, 07 and 09: the Text-to-SQL agent, its modes, the verifier and the run log."""
 
 import argparse
 import hashlib
@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 import anthropic
 import pandas as pd
 
-from text2sql.config import BENCHMARK_DIR, EFFORT, LANGUAGES, MAX_LESSONS, MAX_TOKENS, MODEL, MODES, PRICE_INPUT, PRICE_OUTPUT
+from text2sql.config import BENCHMARK_DIR, EFFORT, LANGUAGES, MAX_LESSONS, MAX_TOKENS, MODEL, MODES, PRICES
 from text2sql.config import RAW_DIR, ROOT, RUNS_DIR, SHOWN_CELL_CHARS, SHOWN_ROWS, VERIFIER_MODES
 from text2sql.db import RAN, result_text, run_query, schema_text
 from text2sql.spider import database_path
@@ -126,9 +126,14 @@ def review_prompt(asked, sql, shown, earlier=()):
     return "\n\n".join([*parts, f"<statement>\n{sql}\n</statement>", f"<result>\n{shown}\n</result>"])
 
 
-# Fingerprint of everything the verifier adds. A verifier log stores it next to the fingerprint above
-VERIFIER_SHAPE = [VERIFIER_REQUEST, VERIFIER_MODES, OBJECTION, VERIFIER_LESSON_REQUEST, review_prompt("A", "X", "R", [("E", "S", "P")])]
-VERIFIER_ID = hashlib.sha256(json.dumps(VERIFIER_SHAPE).encode()).hexdigest()[:12]
+def verifier_id(request=VERIFIER_REQUEST):
+    """Fingerprint of everything a verifier adds. A verifier log stores it next to the fingerprint above."""
+    shape = [request, VERIFIER_MODES, OBJECTION, VERIFIER_LESSON_REQUEST, review_prompt("A", "X", "R", [("E", "S", "P")])]
+    return hashlib.sha256(json.dumps(shape).encode()).hexdigest()[:12]
+
+
+# The verifier of spec 06, the same model as the generator. Spec 07 sends the same request to another model
+VERIFIER_ID = verifier_id()
 
 
 def make_client():
@@ -148,7 +153,7 @@ def ask(client, messages, tool_choice=ONE_CALL, request=REQUEST):
     response = client.messages.create(**request, tool_choice=tool_choice, messages=messages)
     usage = response.usage
     entry = {"llm_seconds": round(time.perf_counter() - started, 2), "input_tokens": usage.input_tokens, "output_tokens": usage.output_tokens}
-    return response, {**entry, "stop_reason": response.stop_reason, "response": response.to_dict()}
+    return response, {**entry, "model": request["model"], "stop_reason": response.stop_reason, "response": response.to_dict()}
 
 
 def tool_call(response):
@@ -170,17 +175,17 @@ def tidy(sql):
     return " ".join((sql or "").split()).rstrip("; ")
 
 
-def verify(client, schema, question, sql, result, earlier=()):
+def verify(client, schema, question, sql, result, earlier=(), request=VERIFIER_REQUEST):
     """Ask the verifier whether a statement and its rows answer the question. Returns its verdict and the log entry."""
     prompt = review_prompt(question_prompt(schema, question), sql, result_text(result), earlier)
-    response, entry = ask(client, [{"role": "user", "content": prompt}], request=VERIFIER_REQUEST)
+    response, entry = ask(client, [{"role": "user", "content": prompt}], request=request)
     call = tool_call(response)
     # A response without a verdict leaves the statement accepted
     verdict = call.input if call else {"verdict": None, "problem": ""}
     return {"verdict": verdict["verdict"], "problem": verdict["problem"], **entry}
 
 
-def answer(client, question, db_path, mode, lessons=()):
+def answer(client, question, db_path, mode, lessons=(), verifier_request=VERIFIER_REQUEST):
     """Answer one question in one mode. Returns every attempt, the final SQL and a new lesson if one was written."""
     schema = schema_text(db_path)
     messages = [{"role": "user", "content": question_prompt(schema, question, lessons)}]
@@ -202,7 +207,7 @@ def answer(client, question, db_path, mode, lessons=()):
         accepted, note = result["status"] == "ok" or kept, FEEDBACK.get(result["status"], RETRY)
         if verified:
             # The verifier judges a statement that returned rows, as long as a retry could still follow
-            review = verify(client, schema, question, sql, result, earlier) if result["status"] == "ok" and not kept and len(attempts) < limit else None
+            review = verify(client, schema, question, sql, result, earlier, verifier_request) if result["status"] == "ok" and not kept and len(attempts) < limit else None
             attempts[-1]["review"] = review
             rejected = bool(review) and review["verdict"] == "reject"
             if rejected:
@@ -231,7 +236,9 @@ def run_requests(record):
 
 def run_cost(record):
     """USD cost of one run at list price, from the token counts of every request it made."""
-    return sum(call["input_tokens"] * PRICE_INPUT + call["output_tokens"] * PRICE_OUTPUT for call in run_requests(record)) / 1_000_000
+    # An entry names its model since spec 07. Every older entry came from the one model of the first experiments
+    prices = [(call, PRICES[call.get("model", MODEL)]) for call in run_requests(record)]
+    return sum(call["input_tokens"] * price_in + call["output_tokens"] * price_out for call, (price_in, price_out) in prices) / 1_000_000
 
 
 def read_runs(name, runs_dir=RUNS_DIR):
@@ -248,12 +255,17 @@ def remember(memory, record):
         lessons.append(text)
 
 
-def run_benchmark(split, name=None, budget=5.0, limit=None, workers=6, verifier=False, client=None, benchmark_dir=BENCHMARK_DIR, runs_dir=RUNS_DIR, raw_dir=RAW_DIR):
-    """Run a split in both languages and every mode of one experiment, appending to the run log. Safe to stop and rerun."""
+def run_benchmark(split, name=None, budget=5.0, limit=None, workers=6, verifier=False, verifier_model=None, languages=tuple(LANGUAGES), client=None, benchmark_dir=BENCHMARK_DIR, runs_dir=RUNS_DIR, raw_dir=RAW_DIR):
+    """Run a split in its languages and every mode of one experiment, appending to the run log. Safe to stop and rerun."""
+    # Spec 07: the verifier may be another model. Naming one selects the verifier experiment
+    verifier, verifier_request = verifier or bool(verifier_model), {**VERIFIER_REQUEST, "model": verifier_model or MODEL}
+    if verifier_request["model"] not in PRICES:
+        raise SystemExit(f"The model '{verifier_model}' has no list price in config.PRICES, so its cost could not be tracked.")
     # The verifier experiment has its own modes, its own log and a stamp with both fingerprints
-    modes, stamp = (VERIFIER_MODES, f"{PROMPT_ID}+{VERIFIER_ID}") if verifier else (MODES, PROMPT_ID)
+    modes, stamp = (VERIFIER_MODES, f"{PROMPT_ID}+{verifier_id(verifier_request)}") if verifier else (MODES, PROMPT_ID)
     name = name or (f"{split}_verified" if verifier else split)
-    questions = {language: pd.read_csv(benchmark_dir / f"{split}_{language}.csv") for language in LANGUAGES}
+    # Spec 09: a split may name its own languages, each with a file of questions and a memory of its own
+    questions = {language: pd.read_csv(benchmark_dir / f"{split}_{language}.csv") for language in languages}
     records = read_runs(name, runs_dir)
     if any(record["prompt"] != stamp for record in records):
         raise SystemExit(f"The log '{name}' was made with another prompt or setting. Pick a new --name or move the old folder away.")
@@ -267,15 +279,15 @@ def run_benchmark(split, name=None, budget=5.0, limit=None, workers=6, verifier=
         language, mode, row, lessons = job
         about = {"qid": row.qid, "language": language, "mode": mode, "db_id": row.db_id, "difficulty": row.difficulty, "question": row.question}
         settings = {"model": MODEL, "effort": EFFORT, "prompt": stamp, "started": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-        return {**about, **answer(client, row.question, database_path(row.db_id, raw_dir), mode, lessons), **settings}
+        return {**about, **answer(client, row.question, database_path(row.db_id, raw_dir), mode, lessons, verifier_request), **settings}
 
     log_path = runs_dir / name / "runs.jsonl"
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(workers) as pool, open(log_path, "a", encoding="utf-8", newline="\n") as log:
         # One question at a time in the fixed order, its conditions side by side
-        for position in range(len(questions["en"]))[:limit]:
+        for position in range(len(questions[languages[0]]))[:limit]:
             jobs = []
-            for language in LANGUAGES:
+            for language in languages:
                 row = questions[language].iloc[position]
                 # Only a mode with memory reads it, and only the lessons of its own language and database
                 lessons = memory.get((language, row.db_id), [])[-MAX_LESSONS:]
@@ -308,6 +320,7 @@ def main():
     parser.add_argument("--limit", type=int, help="only the first N questions")
     parser.add_argument("--workers", type=int, default=6, help="requests sent side by side")
     parser.add_argument("--verifier", action="store_true", help="run the two verifier modes of spec 06, into the folder <split>_verified")
+    parser.add_argument("--verifier-model", help="spec 07: run the verifier modes with this model as verifier, give a new --name with it")
     run_benchmark(**vars(parser.parse_args()))
 
 
