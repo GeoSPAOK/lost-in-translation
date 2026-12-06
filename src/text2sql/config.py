@@ -24,6 +24,8 @@ SECOND_CHECK_PER_LEVEL = 13
 
 # SQL tool limits. The slowest gold query takes about 1 second, the largest gold result has 20,662 rows
 QUERY_TIMEOUT_S = 10.0
+# Limit when a logged statement is run again offline. No logged attempt hit the limit above, so a slow machine must not turn one into a timeout
+REPLAY_TIMEOUT_S = 120.0
 MAX_ROWS = 100_000
 MAX_VALUE_BYTES = 1_000_000
 SHOWN_ROWS = 5

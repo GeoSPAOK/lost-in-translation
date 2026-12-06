@@ -3,3 +3,5 @@
 *.json text eol=lf
 *.jsonl text eol=lf
 *.ipynb text eol=lf
+# The brief and the task of the judges are research data too
+data/**/*.md text eol=lf

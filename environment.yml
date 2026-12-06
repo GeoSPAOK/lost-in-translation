@@ -1,0 +1,11 @@
+# Conda environment of the project. Create it with: conda env create -f environment.yml
+name: ai-agents
+channels:
+  - conda-forge
+dependencies:
+  # Python and SQLite are pinned to the versions of the experiments, so no result can differ through another one
+  - python=3.12.16
+  - libsqlite=3.54.1
+  - pip
+  - pip:
+      - -r requirements.txt

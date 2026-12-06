@@ -28,7 +28,8 @@ Semantic evaluation means checking whether an answer correctly satisfies the que
 | [09](specs/09_spelling_variants.md) | Spelling variants of 20 Roman Urdu questions, 120 more runs | done |
 | [10](specs/10_demo.md) | Chat demo on a synthetic shop database, 48 validation runs | done |
 | [11](specs/11_checked_feedback.md) | Follow-up: self-correction with checks in Python against the database | pilot done, closed as a negative result, no test run |
-| [12](specs/12_semantic_evaluation.md) | Follow-up: a second metric, semantic accuracy, judged beside the Spider score | done for the pilot and the test set, verdicts automated and not yet validated, 2.94 USD |
+| [12](specs/12_semantic_evaluation.md) | Follow-up: a second metric, semantic accuracy, judged beside the Spider score | done for the pilot and the test set, a sample of 40 verdicts validated by the owner, 2.94 USD |
+| [13](specs/13_reproducibility.md) | Reproducibility: one command rebuilds every derived file and compares it with the stored one | done: the check passes on the working folder |
 
 ## Layout
 
@@ -47,27 +48,26 @@ Semantic evaluation means checking whether an answer correctly satisfies the que
 | `data/results/` | scores of the runs, one row per run, committed |
 | `data/raw/` | downloaded datasets, ignored by git |
 | `reports/figures/` | figures saved by the notebooks |
+| `REPRODUCE.md` | the guide to rebuild every result on a new computer |
+| `environment.yml`, `requirements.txt`, `requirements.lock.txt` | the pinned environment |
+| `.env.example` | where the API key goes, without a key |
 
-## Setup
+## Setup and reproduction
 
 ```powershell
+git clone https://github.com/SafiUllahAdam/lost-in-translation.git
+cd lost-in-translation
+conda env create -f environment.yml
 conda activate ai-agents
-pip install -r requirements.txt
-```
-
-Steps that call the Claude API read `ANTHROPIC_API_KEY` from a `.env` file in this folder. The file is ignored by git. Only the paid commands and the chat page need the key. The tests and the notebooks run without it.
-
-## Reproduce
-
-```powershell
-python -m text2sql.selection
-python -m text2sql.translation
+python -m text2sql.reproduce
 pytest
 ```
 
-The first command downloads Spider (about 200 MB) on its first run, then rebuilds the English files in `data/benchmark/`. The second reports how far the Roman Urdu review is and does its next step. It never overwrites a review sheet. The tests confirm that rebuilt files equal the committed ones.
+`python -m text2sql.reproduce` downloads Spider (about 200 MB) on its first run, rebuilds every benchmark, score and result file from the stored logs and review sheets, and checks that each one comes back byte for byte. It needs no API key, costs nothing and leaves the folder unchanged. [REPRODUCE.md](REPRODUCE.md) explains each step, what is rebuilt from what, and how to move the project to another computer.
 
-To read the analysis, open a notebook in `notebooks/` in VS Code and pick the kernel **Python (ai-agents)**.
+Steps that call the Claude API read `ANTHROPIC_API_KEY` from a `.env` file in this folder: copy `.env.example` to `.env` and put the key in. The file is ignored by git. Only the paid commands and the chat page need the key. The check, the tests and the notebooks run without it.
+
+To read the analysis, open a notebook in `notebooks/` in VS Code and pick the kernel **Python (ai-agents)**. `python -m ipykernel install --user --name ai-agents --display-name "Python (ai-agents)"` registers it once.
 
 ## Run the agent
 
@@ -246,7 +246,7 @@ None of these commands calls an API. The last two read the stored judgements and
 - By execution the modes with self-correction lie below `single`, by the semantic verdict above it. Neither difference is significant: of the 23 planned tests of specs 05 and 06 none is below 0.05 after the Holm correction, under either metric.
 - The language gap is 0.5 to 3.5 points by execution and 0.0 to 1.0 points by the semantic verdict. No gap is significant under either metric.
 
-All verdicts are automated: two judges of one model made them, and none is validated by the owner yet. The rubric was written after the pilot runs and the 40 failures of spec 08 were known. So the semantic numbers are a second reading beside execution accuracy and no replacement for it. `data/analysis/semantic_review_test.csv` holds every verdict with its evidence and marks a random sample of 40 for the owner's validation.
+All verdicts are automated: two judges of one model made them. `data/analysis/semantic_review_test.csv` holds every verdict with its evidence and marks a random sample of 40. The owner validated that sample on 2026-12-06 by accepting all 40 rows as drafted: 37 correct, 2 incorrect and 1 uncertain. The other 211 verdicts of the test set are not validated. The rubric was written after the pilot runs and the 40 failures of spec 08 were known. So the semantic numbers are a second reading beside execution accuracy and no replacement for it.
 
 The pilot came first, with 20 questions and four more conditions:
 
@@ -263,7 +263,7 @@ The pilot came first, with 20 questions and four more conditions:
 | `checked_reflexion` | 77.5 % | 100.0 % |
 | All 360 runs | 88.1 % | 90.6 % |
 
-The two judges gave the same verdict for all 27 results of the pilot. 30 runs match the gold SQL and are not judged correct, on the two `flight_2` questions. 39 runs do not match the gold SQL and are judged correct. Without the two `flight_2` questions every condition lies between 94.4 and 100 %, so the pilot does not show that one mode is better. `data/analysis/semantic_review_pilot.csv` holds its 27 verdicts for the owner's validation. The details are in [notebook 12](notebooks/12_semantic_evaluation.ipynb).
+The two judges gave the same verdict for all 27 results of the pilot. 30 runs match the gold SQL and are not judged correct, on the two `flight_2` questions. 39 runs do not match the gold SQL and are judged correct. Without the two `flight_2` questions every condition lies between 94.4 and 100 %, so the pilot does not show that one mode is better. `data/analysis/semantic_review_pilot.csv` holds its 27 verdicts, which are not validated. The details are in [notebook 12](notebooks/12_semantic_evaluation.ipynb).
 
 ## Roman Urdu review
 

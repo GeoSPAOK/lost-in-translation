@@ -8,7 +8,7 @@ import pandas as pd
 from scipy.stats import binomtest
 
 from text2sql.agent import read_runs, run_cost, run_requests, tidy
-from text2sql.config import BENCHMARK_DIR, CHECKED_MODES, LANGUAGES, MODES, RAW_DIR, RESULTS_DIR, RUNS_DIR, VERIFIER_MODES
+from text2sql.config import BENCHMARK_DIR, CHECKED_MODES, LANGUAGES, MODES, RAW_DIR, REPLAY_TIMEOUT_S, RESULTS_DIR, RUNS_DIR, VERIFIER_MODES
 from text2sql.db import RAN, run_query
 from text2sql.spider import database_path
 
@@ -58,7 +58,7 @@ def score_runs(split, name=None, benchmark_dir=BENCHMARK_DIR, runs_dir=RUNS_DIR,
     def execute(db_id, sql):
         """Run a statement once per database, many runs send the same text."""
         if (db_id, sql) not in results:
-            results[db_id, sql] = run_query(database_path(db_id, raw_dir), sql)
+            results[db_id, sql] = run_query(database_path(db_id, raw_dir), sql, timeout=REPLAY_TIMEOUT_S)
         return results[db_id, sql]
 
     rows = []

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Done on 2026-12-06 for the pilot and the test set. All verdicts are automated: 27 on the pilot and 251 on the test set. None is validated by the owner yet. 80 of the 400 test judgements came through the paid API (2.94 USD) |
+| Status | Done on 2026-12-06 for the pilot and the test set. All verdicts are automated: 27 on the pilot and 251 on the test set. The owner validated the sample of 40 test results by accepting every row as drafted. 80 of the 400 test judgements came through the paid API (2.94 USD) |
 | Code | `src/text2sql/semantic.py` |
 | Tests | `tests/test_semantic.py` |
 | Analysis | `notebooks/12_semantic_evaluation.ipynb` |
@@ -242,7 +242,7 @@ Where the two metrics differ.
 - **The one split verdict.** T119-2, with 7 runs: one judge accepts "any" as "at least one", the other does not. The verdict is `uncertain`. T082-1 was left uncertain by both judges.
 - **The two routes (rule 32).** A judgement came through the API for 45 questions: for both judges on 35 and for one judge on 10. On their 58 results the judges agree on 58. On the 193 results of the other 155 questions they agree on 192.
 - **Check of the API route (rule 30).** One API judge on P06, P10, P14, P18 and P20 gave the verdict of both agents for 10 of 10 results. One judgement cost 0.055 USD on average, so effort `high` was kept (rule 31). On the test set a judgement cost 0.033 USD on average and took two requests, or three for two of them. No answer was refused and none stayed open.
-- **Validation sample (rule 23).** 40 results are marked in `semantic_review_test.csv`. Their automated verdicts are 37 correct, 2 incorrect and 1 uncertain. The owner has validated none yet.
+- **Validation sample (rule 23).** 40 results are marked in `semantic_review_test.csv`. Their automated verdicts are 37 correct, 2 incorrect and 1 uncertain. On 2026-12-06 the owner accepted all 40 rows as drafted. The sheet held no mark at that point, so the drafted verdict was typed into `owner_verdict` and `yes` into `reviewed` for these 40 rows on the owner's instruction. No other cell was changed. The agreement is 40 of 40 by construction: the owner accepts the verdicts, they were not judged a second time apart. 335 of the 2,000 runs have a validated result. The other 211 verdicts of the test set and the 27 of the pilot are not validated.
 
 What happened while judging, kept for the record.
 
@@ -270,7 +270,7 @@ The whole step is beyond the proposal. These are the choices inside it.
 - Both judges are the same model. They can share a mistake, and their agreement overstates how sure a verdict is.
 - The test set was judged on two routes. An agent judged ten questions in one session and could run any number of queries. An API judge saw one question and had five rounds of queries. The model and the brief are the same, but the route is tied to the questions: the API judged T148 to T200 for the most part, so a difference between the routes cannot be told from a difference between the questions.
 - The rubric was written after the pilot runs of specs 04 to 11 were known. Its rules on the stored form, ties, further columns and readings answer cases seen there. The pilot numbers show how the rubric works on the cases it was written for. A fair test of it needs questions it has not seen.
-- The review sheet shows the automated verdicts to the owner. A validation is a check of them, not a judgement made apart.
+- The review sheet shows the automated verdicts to the owner. A validation is a check of them, not a judgement made apart. The sample of the test set was accepted as a whole, so its 40 of 40 is no measured accuracy of the judges.
 - The test set is not fully new to the rubric either: the 40 sampled failures of spec 08 come from it and were known when the rubric was written.
 - The gold SQL of Spider has a style of its own. A judge can guess which candidate holds it, although it is not told.
 - The verdict is about the result on this database. A statement that reaches the right rows by a logic that would fail on other data counts as right, as in Spider's metric.

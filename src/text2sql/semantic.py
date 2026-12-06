@@ -12,7 +12,7 @@ import anthropic
 import pandas as pd
 
 from text2sql.agent import make_client, read_runs, tidy
-from text2sql.config import ANALYSIS_DIR, BENCHMARK_DIR, EFFORT, MAX_TOKENS, MODES, RAW_DIR, RESULTS_DIR, RUNS_DIR, SEED
+from text2sql.config import ANALYSIS_DIR, BENCHMARK_DIR, EFFORT, MAX_TOKENS, MODES, RAW_DIR, REPLAY_TIMEOUT_S, RESULTS_DIR, RUNS_DIR, SEED
 from text2sql.db import RAN, result_text, run_query, schema_text
 from text2sql.evaluation import VERIFIER_TESTS, comparisons, same_result
 from text2sql.spider import database_path
@@ -159,7 +159,7 @@ def candidates(split, logs=None, benchmark_dir=BENCHMARK_DIR, runs_dir=RUNS_DIR,
         # Row order separates two results only when a statement of the question sorts its rows
         ordered, groups = any("order by" in text.lower() for text in texts), []
         for text in texts:
-            result = run_query(path, text)
+            result = run_query(path, text, timeout=REPLAY_TIMEOUT_S)
             # A statement that fails gave no answer, so it is no candidate
             if result["status"] not in RAN:
                 continue
@@ -209,7 +209,7 @@ def judgements(split, analysis_dir=ANALYSIS_DIR, **folders):
             if said and (len(mine) != 1 or mine[0]["verdict"] not in VERDICTS or not mine[0]["reason"].strip() or not mine[0]["evidence"] or not all(isinstance(sql, str) for sql in mine[0]["evidence"])):
                 raise ValueError(f"{judge}/{path.name} needs one verdict for {unit['candidate']}, from {VERDICTS}, with a reason and SQL queries as evidence.")
             # Every evidence query runs again through the read-only tool, so a stored result is never the word of a judge
-            replays = [(sql, run_query(database_path(unit["db_id"], raw_dir), sql)) for sql in mine[0]["evidence"]] if mine else []
+            replays = [(sql, run_query(database_path(unit["db_id"], raw_dir), sql, timeout=REPLAY_TIMEOUT_S)) for sql in mine[0]["evidence"]] if mine else []
             sound = all(result["status"] in RAN for _, result in replays)
             row |= {
                 f"{judge}_verdict": (mine[0]["verdict"] if sound else "uncertain") if mine else "",
@@ -318,7 +318,8 @@ def semantic_scores(split, logs=None, analysis_dir=ANALYSIS_DIR, results_dir=RES
     """One row per run with both metrics: the gold match of spec 05 and the semantic verdict of its result."""
     logs = logs or SEMANTIC_LOGS[split]
     table = judgements(split, analysis_dir, logs=logs, **folders).set_index("candidate")
-    answer = {(log, unit["qid"], language, mode): unit["candidate"] for unit in candidates(split, logs, **folders) for log, language, mode in unit["runs"]}
+    # The candidates are checked against the stored packets here too, so a run can never be tied to a result that was not judged
+    answer = {(log, unit["qid"], language, mode): unit["candidate"] for unit in packets(split, analysis_dir, logs=logs, **folders) for log, language, mode in unit["runs"]}
     scores = pd.concat([pd.read_csv(results_dir / f"{name}_scores.csv").assign(log=name) for name in logs], ignore_index=True)
     scores["candidate"] = [answer.get(key, "") for key in zip(scores["log"], scores["qid"], scores["language"], scores["mode"])]
     # A run whose final statement did not run has given no answer
