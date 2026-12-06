@@ -14,6 +14,10 @@ A study of English against Roman Urdu on the Spider benchmark, with an agent tha
 | [04](specs/04_agent.md) | Agent with three modes, pilot and the 1,200 test runs | done |
 | [05](specs/05_evaluation.md) | Evaluation: execution accuracy, language gap, McNemar tests | done |
 | [06](specs/06_verifier.md) | Follow-up: an LLM verifier as a second reason to retry, 800 more test runs | done |
+| [07](specs/07_verifier_model.md) | Follow-up: a stronger model, Claude Opus 5.5, as the verifier | done, pilot and replay check, no test run |
+| [08](specs/08_error_analysis.md) | Error analysis: 40 failed runs labelled by cause | done |
+| [09](specs/09_spelling_variants.md) | Spelling variants of 20 Roman Urdu questions, 120 more runs | done |
+| [10](specs/10_demo.md) | Chat demo on a synthetic shop database, 48 validation runs | done |
 
 ## Layout
 
@@ -25,6 +29,9 @@ A study of English against Roman Urdu on the Spider benchmark, with an agent tha
 | `notebooks/` | one analysis notebook per spec |
 | `data/benchmark/` | frozen benchmark files, committed |
 | `data/translation/` | Roman Urdu drafts and the human review sheets, committed |
+| `data/analysis/` | the 40 sampled failures with suggested causes and the owner's labels, committed |
+| `data/demo/` | the shop questions of the demo, committed. Its database is rebuilt by the code |
+| `app.py` | the chat demo, a Streamlit page |
 | `data/runs/` | run logs of the agent, one folder per run, committed |
 | `data/results/` | scores of the runs, one row per run, committed |
 | `data/raw/` | downloaded datasets, ignored by git |
@@ -37,7 +44,7 @@ conda activate ai-agents
 pip install -r requirements.txt
 ```
 
-Steps that call the Claude API read `ANTHROPIC_API_KEY` from a `.env` file in this folder. The file is ignored by git. Only `python -m text2sql.agent` needs the key. The tests and the notebooks run without it.
+Steps that call the Claude API read `ANTHROPIC_API_KEY` from a `.env` file in this folder. The file is ignored by git. Only the paid commands and the chat page need the key. The tests and the notebooks run without it.
 
 ## Reproduce
 
@@ -99,6 +106,57 @@ This scores the 800 runs of the two new modes and writes `data/results/test_veri
 | the same with memory | 83.5 % | 83.0 % | 0.5 points |
 
 The verifier accepted 784 of 794 statements. It fixed one question, broke none and doubled the cost of a run. Accuracy and the language gap did not change in a way that holds after the correction for twelve planned tests. The details and the limits are in [notebook 06](notebooks/06_verifier.ipynb).
+
+[Spec 07](specs/07_verifier_model.md) asks whether a stronger model sees more. Claude Opus 5.5 read 234 first statements from the log of spec 06, with the same frozen prompt. It rejected 9 of the 117 wrong ones, where the first verifier rejected 4, and 2 of the 117 right ones, the same two. It still accepted 92 % of the wrong statements. In the best case that would add 3 right answers of 200 in one condition, too few to show in a test, so no test run was made with this verifier. Both verifiers are compared in [notebook 07](notebooks/07_verifier_model.ipynb).
+
+## Error analysis
+
+[Spec 08](specs/08_error_analysis.md) labels 40 of the 189 failed runs of the first experiment by cause, 20 per language. A language model suggested a cause for each failure from its evidence, and the owner accepted all 40 as drafted.
+
+| Cause | English | Roman Urdu |
+|---|---|---|
+| gold SQL in doubt | 9 | 9 |
+| ambiguous question | 5 | 6 |
+| right answer replaced by a retry | 3 | 1 |
+| clear mistake: wrong table, column, value or logic | 3 | 4 |
+| misunderstood Roman Urdu | 0 | 0 |
+
+In 29 of the 40 failures the gold SQL or the question leaves room: the statement of the agent is a fair answer and the metric counts it as wrong. No failure is a misread Roman Urdu wording. The details and the limits are in [notebook 08](notebooks/08_error_analysis.ipynb).
+
+```powershell
+python -m text2sql.analysis
+```
+
+This rebuilds `data/results/failure_causes.csv` from the label sheet. It calls no API.
+
+## Spelling variants
+
+Roman Urdu has no standard spelling. [Spec 09](specs/09_spelling_variants.md) rewrites 20 test questions in another common spelling, such as `kia` for `kya` and `ziada` for `zyada`, and runs both spellings in all three modes in one batch: 120 runs on 2026-12-06, for 0.49 USD.
+
+| Mode | Original spelling | Variant spelling |
+|---|---|---|
+| single attempt | 17 of 20 | 17 of 20 |
+| self-correction | 17 of 20 | 18 of 20 |
+| self-correction with memory | 17 of 20 | 17 of 20 |
+
+No difference was found: p = 1.00 in all three planned tests. One question ended differently, and plain chance moved one question too. With 20 questions only a large effect could show. The details are in [notebook 09](notebooks/09_spelling_variants.ipynb).
+
+```powershell
+python -m text2sql.evaluation variants
+```
+
+This rebuilds `data/results/variants_scores.csv` from the log. It calls no API.
+
+## Chat demo
+
+```powershell
+python -m text2sql.shop
+streamlit run app.py
+```
+
+The first command builds the synthetic shop database when it is missing and calls no API. The second opens a chat page: type a question about the shop in Roman Urdu or English, and the agent shows its SQL and the rows. Every question is a paid request of about a third of a cent.
+
+[Spec 10](specs/10_demo.md) validates the demo with 16 Roman Urdu shop questions in all three modes: 48 runs on 2026-12-06, for 0.16 USD. All 48 answers are right. The shop data is clean on purpose and the questions are few, so this shows that the demo works and not how the agent does on real shop data. The details are in [notebook 10](notebooks/10_demo.ipynb).
 
 ## Roman Urdu review
 
