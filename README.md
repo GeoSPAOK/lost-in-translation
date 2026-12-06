@@ -29,7 +29,7 @@ Semantic evaluation means checking whether an answer correctly satisfies the que
 | [10](specs/10_demo.md) | Chat demo on a synthetic shop database, 48 validation runs | done |
 | [11](specs/11_checked_feedback.md) | Follow-up: self-correction with checks in Python against the database | pilot done, closed as a negative result, no test run |
 | [12](specs/12_semantic_evaluation.md) | Follow-up: a second metric, semantic accuracy, judged beside the Spider score | done for the pilot and the test set, a sample of 40 verdicts validated by the owner, 2.94 USD |
-| [13](specs/13_reproducibility.md) | Reproducibility: one command rebuilds every derived file and compares it with the stored one | done: the check passes on the working folder |
+| [13](specs/13_reproducibility.md) | Reproducibility: one command rebuilds every derived file and compares it with the stored one | done: a fresh clone passes the check and the tests, a new environment is not tried yet |
 
 ## Layout
 

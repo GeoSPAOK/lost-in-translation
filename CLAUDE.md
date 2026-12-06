@@ -15,7 +15,7 @@ Semantic evaluation means checking whether an answer correctly satisfies the que
 ## Environment and Stack
 
 - Windows, PowerShell and VS Code.
-- Existing Conda environment: `ai-agents`. On a new computer it is built with `conda env create -f environment.yml`, which pins Python 3.12.16 and SQLite 3.54.1 and installs `requirements.txt`. `requirements.lock.txt` records every package of the install that was checked.
+- Existing Conda environment: `ai-agents`. On a new computer it is built with `conda env create -f environment.yml`, which pins Python 3.12.16 and SQLite 3.54.1 and installs `requirements.txt`. `requirements.lock.txt` records all 129 packages these need, at the versions of the environment of the experiments.
 - Python, Anthropic SDK, Claude API, SQLite, Pandas, SciPy, pytest and Streamlit.
 - LLM: Claude Sonnet 5.5, model ID `claude-sonnet-5-5`, effort `high`, for every experimental condition. One exception: spec 07 uses `claude-opus-5-5` as the verifier, never as the generator. The judges of spec 12 are `claude-fable-5-2`: they write no SQL and are no experimental condition.
 - API key lives in `.env` as `ANTHROPIC_API_KEY`. The file is git ignored and must never be committed or printed.

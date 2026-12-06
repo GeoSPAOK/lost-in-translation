@@ -31,7 +31,7 @@ pytest
 |---|---|---|
 | `git clone` | copies the code, the logs, the judgements and the results, about 10 MB | under a minute |
 | `conda env create` | builds the environment `ai-agents` with Python 3.12.16, SQLite 3.54.1 and the pinned packages | a few minutes |
-| `python -m text2sql.reproduce` | downloads Spider, rebuilds every derived file and compares it with the stored one | about 5 minutes after the download |
+| `python -m text2sql.reproduce` | downloads Spider, rebuilds every derived file and compares it with the stored one | 5 minutes without the download, 20 minutes with it on a busy machine |
 | `pytest` | runs the test suite, which also checks the stored results against the logs | about 2 minutes |
 
 The reproduce command ends with one of two lines:
@@ -51,7 +51,7 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-`requirements.lock.txt` lists the exact version of every package of the install that was checked, the indirect ones included. It was written on Windows. Use it only when a newer indirect package breaks something:
+`requirements.lock.txt` lists all 129 packages the project needs, the indirect ones included, at the versions of the environment in which the experiments ran. It was written on Windows. Use it only when a newer indirect package breaks something:
 
 ```powershell
 pip install -r requirements.lock.txt
@@ -110,7 +110,7 @@ lost-in-translation/
   CLAUDE.md               working rules of the project
   environment.yml         the conda environment
   requirements.txt        the pinned packages
-  requirements.lock.txt   every package of the checked install
+  requirements.lock.txt   every package, at the versions of the experiments
   .env.example            where the API key goes, without a key
   app.py                  the chat demo
   specs/                  one spec per step, written before the code

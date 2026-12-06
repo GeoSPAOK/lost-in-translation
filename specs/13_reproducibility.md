@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Check and guide written on 2026-12-06. The check passes on the working folder. The clean copy of rule 10 is still to be recorded. |
+| Status | Done on 2026-12-06. The check passes on the working folder and on a fresh clone, with the tests. A new environment built from `environment.yml` is not tried yet. |
 | Code | `src/text2sql/reproduce.py` |
 | Tests | `tests/test_reproduce.py` |
 | Guide | `REPRODUCE.md` |
@@ -26,7 +26,7 @@ A result that only exists on one computer cannot be checked. The project already
 2. **Byte for byte.** A rebuilt data file must have the same bytes. `.gitattributes` already stores data files with one kind of line ending on every machine, so the comparison holds across systems.
 3. **Nothing is left changed.** A file that comes out differently is reported and put back. A new file or a missing file is reported. The command ends with exit code 1 unless everything is equal.
 4. **No money.** The check gives every step a key that opens nothing, so no step can send a paid request, whatever it does. No step asks for a paid run.
-5. **Pinned environment.** `environment.yml` pins Python 3.12.16 and SQLite 3.54.1, the versions of the experiments, and installs `requirements.txt`, which pins the packages the project imports. `requirements.lock.txt` lists every package of the install that was checked, the indirect ones included.
+5. **Pinned environment.** `environment.yml` pins Python 3.12.16 and SQLite 3.54.1, the versions of the experiments, and installs `requirements.txt`, which pins the packages the project imports. `requirements.lock.txt` lists all 129 packages these need, the indirect ones included, at the versions of the environment in which the experiments ran.
 6. **No heavy files.** The Spider download (about 200 MB) and the shop database stay out of git. The check downloads Spider once, verifies its checksum and builds the database. The largest committed file is a run log of 2.9 MB.
 7. **Speed of the machine must not matter.** A logged statement that is run again offline gets a limit of 120 seconds (`REPLAY_TIMEOUT_S`), in the scoring of spec 05 and in the semantic evaluation of spec 12. The limit of the agent's tool stays 10 seconds. No logged attempt of any run hit that limit, so no score changes.
 8. **Notebooks.** `python -m text2sql.reproduce --notebooks` also runs every notebook from top to bottom, in memory. The stored notebooks are not rewritten. A figure may differ in bytes between machines, since fonts do. That is reported and is no failure.
@@ -48,7 +48,7 @@ A result that only exists on one computer cannot be checked. The project already
 |---|---|
 | `REPRODUCE.md` | the guide: steps, what is rebuilt from what, what is stored, moving to another computer |
 | `environment.yml` | the conda environment `ai-agents` |
-| `requirements.lock.txt` | every package of the checked install |
+| `requirements.lock.txt` | every package the project needs, at the versions of the experiments |
 | `.env.example` | the place of the API key, without a key |
 
 ## Acceptance checks
@@ -56,7 +56,7 @@ A result that only exists on one computer cannot be checked. The project already
 - The check passes on the working folder: every rebuilt file is identical.
 - The tests of the check pass: an identical rebuild, a changed file that is put back, a new and a missing file, a failing step, and the key that opens nothing.
 - The full test suite passes.
-- A fresh copy in a fresh environment passes the check, the tests and the notebooks (rule 10).
+- A fresh copy in a fresh environment passes the check, the tests and the notebooks (rule 10). Met for the fresh copy with the check and the tests, open for the rest: see the record.
 
 ## Record
 
@@ -64,7 +64,9 @@ A result that only exists on one computer cannot be checked. The project already
 
 **What the first run found.** The first run of the check reported `data/results/semantic_test.csv` as different, in 20 run rows. The rows that were looked at belong to T062 on the database `wta_1`. Its heaviest statement takes 4.4 seconds alone on this machine. The file on disk had been rebuilt earlier that day, after the owner's acceptance of the sample of spec 12, while the machine was busy. A statement then passed the limit of 10 seconds, lost its result, and the runs were tied to other results without a word. That file was never committed. The file of commit `f472105` on GitHub was right: after the fix a rebuild equals it in every column but `owner_verdict`, with 1,683 runs right by execution and 1,922 by meaning, as published. Rule 7 and the checked run mapping come from this finding.
 
-**Clean copy (rule 10).** Not recorded yet.
+**Fresh clone, 2026-12-06.** Commit `f0d31c6` was cloned into an empty folder: no Spider download, no shop database and no `.env`. In the clone `python -m text2sql.reproduce` downloaded Spider, verified its checksum, built the shop database and ended with `REPRODUCED`: 735 files checked, 24 rebuilt and identical. `git status` showed no changed file afterwards. It took 22 minutes with the download, on a busy machine. The full test suite passed in the clone with 131 tests.
+
+**What is not checked.** The clone ran with the environment of the experiments, `ai-agents`: Python 3.12.16, SQLite 3.54.1 and the packages of `requirements.lock.txt`. A new environment from `environment.yml` was solved by conda in a dry run, with Python 3.12.16 and SQLite 3.54.1, but its build was stopped by the system for lack of memory and not repeated. The notebooks ran in the working folder only: their run in the clone was stopped on the owner's word. So rule 10 is met for the fresh copy and open for the fresh environment and for the notebooks in the clone.
 
 ## Decisions
 
@@ -77,7 +79,7 @@ A result that only exists on one computer cannot be checked. The project already
 ## Known limits
 
 - The paid runs cannot be reproduced, by their nature. What is reproduced is everything computed from their logs.
-- The clean copy was checked on Windows. The commands are the same on macOS and Linux, but that was not tried.
+- The fresh clone was checked on Windows, in the environment of the experiments. A new environment from `environment.yml` was solved but not built, and the notebooks were not run in the clone. The commands are the same on macOS and Linux, but that was not tried.
 - The download link of Spider may move one day. The guide says how to place the file by hand, and the checksum still guards it.
 - `requirements.lock.txt` was written on Windows and names a few packages that only exist there.
 - Figures are not compared strictly, because the same plot can differ in bytes between machines.
