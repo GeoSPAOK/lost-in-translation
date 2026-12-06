@@ -47,6 +47,7 @@ A result that only exists on one computer cannot be checked. The project already
 | File | Content |
 |---|---|
 | `REPRODUCE.md` | the guide: steps, what is rebuilt from what, what is stored, moving to another computer |
+| `AGENT_GUIDE.md` | the steps for a coding agent on a new computer: the expected output of each step, the headline table and the chat demo |
 | `environment.yml` | the conda environment `ai-agents` |
 | `requirements.lock.txt` | every package the project needs, at the versions of the experiments |
 | `.env.example` | the place of the API key, without a key |

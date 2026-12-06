@@ -98,7 +98,7 @@ python -m text2sql.reproduce
 pytest
 ```
 
-`python -m text2sql.reproduce` downloads Spider (about 200 MB) on its first run, rebuilds every benchmark, score and result file from the stored logs and review sheets, and checks that each one comes back byte for byte. It needs no API key, costs nothing and leaves the folder unchanged. [REPRODUCE.md](REPRODUCE.md) explains each step and how to move the project to another computer.
+`python -m text2sql.reproduce` downloads Spider (about 200 MB) on its first run, rebuilds every benchmark, score and result file from the stored logs and review sheets, and checks that each one comes back byte for byte. It needs no API key, costs nothing and leaves the folder unchanged. [REPRODUCE.md](REPRODUCE.md) explains each step and how to move the project to another computer. [AGENT_GUIDE.md](AGENT_GUIDE.md) gives a coding agent the same steps with the expected output of each.
 
 ## Commands
 
@@ -160,6 +160,7 @@ Every question on the hosted page is paid with that key, and the page is public.
 | `data/raw/` | the Spider download, ignored by git |
 | `reports/figures/` | figures saved by the notebooks |
 | `REPRODUCE.md` | the guide to rebuild every result on a new computer |
+| `AGENT_GUIDE.md` | the same steps for a coding agent, with the expected output of each and the chat demo |
 | `environment.yml`, `requirements.txt`, `requirements.lock.txt` | the pinned environment |
 | `.env.example` | where the API key goes, without a key |
 

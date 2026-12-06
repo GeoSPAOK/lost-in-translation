@@ -99,13 +99,14 @@ The commands that made them are in the [README](README.md) and in the specs. The
 1. Follow the steps above on the new computer.
 2. Only for paid commands or the chat page: copy `.env.example` to `.env` and put the API key in it. Carry the key by hand, never through git. The file `.env` is ignored by git.
 3. Only to commit from the new computer: give git the same name and email as on the old one, so GitHub shows the same author.
-4. Nothing else has to be copied. The Spider download and the shop database are built by the check. The working rules for Claude Code are in `CLAUDE.md`.
+4. Nothing else has to be copied. The Spider download and the shop database are built by the check. The working rules for Claude Code are in `CLAUDE.md`, and `AGENT_GUIDE.md` tells an agent how to set the project up, step by step.
 
 ## Folder map
 
 ```
 lost-in-translation/
   REPRODUCE.md            this guide
+  AGENT_GUIDE.md          the same steps for a coding agent
   README.md               the project, its final results and the main commands
   CLAUDE.md               working rules of the project
   environment.yml         the conda environment
