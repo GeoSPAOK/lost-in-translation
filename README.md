@@ -18,6 +18,7 @@ A study of English against Roman Urdu on the Spider benchmark, with an agent tha
 | [08](specs/08_error_analysis.md) | Error analysis: 40 failed runs labelled by cause | done |
 | [09](specs/09_spelling_variants.md) | Spelling variants of 20 Roman Urdu questions, 120 more runs | done |
 | [10](specs/10_demo.md) | Chat demo on a synthetic shop database, 48 validation runs | done |
+| [11](specs/11_checked_feedback.md) | Follow-up: self-correction with checks in Python against the database | pilot done, closed as a negative result, no test run |
 
 ## Layout
 
@@ -177,6 +178,32 @@ The page can run on [Streamlit Community Cloud](https://share.streamlit.io), str
 4. Save and deploy. The first start takes a few minutes.
 
 Every question on the hosted page is paid with that key, and the page is public. It answers 10 questions per visit and 50 per day for all visitors together. Set a monthly spend limit in the Claude Console as the hard stop. The key is never in the repository. The rules are in [spec 10](specs/10_demo.md).
+
+## Checked feedback follow-up
+
+[Spec 11](specs/11_checked_feedback.md) gives self-correction feedback it can rely on. After a statement ran, a Python program checks it against the database: is every quoted text stored in the column it is compared with, is the result more than one row of NULL, and does the statement use the values the question spells out. A finding goes back to the model as a fact, for example that `APG` is stored as ` APG`. No model judges the answer, and the gold SQL is never read.
+
+```powershell
+pytest tests/test_checks.py
+python -m text2sql.agent pilot --checks --budget 1
+python -m text2sql.evaluation pilot --name pilot_checked
+python -m text2sql.analysis --gold
+```
+
+The second command calls the paid API. The pilot is done (80 runs, 0.46 USD), so it sends nothing now.
+
+| Mode | Right of 40 pilot runs |
+|---|---|
+| `correction` | 37 |
+| `reflexion` | 37 |
+| `checked` | 35 |
+| `checked_reflexion` | 31 |
+
+The checks did what they were built for: 8 runs got a finding, all 8 findings are true, and the model followed every one. Against the gold SQL this did not help. One question was fixed in 4 runs, as `correction` also fixes it. Another was lost in 4 runs: its gold SQL ignores a space that the database stores in front of every airport code, and the corrected statement no longer matches it. All 8 findings came after an empty result, so the checks never started a retry of their own. Twenty questions cannot carry a test: this is a pilot result and no claim.
+
+No test run was made, and none is planned. On 2026-12-06 the owner decided to keep the self-correction of spec 04 as the method of the project, to keep Spider's official gold SQL for every score, and to keep this negative result with its limitation written down. Part of the drop is an evaluation gap: corrections that the database supports disagree with the official gold SQL. Other errors contributed too.
+
+`data/analysis/gold_review_test.csv` and `gold_review_pilot.csv` list the 44 test questions and the 7 pilot questions that a logged run got wrong, as evidence. Their verdict columns are optional and feed no result. The details are in [notebook 11](notebooks/11_checked_feedback.ipynb).
 
 ## Roman Urdu review
 

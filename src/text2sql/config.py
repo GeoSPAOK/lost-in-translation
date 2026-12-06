@@ -44,6 +44,8 @@ LANGUAGES = {"en": "English", "ur": "Roman Urdu"}
 MODES = {"single": 1, "correction": 3, "reflexion": 3}
 # Modes of the verifier experiment of spec 06, kept apart so the first experiment stays as it ran
 VERIFIER_MODES = {"verified": 3, "verified_reflexion": 3}
+# Modes of spec 11, where Python checks a statement against the database. Kept apart for the same reason
+CHECKED_MODES = {"checked": 3, "checked_reflexion": 3}
 MAX_LESSONS = 10
 
 # Significance level of every statistical test

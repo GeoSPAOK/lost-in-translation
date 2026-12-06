@@ -7,7 +7,7 @@ from contextlib import closing
 import pandas as pd
 import pytest
 
-from text2sql.analysis import CAUSES, KEY, failure_evidence, failure_sample, label_table, main
+from text2sql.analysis import CAUSES, GOLD_LOGS, KEY, failure_evidence, failure_sample, gold_sheet, label_table, main
 from text2sql.config import ANALYSIS_DIR, LANGUAGES, RESULTS_DIR
 from text2sql.spider import database_path
 from text2sql.translation import read_sheet
@@ -130,3 +130,31 @@ def test_real_labels_are_complete_and_equal_the_result_file():
     labels, causes = label_table(ANALYSIS_DIR / "failure_labels.csv"), pd.read_csv(RESULTS_DIR / "failure_causes.csv")
     assert len(labels) == 40 and labels["reviewed"].all() and (labels["problems"] == "").all()
     assert causes[[*KEY, "cause"]].to_numpy().tolist() == labels[[*KEY, "cause"]].to_numpy().tolist()
+
+
+def test_gold_sheet_lists_each_failed_question_once_and_is_never_overwritten(tmp_path):
+    _, folders = make_project(tmp_path)
+    english = pd.read_csv(folders["benchmark_dir"] / "test_en.csv")
+    english.assign(question=english["qid"].map("Sawal {}".format)).to_csv(folders["benchmark_dir"] / "test_ur.csv", index=False)
+    sheet = gold_sheet("test", logs=("test",), **folders)
+    assert list(sheet["qid"]) == ["T001", "T003", "T005"] and (sheet["wrong_runs"] == "4 of 4").all()
+    first = sheet.iloc[0]
+    assert (first["gold_sql"], first["agent_sql"], first["question_ur"]) == (GOLD, WRONG, "Sawal T001")
+    assert (first["gold_result"], first["agent_result"]) == ("Rows: 1 || name || shirt", "Rows: 2 || name || shirt || cap")
+    # No verdict is suggested: every row waits for the owner
+    assert not sheet["reviewed"].any() and (sheet["gold_verdict"] == "").all() and (sheet["problems"] != "").all()
+
+    # The owner fills two rows. Reading the sheet again keeps them and reports what is still open
+    path = folders["analysis_dir"] / "gold_review_test.csv"
+    filled = read_sheet(path)
+    filled.loc[:1, ["gold_verdict", "reviewed", "note"]] = [["Wrong ", "yes", "the gold SQL skips a column"], ["maybe", "YES", ""]]
+    filled.to_csv(path, index=False)
+    again = gold_sheet("test", logs=("test",), **folders)
+    assert list(again["gold_verdict"]) == ["wrong", "maybe", ""] and list(again["reviewed"]) == [True, True, False]
+    assert list(again["problems"] == "") == [True, False, False] and again.loc[0, "note"] == "the gold SQL skips a column"
+
+
+def test_real_gold_sheets_hold_every_question_a_logged_run_got_wrong():
+    for split, logs in GOLD_LOGS.items():
+        failed = pd.concat([pd.read_csv(RESULTS_DIR / f"{name}_scores.csv") for name in logs]).query("not correct")
+        assert list(gold_sheet(split)["qid"]) == sorted(failed["qid"].unique())

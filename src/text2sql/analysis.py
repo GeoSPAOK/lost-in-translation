@@ -1,8 +1,11 @@
-"""Spec 08: error analysis. A sample of failed runs is laid out with its evidence and labelled by cause by a human."""
+"""Specs 08 and 11: error analysis. Failed runs are laid out with their evidence and judged by a human."""
+
+import argparse
+from collections import Counter
 
 import pandas as pd
 
-from text2sql.agent import read_runs
+from text2sql.agent import read_runs, tidy
 from text2sql.config import ANALYSIS_DIR, BENCHMARK_DIR, LANGUAGES, RAW_DIR, RESULTS_DIR, RUNS_DIR, SEED
 from text2sql.db import result_text, run_query
 from text2sql.spider import database_path
@@ -16,6 +19,11 @@ EVIDENCE = ["db_id", "difficulty", "question_en", "question_asked", "gold_sql", 
 SUGGESTED = ["suggested_cause", "reason"]
 # The three columns that hold the human judgement
 JUDGED = ["cause", "reviewed", "note"]
+# Spec 11: what the owner may say about a gold SQL, and the columns that hold it
+GOLD_VERDICTS = ("right", "wrong", "ambiguous")
+GOLD_JUDGED = ["gold_verdict", "reviewed", "note"]
+# The scored logs whose wrong runs put a question on the gold review sheet of its split
+GOLD_LOGS = {"test": ("test", "test_verified"), "pilot": ("pilot", "pilot_verified", "pilot_verified_opus", "pilot_checked")}
 
 
 def failure_sample(scores, per_language=FAILURES_PER_LANGUAGE, seed=SEED):
@@ -99,5 +107,51 @@ def main(analysis_dir=ANALYSIS_DIR, results_dir=RESULTS_DIR, per_language=FAILUR
     print(f"Wrote failure_causes.csv with {len(causes)} labelled failures.")
 
 
+def gold_sheet(split="test", logs=None, analysis_dir=ANALYSIS_DIR, results_dir=RESULTS_DIR, benchmark_dir=BENCHMARK_DIR, runs_dir=RUNS_DIR, raw_dir=RAW_DIR):
+    """Spec 11: write the gold review sheet of a split once, then read it and list what each row still lacks."""
+    path, logs = analysis_dir / f"gold_review_{split}.csv", logs or GOLD_LOGS[split]
+    if not path.exists():
+        scores = pd.concat([pd.read_csv(results_dir / f"{name}_scores.csv") for name in logs])
+        final = {(run["qid"], run["language"], run["mode"]): tidy(run["sql"]) for name in logs for run in read_runs(name, runs_dir)}
+        english, urdu = (pd.read_csv(benchmark_dir / f"{split}_{language}.csv").set_index("qid") for language in LANGUAGES)
+        cause_path = results_dir / "failure_causes.csv"
+        causes = pd.read_csv(cause_path).groupby("qid")["cause"].agg(lambda found: ", ".join(sorted(set(found)))) if cause_path.exists() else {}
+        rows = []
+        for qid, runs in scores.groupby("qid"):
+            failed = runs[~runs["correct"]]
+            if failed.empty:
+                continue
+            about, db_path = english.loc[qid], database_path(english.loc[qid, "db_id"], raw_dir)
+            # The wrong statement that was sent most often stands for the others
+            sent = Counter(final[key] for key in zip(failed["qid"], failed["language"], failed["mode"]) if final[key]).most_common(1)
+            statements = {"gold": about["gold_sql"], "agent": sent[0][0] if sent else ""}
+            shown = {f"{part}_result": result_text(run_query(db_path, sql)).replace("\n", " || ") if sql else "" for part, sql in statements.items()}
+            rows.append(
+                {
+                    **{"qid": qid, "db_id": about["db_id"], "difficulty": about["difficulty"], "question_en": about["question"], "question_ur": urdu.loc[qid, "question"]},
+                    **{"gold_sql": statements["gold"], "gold_result": shown["gold_result"], "wrong_runs": f"{len(failed)} of {len(runs)}"},
+                    **{"agent_sql": statements["agent"], "agent_result": shown["agent_result"], "causes_spec_08": causes.get(qid, "")},
+                    **dict.fromkeys(GOLD_JUDGED, ""),
+                }
+            )
+        # The sheet holds human work, so it is written once and never overwritten
+        pd.DataFrame(rows).to_csv(path, **CSV_FORMAT)
+
+    table = read_sheet(path)
+    table[GOLD_JUDGED] = table[GOLD_JUDGED].apply(lambda column: column.str.strip())
+    table["gold_verdict"], table["reviewed"] = table["gold_verdict"].str.lower(), table["reviewed"].str.lower() == "yes"
+    table["problems"] = (~table["gold_verdict"].isin(GOLD_VERDICTS)).map({True: f"gold_verdict must be one of: {', '.join(GOLD_VERDICTS)}", False: ""})
+    return table
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description="Error analysis of spec 08, or the gold review of spec 11. Calls no API.")
+    parser.add_argument("--gold", action="store_true", help="spec 11: write the gold review sheet when it is missing and report how far it is")
+    if parser.parse_args().gold:
+        for split in GOLD_LOGS:
+            sheet = gold_sheet(split)
+            done = sheet["reviewed"] & (sheet["problems"] == "")
+            print(f"Gold review of the {split} questions: {done.sum()} of {len(sheet)} have a verdict and are marked yes.")
+            print(sheet.loc[done, "gold_verdict"].value_counts().to_string() if done.all() else "Verdicts are optional: the sheets list evidence and feed no result (spec 11, Decision record).")
+    else:
+        main()

@@ -1,4 +1,4 @@
-"""Specs 05 and 06: scoring the run logs against the gold results, and the paired tests."""
+"""Specs 05, 06 and 11: scoring the run logs against the gold results, and the paired tests."""
 
 import argparse
 from collections import Counter
@@ -8,7 +8,7 @@ import pandas as pd
 from scipy.stats import binomtest
 
 from text2sql.agent import read_runs, run_cost, run_requests, tidy
-from text2sql.config import BENCHMARK_DIR, LANGUAGES, MODES, RAW_DIR, RESULTS_DIR, RUNS_DIR, VERIFIER_MODES
+from text2sql.config import BENCHMARK_DIR, CHECKED_MODES, LANGUAGES, MODES, RAW_DIR, RESULTS_DIR, RUNS_DIR, VERIFIER_MODES
 from text2sql.db import RAN, run_query
 from text2sql.spider import database_path
 
@@ -17,6 +17,12 @@ VERIFIER_TESTS = {
     "gaps": ("verified", "verified_reflexion"),
     "gains": (("single", "verified"), ("correction", "verified"), ("verified", "verified_reflexion"), ("reflexion", "verified_reflexion")),
     "changes": ("verified", "verified_reflexion"),
+}
+# The twelve planned tests of spec 11, the same questions asked of the checked modes
+CHECKED_TESTS = {
+    "gaps": ("checked", "checked_reflexion"),
+    "gains": (("single", "checked"), ("correction", "checked"), ("checked", "checked_reflexion"), ("reflexion", "checked_reflexion")),
+    "changes": ("checked", "checked_reflexion"),
 }
 
 
@@ -81,11 +87,17 @@ def score_runs(split, name=None, benchmark_dir=BENCHMARK_DIR, runs_dir=RUNS_DIR,
             "seconds": round(sum(attempt["llm_seconds"] + attempt["sql_seconds"] for attempt in record["attempts"]) + sum(review["llm_seconds"] for review in reviews), 2),
             "cost_usd": round(run_cost(record), 6),
         }
+        # Whether the run ended with the generator sending its last statement again
+        last = record["attempts"][-2:]
+        kept = len(last) == 2 and all(attempt["status"] in RAN for attempt in last) and tidy(last[0]["sql"]) == tidy(last[1]["sql"])
         if record["mode"] in VERIFIER_MODES:
-            # Spec 06: what the verifier said, and whether the run ended on a rejected statement that was sent again
-            last = record["attempts"][-2:]
-            kept = len(last) == 2 and all(attempt["status"] in RAN for attempt in last) and tidy(last[0]["sql"]) == tidy(last[1]["sql"])
+            # Spec 06: what the verifier said about the first statement
             row |= {"reviews": len(reviews), "first_verdict": (record["attempts"][0].get("review") or {}).get("verdict") or "none", "kept": kept}
+        if record["mode"] in CHECKED_MODES:
+            # Spec 11: what the checks of Python found
+            found = [attempt.get("checks") for attempt in record["attempts"]]
+            first = "none" if found[0] is None else "finding" if found[0]["problems"] else "clean"
+            row |= {"checks": sum(bool(one and one["problems"]) for one in found), "first_check": first, "kept": kept}
         rows.append(row)
     return pd.DataFrame(rows)
 

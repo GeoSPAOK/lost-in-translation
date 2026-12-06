@@ -14,12 +14,15 @@ RAN = ("ok", "empty")
 
 
 def run_query(db_path, sql, timeout=QUERY_TIMEOUT_S, max_rows=MAX_ROWS):
-    """Run one SQL statement under the guards. Returns status, columns, rows, truncated, error and seconds."""
+    """Run one SQL statement under the guards. Returns status, columns, rows, truncated, error, reads and seconds."""
     started = time.perf_counter()
-    stopped = {}
+    stopped, reads = {}, set()
 
-    def authorize(action, *_details):
+    def authorize(action, table, column, *_details):
         if action in ALLOWED_ACTIONS:
+            # Spec 11: SQLite names each column a statement reads, which a check can then look up
+            if action == sqlite3.SQLITE_READ:
+                reads.add((table, column))
             return sqlite3.SQLITE_OK
         stopped["blocked"] = "Only read-only SELECT statements are allowed."
         return sqlite3.SQLITE_DENY
@@ -29,7 +32,7 @@ def run_query(db_path, sql, timeout=QUERY_TIMEOUT_S, max_rows=MAX_ROWS):
             stopped["timeout"] = f"The query was stopped after {timeout:g} seconds."
         return "timeout" in stopped
 
-    result = {"status": "error", "columns": [], "rows": [], "truncated": False, "error": ""}
+    result = {"status": "error", "columns": [], "rows": [], "truncated": False, "error": "", "reads": []}
     try:
         with closing(sqlite3.connect(Path(db_path).resolve().as_uri() + "?mode=ro", uri=True)) as connection:
             # Some Spider databases hold bytes that are not valid UTF-8
@@ -42,7 +45,7 @@ def run_query(db_path, sql, timeout=QUERY_TIMEOUT_S, max_rows=MAX_ROWS):
                 raise sqlite3.Error("The text holds no SQL statement.")
             rows = cursor.fetchall() if max_rows is None else cursor.fetchmany(max_rows + 1)
             result.update(status="ok" if rows else "empty", columns=[column[0] for column in cursor.description])
-            result.update(rows=rows[:max_rows], truncated=len(rows) > len(rows[:max_rows]))
+            result.update(rows=rows[:max_rows], truncated=len(rows) > len(rows[:max_rows]), reads=sorted(reads))
     except sqlite3.Error as error:
         # A guard that fired explains the failure better than the raw SQLite message
         result["status"], result["error"] = next(iter(stopped.items()), ("error", str(error)))

@@ -49,7 +49,7 @@ Three functions in `src/text2sql/db.py`.
 
 | Function | Returns |
 |---|---|
-| `run_query(db_path, sql)` | a dict with `status`, `columns`, `rows`, `truncated`, `error` and `seconds` |
+| `run_query(db_path, sql)` | a dict with `status`, `columns`, `rows`, `truncated`, `error` and `seconds`. Since spec 11 also `reads`: the tables and columns SQLite read for the statement |
 | `result_text(result)` | the plain text view of a result (rule 9) |
 | `schema_text(db_path)` | the schema as text (rule 10) |
 
