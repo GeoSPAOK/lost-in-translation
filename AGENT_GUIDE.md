@@ -75,7 +75,7 @@ These are the numbers of the README. The semantic numbers come from `data/result
 streamlit run app.py
 ```
 
-The page opens at `http://localhost:8501` and builds its shop database by itself. It loads without a key. A question needs the key: ask the owner to copy `.env.example` to `.env` and to type the key into it. Every question is a paid request of about a third of a cent, so type none yourself unless the owner asks.
+The page opens at `http://localhost:8501` and builds its shop database by itself. It loads without a key. A question needs the key: ask the owner to copy `.env.example` to `.env` and to type the key into it. Every question costs about 0.8 cents, so type none yourself unless the owner asks. The sidebar of the page lists what the shop holds: sales from January to June 2026, 14 products in 5 categories, 4 cities and 3 payment methods.
 
 Hosting on Streamlit Community Cloud is done by the owner in a browser. The steps are in the README under "Chat demo".
 

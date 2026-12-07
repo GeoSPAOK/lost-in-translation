@@ -58,7 +58,7 @@ Two judges of another model (`claude-fable-5-2`) decided for every different res
 
 ### Demo
 
-A chat page on a synthetic shop database answers questions in Roman Urdu or English and shows its SQL. All 48 validation runs, 16 Roman Urdu questions in three modes, are right. The shop data is clean on purpose, so this shows that the demo works and not how the agent does on real shop data.
+A chat page on a synthetic shop database answers questions in Roman Urdu or English and shows its SQL. It shows each question in English first, lists in its sidebar what the shop holds, and checks a question against the records before it answers: a product the shop does not carry, a city or payment method it does not have, a misspelled name or a month without sales gets a clear message instead of an empty table. All 48 validation runs, 16 Roman Urdu questions in three modes, are right. The shop data is clean on purpose, so this shows that the demo works and not how the agent does on real shop data.
 
 ### Limits
 
@@ -86,6 +86,7 @@ Each step has a spec, written before the code, and steps 01 to 12 have a noteboo
 | [11](specs/11_checked_feedback.md) | Follow-up: self-correction with checks in Python | pilot only, 0.46 USD, closed as a negative result |
 | [12](specs/12_semantic_evaluation.md) | Follow-up: semantic accuracy beside the Spider score | done: a sample of 40 verdicts validated by the owner, 2.94 USD |
 | [13](specs/13_reproducibility.md) | Reproducibility: one command rebuilds and checks every derived file | done: a fresh clone passes the check and the tests, a new environment is not tried yet |
+| [14](specs/14_demo_guard.md) | Checked answers in the chat demo: a question is read and checked against the records of the shop first | done, demo only, no experiment changed |
 
 ## Reproduce
 
@@ -110,7 +111,7 @@ pytest
 | `python -m text2sql.analysis` | rebuilds the table of failure causes | no |
 | `python -m text2sql.semantic test` | rebuilds both metrics per run from the stored judgements | no |
 | `python -m text2sql.shop` | builds the shop database of the demo | no |
-| `streamlit run app.py` | opens the chat demo | yes, about a third of a cent per question |
+| `streamlit run app.py` | opens the chat demo | yes, about 0.8 cents per question |
 | `python -m text2sql.agent pilot` or `test` | runs the agent. `--verifier` runs the verifier modes | yes |
 
 The paid runs are done and stored in `data/runs/`: the logs are the experiment. The agent command skips every run that is already in a log, stops at 5 USD unless `--budget` gives another limit, and refuses a log made with another prompt.

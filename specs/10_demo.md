@@ -30,9 +30,9 @@ The demo is not part of the experiment. It shows the agent on a database it has 
 5. **Automatic checks.** A question must be plain ASCII, hold the same quoted values and numbers as its English wording, and its gold SQL must run and return rows.
 6. **Dates are written out.** A question says `March 2026` and not `last month`, so its answer does not change with the day it is asked.
 7. **Validation run.** The 16 Roman Urdu questions in all three modes: 48 runs, about 0.2 USD, with a limit of 1 USD. It needs the owner's approval, which was given on 2026-12-06. Scoring uses `score_runs` with the match rule of spec 05.
-8. **Page.** One Streamlit page. It shows the rows, the SQL, the mode, the number of statements, the time and the cost. With more than one statement it shows each of them. A sidebar holds the mode, the cost of the session, the questions left in the visit, six example questions, the tables and the lessons in memory.
+8. **Page.** One Streamlit page. It shows the rows, the SQL, the mode, the number of statements, the time and the cost. With more than one statement it shows each of them. A sidebar holds the mode, the cost of the session, the questions left in the visit, what the shop holds (rule 18), six example questions, the tables and the lessons in memory.
 9. **Honest display.** Under every table the page says that a statement that ran is not proof of a right answer. The SQL is always shown.
-10. **Key and cost.** The key comes from `.env` through `make_client` and is never shown. Every question on the page is a paid request of about a third of a cent.
+10. **Key and cost.** The key comes from `.env` through `make_client` and is never shown. Every question on the page is paid: about a third of a cent for the agent and about half a cent for the reader of spec 14.
 
 ## Hosting
 
@@ -40,7 +40,7 @@ Asked for by the owner on 2026-12-06: the page runs on Streamlit Community Cloud
 
 11. **Key.** The hosted page gets `ANTHROPIC_API_KEY` from the secrets of the app. Streamlit makes root-level secrets available as environment variables, so the client is built the same way as on the owner's computer. The key is never in the repository, and `.streamlit/secrets.toml` is git ignored.
 12. **Limits.** The repository is public, so the page is public, and every question is paid by the owner. The page answers 10 questions per visit and 50 per day for all visitors together, and a question holds at most 300 characters. `QUESTIONS_PER_VISIT` and `QUESTIONS_PER_DAY` in the secrets change the two numbers.
-13. **Cost at the limit.** A shop question cost 0.33 cents in the validation, and the dearest of the 1,200 test runs cost 1.56 cents. Going by these, 50 questions a day cost about 0.17 USD a day in the usual case and about 0.80 USD at most.
+13. **Cost at the limit.** A shop question cost 0.33 cents in the validation, and the dearest of the 1,200 test runs cost 1.56 cents. Going by these, 50 questions a day cost about 0.17 USD a day in the usual case and about 0.80 USD at most. The reader of spec 14 adds about half a cent a question since 2026-12-07, which is 0.25 USD more for 50 questions.
 14. **Password, optional.** With `APP_PASSWORD` in the secrets the page asks for it before it shows the chat. Without it everyone with the link can ask.
 15. **Hard stop.** The limits of the page are a brake and not a guarantee. The hard stop is a monthly spend limit in the Claude Console, set on a workspace of its own with a key of its own.
 16. **Notice.** The page says that the shop is made up, that questions are sent to the Claude API, and that no personal data should be typed.
@@ -49,6 +49,15 @@ Asked for by the owner on 2026-12-06: the page runs on Streamlit Community Cloud
 ## Hosting record
 
 Prepared on 2026-12-06. Not deployed yet: the owner signs in to Streamlit Community Cloud and pastes the key, which nobody else may read.
+
+## Help for the reader
+
+Asked for by the owner on 2026-12-07. The owner typed `last month kitnay shorts nikay` into the page and got nothing to read, and could not see what the shop holds.
+
+18. **What the shop holds.** The sidebar lists the period of the sales, the products by category, the cities and the payment methods, read from the database. Each example question shows its English wording when the mouse is over it.
+19. **English first, and checked.** The page shows every question in English before its answer and checks it against the records of the shop. Both come from the guard of [spec 14](14_demo_guard.md), which also words an empty result, a failed statement and a failed request. The agent gets the question exactly as it was typed, and its prompt and its fingerprint `d23d9e11970b` are unchanged.
+
+Record of 2026-12-07. The reported question was asked once more through `agent.answer` in the mode `correction`: one statement, which ran and returned 0, for 0.61 cents. The statement is a fair reading: it counts products with `short` in the name or the category, sold in the month before the real date. The shop sells no shorts, and its sales end on 2026-06-30, so 0 is the true answer. What the page showed the owner is not logged.
 
 ## Output
 
@@ -73,6 +82,7 @@ Automated tests without the API.
 - With a scripted model that sends the gold SQL, the validation makes one run per question and mode in Roman Urdu and scores every run as right.
 - The page starts, answers a question from a scripted model with a table, the SQL and the cost, and shows an error instead of crashing when the request fails.
 - With `APP_PASSWORD` set the page shows no chat before the right password is typed. A visit or a day that has used its questions gets a notice, and no request is sent.
+- The page shows the English wording above the answer, the agent gets the question as typed, and the cost counts both requests. The checks of the page are tested in spec 14.
 
 Checked by hand on 2026-12-06: `streamlit run app.py` starts and serves the page. No real question was typed into the page, because that is a paid request outside the approved runs. The validation below ran from the command line through `text2sql.agent.answer`, the function the page calls.
 

@@ -6,17 +6,25 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 from test_agent import ScriptedClient, said
+from test_guard import named, read_reply
 
 from text2sql import agent
 from text2sql.agent import PROMPT_ID, read_runs
 from text2sql.config import DEMO_DIR, MODES, RESULTS_DIR, ROOT
 from text2sql.db import run_query
 from text2sql.evaluation import score_runs
+from text2sql.guard import READER_TOOL
 from text2sql.shop import CUSTOMERS, NEVER_SOLD, PRODUCTS, QUESTION_FILE, SALES, SHOP, build_shop, main, shop_questions
 from text2sql.spider import database_path
 from text2sql.translation import read_sheet
 
 TABLES = ("products", "customers", "sales", "sale_items")
+
+
+def page_model(sql=None, text=None, **reading):
+    """A scripted model for the page: the request with the tool of the reader gets a reading, every other one is the agent."""
+    read = read_reply(**{"english": "How many products are in the shop?", **reading})
+    return lambda request: read if request["tools"][0]["name"] == READER_TOOL["name"] else said(sql, text)
 
 
 def test_the_shop_is_built_the_same_way_every_time(tmp_path):
@@ -72,22 +80,79 @@ def test_main_goes_from_the_review_to_the_scored_validation(tmp_path, capsys):
 
 def test_the_chat_page_answers_a_question_and_survives_a_failed_request(monkeypatch):
     build_shop(database_path(SHOP, DEMO_DIR))
-    monkeypatch.setattr(agent, "make_client", lambda: ScriptedClient(lambda request: said("SELECT count(*) FROM products")))
+    client = ScriptedClient(page_model("SELECT count(*) FROM products"))
+    monkeypatch.setattr(agent, "make_client", lambda: client)
     page = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
     assert not page.exception and page.title[0].value == "Dukaan Chat" and len(page.dataframe) == 0
+    # The sidebar says what the shop holds before anything is asked
+    assert any("2026-01-02 to 2026-06-30" in note.value for note in page.markdown) and any("Shirts: " in note.value for note in page.markdown)
     page.chat_input[0].set_value("Dukaan mein kitne products hain?").run()
     assert not page.exception and page.dataframe[0].value.to_numpy().tolist() == [[len(PRODUCTS)]]
     assert "SELECT count(*) FROM products" in [code.value for code in page.code]
-    # One request of 1,000 input and 500 output tokens at the price of the generator
-    assert page.metric[0].value == "0.70 cents" and page.session_state["turns"][0]["mode"] == "correction"
+    # The English wording stands above the answer, and the agent got the question as it was typed and nothing of the reading
+    assert any(note.value == "**In English:** How many products are in the shop?" for note in page.markdown)
+    asked = client.requests[1]["messages"][0]["content"]
+    assert len(client.requests) == 2 and "Dukaan mein kitne products hain?" in asked and "How many products" not in asked and "<catalogue>" not in asked
+    # Two requests of 1,000 input and 500 output tokens at the price of the generator: the reader and the statement
+    assert page.metric[0].value == "1.40 cents" and page.session_state["turns"][0]["mode"] == "correction"
 
     def no_client():
         raise RuntimeError("no key")
 
+    # A failed request is said in plain words, with the kind of error in small print
     monkeypatch.setattr(agent, "make_client", no_client)
     broken = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
     broken.chat_input[0].set_value("Kitne customers hain?").run()
-    assert not broken.exception and "The request failed, RuntimeError" in broken.error[0].value and len(broken.dataframe) == 0
+    assert not broken.exception and "Service temporarily unavailable." in broken.warning[0].value and len(broken.dataframe) == 0
+    assert any("RuntimeError" in note.value for note in broken.caption)
+
+
+def test_the_chat_page_checks_a_question_against_the_shop_before_it_answers(monkeypatch):
+    build_shop(database_path(SHOP, DEMO_DIR))
+
+    def visit(question, model):
+        client = ScriptedClient(model)
+        monkeypatch.setattr(agent, "make_client", lambda: client)
+        page = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+        page.chat_input[0].set_value(question).run()
+        assert not page.exception
+        return page, client
+
+    # A product the shop does not carry: the message with the categories, and nothing goes to the agent
+    page, client = visit("Aap ke paas kitni jackets hain?", page_model(english="How many jackets do you have?", names=[named("jackets", "")]))
+    told = page.warning[0].value
+    assert "Product not found" in told and "Hamari dukaan mein jackets available nahi hain." in told and "We do not carry jackets." in told and "- Traditional" in told
+    assert len(client.requests) == 1 and len(page.dataframe) == 0 and not any(code.value.startswith("SELECT") for code in page.code)
+    assert any(note.value == "Product availability checked against the database." for note in page.caption)
+    # A stopped question costs the reader alone
+    assert page.metric[0].value == "0.70 cents" and any("no statement was sent" in note.value for note in page.caption)
+
+    # A product without stock is answered, with a note beside the rows
+    page, client = visit("Wool Cap ka stock kitna hai?", page_model("SELECT stock FROM products WHERE name = 'Wool Cap'", names=[named("Wool Cap", "Wool Cap")]))
+    assert page.dataframe[0].value.to_numpy().tolist() == [[0]] and any("Wool Cap is currently out of stock." in note.value for note in page.info) and len(client.requests) == 2
+
+    # A statement that fails gives a plain message, and no table
+    page, _ = visit("Kitne customers hain?", page_model("SELECT nothing FROM nowhere"))
+    assert "Unable to retrieve the information." in page.warning[0].value and "nowhere" not in page.warning[0].value and len(page.dataframe) == 0
+
+    # A sum over no rows has no value: the page says so, shows no table, and shows an English question once
+    page, _ = visit("how many socks were sold", page_model("SELECT sum(quantity) FROM sale_items WHERE 1 = 0", english="How many socks were sold?"))
+    assert any("No matching records were found." in note.value for note in page.info) and len(page.dataframe) == 0 and not any("In English" in note.value for note in page.markdown)
+
+    # A cell without a value inside a table reads as words
+    page, _ = visit("Sab products ki sales?", page_model("SELECT 'Wool Cap', NULL"))
+    assert page.dataframe[0].value.to_numpy().tolist() == [["Wool Cap", "no value"]]
+
+    # A city, a way to pay and a month that the shop holds are all named as checked
+    page, _ = visit("March 2026 mein Lahore ke customers ne Cash se kitni sales ki?", page_model("SELECT count(*) FROM sales", names=[named("Lahore", "Lahore", "city"), named("Cash", "Cash", "payment")], first_month="2026-03"))
+    assert page.dataframe[0].value.to_numpy().tolist() == [[SALES]] and any(note.value == "Cities, payment methods and sales period checked against the database." for note in page.caption)
+    # A city without customers stops the question, with the cities of the shop
+    page, client = visit("Peshawar mein kitne customers hain?", page_model(names=[named("Peshawar", "", "city")]))
+    assert "The shop has no customers in Peshawar." in page.warning[0].value and "- Lahore" in page.warning[0].value and len(client.requests) == 1
+
+    # Without a reading the page still answers, and says that nothing was checked
+    page, client = visit("Kitne customers hain?", lambda request: said("SELECT count(*) FROM customers"))
+    assert page.dataframe[0].value.to_numpy().tolist() == [[len(CUSTOMERS)]] and any("could not be checked" in note.value for note in page.caption)
 
 
 def test_the_real_validation_log_is_complete_and_scores_as_saved():
