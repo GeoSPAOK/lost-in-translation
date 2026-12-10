@@ -1,4 +1,5 @@
-"""Spec 10: chat demo. Ask the shop database a question in Roman Urdu or English and see the SQL and its rows. Spec 14 checks each question first."""
+"""Spec 10: chat demo. Ask the shop database a question in Roman Urdu or English and see the SQL and its rows. Spec 14 checks each question first.
+The attempts view shows every attempt, the self-correction note sent back after a failed one, and the lessons of the memory mode."""
 
 import hmac
 import os
@@ -17,19 +18,51 @@ from text2sql.spider import database_path
 MODE_NAMES = {"single": "Single attempt", "correction": "Self-correction", "reflexion": "Self-correction with memory"}
 CAUTION = "The statement ran. That does not prove the answer is right, so read the SQL before you trust the rows."
 QUESTION_CHARS = 300
+# How each status of a statement reads on the page
+STATUS = {"ok": ":green[returned rows]", "empty": ":orange[ran, but returned no rows]", "error": ":red[SQL error]", "blocked": ":red[refused by the read-only guard]", "timeout": ":red[took too long]", "no_sql": ":red[no statement was sent]"}
 
 
-def ask_shop(question, mode, db_path, state, records):
-    """Read one question, check it against the records of the shop and, when nothing stops it, answer it with the agent of spec 04."""
-    reading, entry = read_question(state["client"], question, records, date.today().isoformat())
+def reasoning(attempt):
+    """The summary of the model's thinking for one attempt, empty when the response carried none."""
+    return " ".join(block.get("thinking", "") for block in attempt["response"]["content"] if block["type"] == "thinking").strip()
+
+
+def timeline(outcome, mode):
+    """Every attempt of an answer as the page shows it: the statement, what it returned, the note sent back and why the loop ended."""
+    limit, steps = MODES[mode], []
+    for number, attempt in enumerate(outcome["attempts"], start=1):
+        last = number == len(outcome["attempts"])
+        step = {name: attempt[name] for name in ("sql", "status", "error", "rows")}
+        step |= {"seconds": attempt["llm_seconds"] + attempt["sql_seconds"], "tokens": attempt["input_tokens"] + attempt["output_tokens"], "thinking": reasoning(attempt)}
+        # The agent sends the same note after a failed attempt as in the experiments of spec 04
+        step["feedback"] = "" if last else agent.FEEDBACK.get(attempt["status"], agent.RETRY)
+        steps.append(step)
+    final, earlier = steps[-1], steps[-2] if len(steps) > 1 else None
+    if final["status"] == "ok":
+        why = "Accepted: the statement returned rows."
+    elif earlier and final["status"] == "empty" and earlier["status"] in ("ok", "empty") and agent.tidy(final["sql"]) == agent.tidy(earlier["sql"]):
+        why = "Confirmed: the model sent the same statement again, so no rows is its answer."
+    elif limit == 1:
+        why = "Single attempt mode never retries, so this statement is the answer."
+    elif len(steps) == limit:
+        why = f"Stopped: the limit of {limit} attempts was reached."
+    else:
+        why = "Stopped: the model gave no usable response."
+    return steps, why
+
+
+def ask_shop(question, mode, db_path, state, records, guarded=True, stopping=False):
+    """Read one question, check it against the records of the shop and answer it with the agent of spec 04. With stopping on, a finding that stops ends it before the agent."""
+    # With the check turned off, the question goes straight to the agent and always gets SQL
+    reading, entry = read_question(state["client"], question, records, date.today().isoformat()) if guarded else (None, None)
     findings, checked = check_reading(reading, records) if reading else ([], [])
     english = reading["english"].strip() if reading else ""
     # A question that is already English is shown once
     if " ".join(english.casefold().split()).strip(" ?.!") == " ".join(question.casefold().split()).strip(" ?.!"):
         english = ""
-    cost, seconds = agent.run_cost({"attempts": [entry], "lesson": None}), entry["llm_seconds"]
-    turn = {"question": question, "english": english, "mode": mode, "findings": findings, "checked": checked, "read": bool(reading), "sql": None, "attempts": [], "table": None, "cut": False, "lesson": ""}
-    if not any(found["stops"] for found in findings):
+    cost, seconds = (agent.run_cost({"attempts": [entry], "lesson": None}), entry["llm_seconds"]) if entry else (0.0, 0.0)
+    turn = {"question": question, "english": english, "mode": mode, "findings": findings, "checked": checked, "read": bool(reading), "guarded": guarded, "stopping": stopping, "sql": None, "attempts": [], "why": "", "table": None, "cut": False, "lesson": "", "lessons_used": []}
+    if not (stopping and any(found["stops"] for found in findings)):
         # The English wording shows at once. The agent gets the question exactly as it was typed
         if english:
             st.chat_message("assistant").markdown(f"**In English:** {english}")
@@ -49,12 +82,15 @@ def ask_shop(question, mode, db_path, state, records):
         lesson = outcome["lesson"]["text"] if outcome["lesson"] else ""
         if lesson and lesson not in state["lessons"]:
             state["lessons"].append(lesson)
+        steps, why = timeline(outcome, mode)
         turn |= {
             "findings": [*findings, *([after] if after else [])],
             "sql": outcome["sql"],
-            "attempts": [{name: attempt[name] for name in ("sql", "status", "error", "rows")} for attempt in outcome["attempts"]],
+            "attempts": steps,
+            "why": why,
             "cut": result.get("truncated", False),
             "lesson": lesson,
+            "lessons_used": outcome["lessons_used"],
         }
         cost += agent.run_cost(outcome)
         seconds += sum(attempt["llm_seconds"] + attempt["sql_seconds"] for attempt in outcome["attempts"])
@@ -80,25 +116,44 @@ def show(turn):
             st.markdown(f"**In English:** {turn['english']}")
         for found in turn["findings"]:
             notice(found)
+        if turn["attempts"] and any(found["stops"] for found in turn["findings"]):
+            st.caption("The check found a problem above, but the agent was still asked, so its SQL and every attempt are shown below.")
         if turn["table"] is not None:
             st.dataframe(turn["table"], hide_index=True)
             st.caption(CAUTION + (" The result is longer than the rows shown." if turn["cut"] else ""))
-        if turn["sql"]:
-            st.code(turn["sql"], language="sql")
-        sent = f"{MODE_NAMES[turn['mode']]} | statements: {len(turn['attempts'])}" if turn["attempts"] else "Stopped before the agent, no statement was sent"
+        attempts, limit = turn["attempts"], MODES[turn["mode"]]
+        sent = f"{MODE_NAMES[turn['mode']]} | attempts: {len(attempts)} of at most {limit} | retries: {len(attempts) - 1}" if attempts else "Stopped before the agent, no statement was sent"
         st.caption(f"{sent} | {turn['seconds']:.1f} seconds | {turn['cents']:.2f} cents")
         if turn["checked"]:
             *first, last = turn["checked"]
             st.caption(((", ".join(first) + " and " if first else "") + last).capitalize() + " checked against the database.")
+        elif not turn.get("guarded", True):
+            st.caption("The check was turned off, so the question went straight to the agent.")
         elif not turn["read"]:
             st.caption("The question could not be checked against the database.")
-        if len(turn["attempts"]) > 1:
-            with st.expander("Every statement of this answer"):
-                for number, attempt in enumerate(turn["attempts"], start=1):
-                    st.markdown(f"**Statement {number}:** {attempt['status']}, {attempt['rows']} rows. {attempt['error']}")
-                    st.code(attempt["sql"] or "", language="sql")
+        if turn.get("lessons_used"):
+            with st.expander(f"Memory read before answering: {len(turn['lessons_used'])} lessons"):
+                for number, lesson in enumerate(turn["lessons_used"], start=1):
+                    st.markdown(f"{number}. {lesson}")
+        for number, attempt in enumerate(attempts, start=1):
+            # Every attempt shows its statement, even one that failed, so the path to the answer can be read
+            st.markdown(f"**Attempt {number} of {limit}:** {STATUS.get(attempt['status'], attempt['status'])}" + (f", {attempt['rows']} rows" if attempt["status"] == "ok" else ""))
+            st.code(attempt["sql"] or "(no SQL)", language="sql")
+            if attempt["error"]:
+                st.caption(f"Error from the database: {attempt['error']}")
+            if attempt.get("feedback"):
+                st.info(f"**Self-correction, sent back to the model:** {attempt['feedback']}")
+            if attempt.get("thinking"):
+                with st.expander(f"Reasoning of the model, attempt {number}"):
+                    st.write(attempt["thinking"])
+            if "seconds" in attempt:
+                st.caption(f"{attempt['seconds']:.1f} seconds | {attempt['tokens']:,} tokens")
+        if turn.get("why"):
+            st.markdown(f"**Result:** {turn['why']}")
         if turn["lesson"]:
-            st.caption(f"Lesson written to memory: {turn['lesson']}")
+            st.success(f"**Reflexion: lesson stored in memory.** {turn['lesson']}")
+        elif turn["mode"] == "reflexion" and attempts:
+            st.caption("No lesson was written: the first attempt worked, and memory only learns from a failed attempt.")
 
 
 @st.cache_resource
@@ -131,13 +186,15 @@ if password and not state.get("unlocked"):
         st.error("Wrong password.")
     st.stop()
 
-st.write("Ask the shop database a question in Roman Urdu or in English. The page first checks the question against the records of the shop and shows it in English. Then the agent writes one SQL statement, runs it read-only and shows the rows.")
+st.write("Ask the shop database a question in Roman Urdu or in English. The page first checks the question against the records of the shop and shows it in English. Then the agent writes an SQL statement, runs it read-only and shows the rows. After an error or an empty result it can correct itself, and every attempt is shown with its SQL.")
 st.caption("The shop and its data are made up. Questions are sent to the Claude API, so do not type personal data.")
 # Spec 14: the records every question is checked against, read from the database on each run of the page
 records = shop_records(db_path)
 with st.sidebar:
-    mode = st.radio("Mode", list(MODES), index=1, format_func=MODE_NAMES.get)
-    st.caption("Single attempt sends one statement. Self-correction retries after an SQL error or an empty result. Memory also keeps one lesson per failed question for this session.")
+    mode = st.radio("Mode", list(MODES), index=1, format_func=lambda name: f"{MODE_NAMES[name]} (up to {MODES[name]} attempt{'s' if MODES[name] > 1 else ''})")
+    st.caption("Single attempt sends one statement. Self-correction retries after an SQL error or an empty result. Memory also writes one lesson after a failed attempt and reads every lesson before the next question.")
+    guarded = st.toggle("Check the question first", value=True, help="On: the question is read and checked against the products, cities, payment methods and months of the shop, and every problem is shown. Off: no check, the question goes straight to the agent.")
+    stopping = st.toggle("Stop when the check finds a problem", value=False, disabled=not guarded, help="Off: the agent always answers, so you always see its SQL, every attempt and every retry, even for a question about something the shop does not have. On: such a question ends with the message of the check and no SQL.")
     st.metric("Cost of this session", f"{100 * state['spent']:.2f} cents")
     st.caption(f"Questions left in this visit: {max(per_visit - state['asked'], 0)} of {per_visit}")
     st.subheader("What you can ask about")
@@ -150,10 +207,16 @@ with st.sidebar:
     picked = next((urdu for urdu, english in zip(examples["question_ur"], examples["question_en"]) if st.button(urdu, help=english)), None)
     with st.expander("Tables of the shop"):
         st.code(schema_text(db_path), language="sql")
+    st.subheader(f"Memory: {len(state['lessons'])} lessons")
     if state["lessons"]:
-        with st.expander(f"Lessons in memory: {len(state['lessons'])}"):
-            for lesson in state["lessons"]:
-                st.write(lesson)
+        st.caption(f"Read before every question in the memory mode, the newest {MAX_LESSONS} at most.")
+        for number, lesson in enumerate(state["lessons"], start=1):
+            st.markdown(f"{number}. {lesson}")
+        if st.button("Clear memory"):
+            state["lessons"] = []
+            st.rerun()
+    else:
+        st.caption("Empty. A lesson is written in the memory mode after a question whose first attempt failed or returned no rows.")
 
 for turn in state["turns"]:
     show(turn)
@@ -172,7 +235,7 @@ elif question:
         if "client" not in state:
             state["client"] = agent.make_client()
         with st.spinner("Checking the question, then writing and running the SQL..."):
-            turn = ask_shop(question, mode, db_path, state, records)
+            turn = ask_shop(question, mode, db_path, state, records, guarded, stopping)
     except Exception as error:
         # A failed request is said in plain words, with the kind of error in small print for the owner
         notice(finding("service"))

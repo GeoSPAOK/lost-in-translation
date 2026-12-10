@@ -91,7 +91,7 @@ Each step has a spec, written before the code, and steps 01 to 12 have a noteboo
 ## Reproduce
 
 ```powershell
-git clone https://github.com/SafiUllahAdam/lost-in-translation.git
+git clone https://github.com/GeoSPAOK/lost-in-translation.git
 cd lost-in-translation
 conda env create -f environment.yml
 conda activate ai-agents
@@ -128,7 +128,7 @@ streamlit run app.py
 The page can also run on [Streamlit Community Cloud](https://share.streamlit.io), straight from this repository:
 
 1. Sign in with GitHub, click **Create app**, then **Yup, I have an app**.
-2. Fill in the repository `SafiUllahAdam/lost-in-translation`, the branch `main` and the main file path `app.py`.
+2. Fill in the repository `GeoSPAOK/lost-in-translation`, the branch `main` and the main file path `app.py`.
 3. Open **Advanced settings**, keep Python 3.12 and paste the secrets:
 
    ```toml

@@ -114,6 +114,8 @@ def test_the_chat_page_checks_a_question_against_the_shop_before_it_answers(monk
         client = ScriptedClient(model)
         monkeypatch.setattr(agent, "make_client", lambda: client)
         page = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+        # These checks are about stopping, which is off by default since the attempts view
+        page.sidebar.toggle[1].set_value(True).run()
         page.chat_input[0].set_value(question).run()
         assert not page.exception
         return page, client

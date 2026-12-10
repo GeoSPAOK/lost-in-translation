@@ -16,7 +16,7 @@ Read `CLAUDE.md` first: it holds the rules of the project. `REPRODUCE.md` explai
 **1. Clone.**
 
 ```powershell
-git clone https://github.com/SafiUllahAdam/lost-in-translation.git
+git clone https://github.com/GeoSPAOK/lost-in-translation.git
 cd lost-in-translation
 ```
 

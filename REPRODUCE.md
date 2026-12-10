@@ -19,7 +19,7 @@ Everything else is computed from them: the benchmark files, every score, every t
 Windows PowerShell is shown. On macOS and Linux the commands are the same, but the check was made on Windows only.
 
 ```powershell
-git clone https://github.com/SafiUllahAdam/lost-in-translation.git
+git clone https://github.com/GeoSPAOK/lost-in-translation.git
 cd lost-in-translation
 conda env create -f environment.yml
 conda activate ai-agents
